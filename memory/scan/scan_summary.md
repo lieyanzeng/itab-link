@@ -1,17 +1,18 @@
 # 扫描摘要
 
 - 根目录: `D:\project\person\itab-link`
-- 生成时间: 2026-12-22T03:55:31.659Z
+- 生成时间: 2026-12-22T06:37:36.597Z
 - 工程类型: **Node / JavaScript 工程**
-- 文件总数: 30
+- 文件总数: 40
 
 ## 语言分布
 
 | 语言 | 文件数 | 代码行 |
 | --- | ---: | ---: |
-| JSON | 2 | 2785 |
-| JavaScript | 24 | 2105 |
-| CSS | 2 | 1808 |
+| JavaScript | 30 | 3664 |
+| CSS | 2 | 3193 |
+| JSON | 3 | 3024 |
+| Markdown | 3 | 218 |
 | HTML | 1 | 17 |
 | (无扩展名) | 1 | 0 |
 
@@ -32,13 +33,13 @@
 
 ## 代码风格指纹
 
-- 缩进: 2-space (占比 0.58)
-- 引号: 单引号 (占比 0.64)
+- 缩进: 2-space (占比 0.59)
+- 引号: 单引号 (占比 0.67)
 - 分号: never-or-rarely
 - 换行: LF
-- 行宽: p50=30 p90=77 max=175
-- 文件命名: PascalCase (占比 0.7)
-- 变量命名: camelCase (占比 0.91)
+- 行宽: p50=31 p90=76 max=175
+- 文件命名: PascalCase (占比 0.66)
+- 变量命名: camelCase (占比 0.85)
 
 ## 工程化信号
 
@@ -55,6 +56,10 @@
 
 - **Factory** — createXxx / XxxFactory 命名或调用
   - src/main.jsx :: createRoot
+- **Observer** — 订阅/发布形如事件 API
+  - src/utils/events.js :: addEventListener
+- **Chain of Responsibility** — chain/handler 标识符 [弱信号, 易误报]
+  - src/utils/events.js :: handler
 - **MVC** — controller/model/view 分层命名 [弱信号, 易误报]
   - src/services/weather.js :: controller
 
@@ -63,10 +68,15 @@
 ```
 memory/
   scan/
+    scan_result.json
+    scan_summary.md
+  MEMORY.md
+  PROJECT_ARCHITECTURE.md
 src/
   components/
     widgets/
     Background.jsx
+    BookmarkIcon.jsx
     Hero.jsx
     SearchBar.jsx
     SettingsDrawer.jsx
@@ -76,7 +86,9 @@ src/
     WidgetBoard.jsx
   config/
     defaults.js
+    widgets.js
   services/
+    almanac.js
     weather.js
   store/
     ConfigContext.jsx
@@ -84,6 +96,7 @@ src/
     global.css
     widgets.css
   utils/
+    events.js
     format.js
     image.js
     sync.js

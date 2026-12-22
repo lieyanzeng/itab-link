@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-22T03:55:31.659Z",
+  "generatedAt": "2026-12-22T06:37:36.597Z",
   "root": "D:\\project\\person\\itab-link",
   "scanner": "project-scan.mjs",
-  "fileCount": 30,
+  "fileCount": 40,
   "truncated": false,
   "projectType": "Node / JavaScript 工程",
   "manifests": [
@@ -64,21 +64,27 @@
   },
   "languages": [
     {
-      "lang": "JSON",
-      "files": 2,
-      "lines": 2785,
-      "bytes": 0
-    },
-    {
       "lang": "JavaScript",
-      "files": 24,
-      "lines": 2105,
+      "files": 30,
+      "lines": 3664,
       "bytes": 0
     },
     {
       "lang": "CSS",
       "files": 2,
-      "lines": 1808,
+      "lines": 3193,
+      "bytes": 0
+    },
+    {
+      "lang": "JSON",
+      "files": 3,
+      "lines": 3024,
+      "bytes": 0
+    },
+    {
+      "lang": "Markdown",
+      "files": 3,
+      "lines": 218,
       "bytes": 0
     },
     {
@@ -97,10 +103,15 @@
   "directoryTree": [
     "memory/",
     "  scan/",
+    "    scan_result.json",
+    "    scan_summary.md",
+    "  MEMORY.md",
+    "  PROJECT_ARCHITECTURE.md",
     "src/",
     "  components/",
     "    widgets/",
     "    Background.jsx",
+    "    BookmarkIcon.jsx",
     "    Hero.jsx",
     "    SearchBar.jsx",
     "    SettingsDrawer.jsx",
@@ -110,7 +121,9 @@
     "    WidgetBoard.jsx",
     "  config/",
     "    defaults.js",
+    "    widgets.js",
     "  services/",
+    "    almanac.js",
     "    weather.js",
     "  store/",
     "    ConfigContext.jsx",
@@ -118,6 +131,7 @@
     "    global.css",
     "    widgets.css",
     "  utils/",
+    "    events.js",
     "    format.js",
     "    image.js",
     "    sync.js",
@@ -192,29 +206,29 @@
     }
   ],
   "styleFingerprint": {
-    "filesSampled": 24,
+    "filesSampled": 30,
     "indent": {
       "dominant": "2-space",
-      "ratio": 0.58
+      "ratio": 0.59
     },
     "quotes": {
       "dominant": "single",
-      "ratio": 0.64
+      "ratio": 0.67
     },
     "semicolons": "never-or-rarely",
     "lineEnding": "LF",
     "lineWidth": {
-      "p50": 30,
-      "p90": 77,
+      "p50": 31,
+      "p90": 76,
       "max": 175
     },
     "fileNaming": {
       "dominant": "PascalCase",
-      "ratio": 0.7
+      "ratio": 0.66
     },
     "variableNaming": {
       "dominant": "camelCase",
-      "ratio": 0.91
+      "ratio": 0.85
     }
   },
   "patternSignals": [
@@ -227,6 +241,22 @@
       ]
     },
     {
+      "pattern": "Observer",
+      "signal": "订阅/发布形如事件 API",
+      "strength": "normal",
+      "evidence": [
+        "src/utils/events.js :: addEventListener"
+      ]
+    },
+    {
+      "pattern": "Chain of Responsibility",
+      "signal": "chain/handler 标识符",
+      "strength": "weak",
+      "evidence": [
+        "src/utils/events.js :: handler"
+      ]
+    },
+    {
       "pattern": "MVC",
       "signal": "controller/model/view 分层命名",
       "strength": "weak",
@@ -235,5 +265,7 @@
       ]
     }
   ],
-  "notableFiles": []
+  "notableFiles": [
+    "memory/MEMORY.md"
+  ]
 }
