@@ -5,11 +5,8 @@ import Widget from '../Widget'
 import BookmarkIcon, { iconSignature } from '../BookmarkIcon'
 import IconFormDialog from '../IconFormDialog'
 import { useConfig } from '../../store/ConfigContext'
-import { resolveBookmarkIconSize } from '../../config/defaults'
+import { resolveBookmarkIconSize, resolveBookmarkRadius } from '../../config/defaults'
 import { on } from '../../utils/events'
-
-/** 图标形状 → CSS 变量，由 .bm-icon 消费；尺寸走 resolveBookmarkIconSize（30~50px） */
-const SHAPE_RADIUS = { soft: '10px', circle: '50%', square: '6px' }
 
 /** 布局 → 内容计划：窄卡减少图标列数并隐藏分类胶囊 */
 function bookmarkPlan(size) {
@@ -35,7 +32,7 @@ export default function BookmarksWidget({ delay, size }) {
   const bookmarks = config.bookmarks || []
   const bookmarkStyle = config.bookmarkStyle || {}
   const iconVars = {
-    '--bm-radius': SHAPE_RADIUS[bookmarkStyle.shape] || SHAPE_RADIUS.soft,
+    '--bm-radius': resolveBookmarkRadius(bookmarkStyle),
     '--bm-size': `${resolveBookmarkIconSize(bookmarkStyle)}px`,
   }
 

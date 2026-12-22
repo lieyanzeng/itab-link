@@ -29,12 +29,13 @@ function offsetIn(zone, date = new Date()) {
 function worldPlan(size) {
   const cols = size?.cols ?? 6
   const rows = size?.rows ?? 3
-  const base = { cities: 4, meta: true, title: true }
-  if (cols <= 1 && rows <= 1) return { ...base, cities: 1, meta: false, title: false }
-  if (rows <= 1) return { ...base, cities: 1 }
-  if (cols <= 1) return { ...base, cities: 2, meta: false, title: false }
-  if (cols <= 2 && rows <= 2) return { ...base, cities: 2 }
-  if (cols <= 2) return { ...base, cities: 4 }
+  const base = { cities: 4, meta: true, title: true, columns: 'auto' }
+  const narrowMeta = cols <= 2
+  if (cols <= 1 && rows <= 1) return { ...base, cities: 1, meta: false, title: false, columns: 1 }
+  if (rows <= 1) return { ...base, cities: 1, columns: cols >= 2 ? 2 : 1, meta: !narrowMeta }
+  if (cols <= 1) return { ...base, cities: 2, meta: false, title: false, columns: 1 }
+  if (cols <= 2 && rows <= 2) return { ...base, cities: 2, columns: 2, meta: !narrowMeta }
+  if (cols <= 2) return { ...base, cities: 4, columns: 2, meta: !narrowMeta }
   return base
 }
 
@@ -52,7 +53,7 @@ export default function WorldClockWidget({ delay, size }) {
 
   return (
     <Widget
-      className={`world-widget ${plan.cities <= 2 ? 'is-narrow' : ''}`}
+      className={`world-widget ${plan.columns === 'auto' ? '' : `is-cols-${plan.columns}`}`}
       title={plan.title ? '世界时钟' : ''}
       delay={delay}
       size={size}

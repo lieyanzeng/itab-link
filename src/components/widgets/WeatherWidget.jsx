@@ -14,13 +14,13 @@ import { loadWeather } from '../../services/weather'
 function weatherPlan(size) {
   const cols = size?.cols ?? 4
   const rows = size?.rows ?? 3
-  const base = { title: true, cityBtn: true, city: true, text: true, range: true, region: true, days: 6, stack: false, narrow: false }
+  const base = { title: true, cityBtn: true, city: true, text: true, range: true, region: true, days: 6, stack: false, narrow: false, iconSize: 24 }
   if (cols <= 1 && rows <= 1) return { ...base, title: false, cityBtn: false, city: false, text: false, range: false, region: false, days: 0, stack: true, narrow: true }
   if (cols <= 1) return { ...base, title: false, cityBtn: false, city: false, text: true, range: false, region: false, days: 0, stack: true, narrow: true }
   if (rows <= 1) return { ...base, title: false, cityBtn: false, city: false, text: true, range: false, region: false, days: 0, stack: true }
   if (cols <= 2 && rows <= 2) return { ...base, region: false, days: 0, stack: true }
   if (cols <= 2) return { ...base, region: false, days: 3, stack: true }
-  if (rows <= 2) return { ...base, days: 3 }
+  if (rows <= 2) return { ...base, city: false, region: false, days: 3, iconSize: 18 }
   return base
 }
 
@@ -115,7 +115,7 @@ export default function WeatherWidget({ delay, size }) {
                 {plan.text && (
                   <div className="weather-text">
                     {data?.text}
-                    <WeatherIcon type={data?.icon || 'partly'} size={20} />
+                    <WeatherIcon type={data?.icon || 'partly'} size={plan.iconSize > 20 ? 20 : plan.iconSize} />
                   </div>
                 )}
                 {plan.range && (
@@ -133,7 +133,7 @@ export default function WeatherWidget({ delay, size }) {
               {forecast.slice(0, plan.days).map((day) => (
                 <div className="weather-day" key={day.label}>
                   <span className="day-label">{day.label}</span>
-                  <WeatherIcon type={day.icon} size={24} />
+                  <WeatherIcon type={day.icon} size={plan.iconSize} />
                   <span className="day-temp">
                     {day.min}-{day.max}
                   </span>

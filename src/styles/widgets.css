@@ -106,6 +106,7 @@
 
 .widget-title {
   display: inline-flex;
+  white-space: nowrap;
   align-items: center;
   font-size: 13px;
   font-weight: 600;
@@ -1231,7 +1232,7 @@ body[data-theme='light'] .dp-chip {
   font-style: normal;
   font-size: 0.78em;
   color: var(--cd-text, var(--text-3));
-  opacity: 0.55;
+  opacity: 0.85;
 }
 
 .cd-colon-sec,
@@ -1361,6 +1362,7 @@ body[data-theme='light'] .dp-chip {
   gap: 8px;
   flex: 1;
   align-content: start;
+  overflow-y: auto;
 }
 
 .w-quick .quick-grid {
@@ -3425,10 +3427,6 @@ body[data-theme='dark'] .cd-config .cd-time-box .ant-picker.cd-time-range .ant-p
   transform: translateY(-2px);
 }
 
-.board-icon-card .bm-icon {
-  --bm-radius: 9px;
-}
-
 .board-icon-card .bm-name {
   font-size: 11px;
 }
@@ -3541,10 +3539,24 @@ body[data-theme='dark'] .cd-config .cd-time-box .ant-picker.cd-time-range .ant-p
   font-size: 12px;
 }
 
+/* 矮卡片（4x2）温度与预报格同步收紧 */
+.widget.is-4x2 .weather-temp {
+  font-size: 32px;
+}
+
+.widget.is-4x2 .weather-day {
+  padding: 4px 2px;
+}
+
+.widget.is-4x2 .widget-body {
+  gap: 8px;
+}
+
 /* 单列窄卡：温度与天气描述改为上下堆叠，避免横向挤压 */
 .weather-widget.is-narrow .weather-now {
   flex-direction: column;
   align-items: flex-start;
+  justify-content: flex-start;
   gap: 4px;
 }
 
@@ -3592,6 +3604,7 @@ body[data-theme='dark'] .cd-config .cd-time-box .ant-picker.cd-time-range .ant-p
 
 .widget.is-xs .cd-label {
   font-size: 10.5px;
+  white-space: nowrap;
 }
 
 .widget.is-xs .cd-tile {
@@ -3797,15 +3810,26 @@ body[data-theme='dark'] .cd-config .cd-time-box .ant-picker.cd-time-range .ant-p
 }
 
 /* ---- 世界时钟 ---- */
-.world-widget.is-narrow .world-grid {
-  grid-template-columns: 1fr;
+.world-widget.is-cols-1 .world-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.world-widget.is-cols-2 .world-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* 窄卡时区信息让位给时间 */
+.world-widget.is-cols-2 .world-item {
+  padding: 8px 8px;
+}
+
+.world-widget.is-cols-2 .world-time {
+  font-size: 15px;
 }
 
 .world-widget.is-narrow .world-item {
-  flex-direction: row;
-  align-items: baseline;
-  gap: 8px;
-  padding: 6px 9px;
+  gap: 1px;
+  padding: 6px 8px;
 }
 
 .world-widget.is-narrow .world-time {
@@ -3859,6 +3883,10 @@ body[data-theme='dark'] .cd-config .cd-time-box .ant-picker.cd-time-range .ant-p
 }
 
 .widget.is-xs .quick-text em {
+  display: none;
+}
+
+.widget.is-1x1 .quick-text {
   display: none;
 }
 

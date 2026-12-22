@@ -19,9 +19,9 @@ function hotPlan(size) {
   const base = { title: true, chips: true, items: 10, value: true }
   if (cols <= 1 && rows <= 1) return { ...base, title: false, chips: false, items: 1, value: false }
   if (cols <= 1) return { ...base, title: false, chips: false, items: 4, value: false }
-  if (rows <= 1) return { ...base, title: false, chips: false, items: 3 }
-  if (cols <= 2 && rows <= 2) return { ...base, items: 6 }
-  if (cols <= 2) return base
+  if (rows <= 1) return { ...base, title: false, chips: false, items: 2 }
+  if (cols <= 2 && rows <= 2) return { ...base, items: 6, value: false }
+  if (cols <= 2) return { ...base, value: false }
   if (rows <= 2) return { ...base, items: 8 }
   return base
 }

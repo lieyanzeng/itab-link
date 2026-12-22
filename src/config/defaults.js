@@ -94,11 +94,19 @@ export const BOOKMARK_SHAPES = [
 /** 收藏图标尺寸可调范围（px）：设置滑杆与运行时钳制共用 */
 export const BOOKMARK_ICON_SIZE = { min: 30, max: 50, default: 48 }
 
-/** 读取收藏图标尺寸：非法值回退默认 48，并钳制在 30~50 */
+/** 读取收藏图标尺寸：空值 / 非法值回退默认 48，并钳制在 30~50 */
 export function resolveBookmarkIconSize(style) {
   const value = Number(style?.iconSize)
-  if (!Number.isFinite(value)) return BOOKMARK_ICON_SIZE.default
+  if (!Number.isFinite(value) || value <= 0) return BOOKMARK_ICON_SIZE.default
   return Math.min(BOOKMARK_ICON_SIZE.max, Math.max(BOOKMARK_ICON_SIZE.min, Math.round(value)))
+}
+
+/** 收藏图标形状 → 圆角值：网页收藏与面板图标共用 */
+export const BOOKMARK_SHAPE_RADIUS = { soft: '10px', circle: '50%', square: '6px' }
+
+/** 读取收藏图标圆角：未知形状回退圆角（soft） */
+export function resolveBookmarkRadius(style) {
+  return BOOKMARK_SHAPE_RADIUS[style?.shape] || BOOKMARK_SHAPE_RADIUS.soft
 }
 
 /** 时钟字体选项 */

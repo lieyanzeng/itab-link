@@ -18,7 +18,7 @@ function calendarPlan(size) {
   if (rows <= 1) return { view: 'today', title: false, sub: true }
   if (cols <= 1) return { view: 'week', orient: 'list', title: false, sub: false }
   if (cols >= 4) return { view: 'week', orient: 'strip', title: true, sub: true }
-  return { view: 'week', orient: 'list', title: true, sub: true }
+  return { view: 'week', orient: 'list', title: false, sub: true }
 }
 
 export default function CalendarWidget({ delay, size }) {

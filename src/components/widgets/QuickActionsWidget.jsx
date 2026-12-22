@@ -10,11 +10,11 @@ import { downloadConfig, readConfigFile } from '../../utils/sync'
 function quickPlan(size) {
   const cols = size?.cols ?? 4
   const rows = size?.rows ?? 3
-  const base = { buttons: 4, foot: true }
-  if (cols <= 1 && rows <= 1) return { ...base, buttons: 1, foot: false }
-  if (cols <= 1) return { ...base, buttons: 2, foot: false }
-  if (rows <= 1) return { ...base, buttons: 2, foot: false }
-  if (cols <= 2 && rows <= 2) return { ...base, buttons: 2 }
+  const base = { buttons: 4, foot: true, title: true }
+  if (cols <= 1 && rows <= 1) return { ...base, buttons: 1, foot: false, title: false }
+  if (cols <= 1) return { ...base, buttons: 2, foot: false, title: false }
+  if (rows <= 1) return { ...base, buttons: 2, foot: false, title: false }
+  if (cols <= 2 && rows <= 2) return { ...base, buttons: 2, title: false }
   return base
 }
 
@@ -75,7 +75,13 @@ export default function QuickActionsWidget({ delay, size, onOpenSettings }) {
   ]
 
   return (
-    <Widget className="quick-widget" title="快捷操作" delay={delay} size={size} extra={<span className="widget-hint">本地优先</span>}>
+    <Widget
+      className="quick-widget"
+      title={plan.title ? '快捷操作' : ''}
+      delay={delay}
+      size={size}
+      extra={<span className="widget-hint">本地优先</span>}
+    >
       <div className="quick-grid">
         {actions.slice(0, plan.buttons).map((action) => (
           <button type="button" key={action.key} className="quick-btn" onClick={action.onClick}>

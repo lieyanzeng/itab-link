@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { App, Button, ConfigProvider as AntConfigProvider, Input, Modal, Popconfirm, theme } from 'antd'
 import { AppstoreOutlined, DeleteOutlined, EditOutlined, HomeOutlined, PlusOutlined } from '@ant-design/icons'
 import { useConfig } from '../store/ConfigContext'
-import { resolveBookmarkIconSize } from '../config/defaults'
+import { resolveBookmarkIconSize, resolveBookmarkRadius } from '../config/defaults'
 import { WIDGETS, WIDGET_SIZES } from '../config/widgets'
 import { resolveWidgetSize } from '../utils/widgetSize'
 import BookmarkIcon, { iconSignature } from './BookmarkIcon'
@@ -51,6 +51,7 @@ export default function WidgetBoard({ onOpenSettings }) {
   const { config, update, patchConfig } = useConfig()
   const { message } = App.useApp()
   const iconSize = resolveBookmarkIconSize(config.bookmarkStyle)
+  const iconRadius = resolveBookmarkRadius(config.bookmarkStyle)
   const [dragKey, setDragKey] = useState('')
   const [overKey, setOverKey] = useState('')
   const [menu, setMenu] = useState(null)
@@ -359,7 +360,7 @@ export default function WidgetBoard({ onOpenSettings }) {
                 target="_self"
                 rel="noreferrer"
                 draggable={false}
-                style={{ '--bm-size': `${iconSize}px` }}
+                style={{ '--bm-size': `${iconSize}px`, '--bm-radius': iconRadius }}
               >
                 <BookmarkIcon key={iconSignature(cell.data.icon, cell.data.url)} item={cell.data} />
                 <span className="bm-name">{cell.data.name}</span>
