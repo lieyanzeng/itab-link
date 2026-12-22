@@ -8,13 +8,13 @@ import {
   ReloadOutlined,
   UploadOutlined,
 } from '@ant-design/icons'
-import { SEARCH_ENGINES, SOLID_COLORS, WALLPAPERS } from '../config/defaults'
+import { BOOKMARK_SHAPES, BOOKMARK_SIZES, SEARCH_ENGINES, SOLID_COLORS, WALLPAPERS } from '../config/defaults'
 import { useConfig } from '../store/ConfigContext'
 import { copyText, downloadConfig, makeSyncCode, parseSyncCode, readConfigFile, storageUsage } from '../utils/sync'
 import { readImageAsDataUrl } from '../utils/image'
 
 const WIDGET_META = [
-  { key: 'bookmarks', name: '网页收藏', desc: '分类管理常用网站，自动抓取站点图标' },
+  { key: 'bookmarks', name: '网页收藏', desc: '收藏常用网站，支持自定义图标与分类管理' },
   { key: 'hot', name: '热搜榜', desc: '微博 / 知乎 / 百度 / 抖音 热榜聚合' },
   { key: 'calendar', name: '日历', desc: '月历视图与当日信息' },
   { key: 'weather', name: '天气预报', desc: '实时天气与未来五天趋势' },
@@ -39,6 +39,7 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose }) {
   }, [open, config])
 
   const wallpaper = config.wallpaper || {}
+  const bookmarkStyle = config.bookmarkStyle || {}
   const previewStyle = useMemo(() => {
     if (wallpaper.type === 'image' && wallpaper.image) return { backgroundImage: `url("${wallpaper.image}")` }
     if (wallpaper.type === 'color') return { backgroundColor: wallpaper.color || '#0b0d12' }
@@ -236,6 +237,26 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose }) {
           onChange={(value) => patchConfig({ wallpaper: { blur: value } })}
           tooltip={{ open: false }}
         />
+      </div>
+
+      <div className="setting-block">
+        <div className="setting-head">
+          <span>收藏图标</span>
+          <small>作用于网页收藏</small>
+        </div>
+        <Segmented
+          block
+          value={bookmarkStyle.shape || 'soft'}
+          onChange={(value) => patchConfig({ bookmarkStyle: { shape: value } })}
+          options={BOOKMARK_SHAPES}
+        />
+        <Segmented
+          block
+          value={bookmarkStyle.size || 'md'}
+          onChange={(value) => patchConfig({ bookmarkStyle: { size: value } })}
+          options={BOOKMARK_SIZES}
+        />
+        <small className="setting-tip">每个收藏还能单独设置图标：自动抓取、上传图片、Emoji 或文字。</small>
       </div>
     </div>
   )

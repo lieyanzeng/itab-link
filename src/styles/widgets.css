@@ -2,11 +2,17 @@
 .widget-board {
   display: grid;
   grid-template-columns: repeat(12, 1fr);
+  align-content: start;
   gap: 16px;
+  flex: 1 1 auto;
   width: 100%;
   max-width: 1560px;
+  min-height: 0;
   margin: clamp(26px, 4vh, 46px) auto 0;
-  padding: 0 clamp(20px, 3vw, 44px);
+  padding: 0 clamp(20px, 3vw, 44px) 10px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .widget-board.is-empty {
@@ -72,7 +78,7 @@
   backdrop-filter: blur(28px) saturate(1.45);
   -webkit-backdrop-filter: blur(28px) saturate(1.45);
   animation: widgetIn 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  transition: background 0.28s ease, border-color 0.28s ease, transform 0.28s ease, box-shadow 0.28s ease;
+  transition: border-color 0.28s ease;
 }
 
 .widget::before {
@@ -86,10 +92,7 @@
 }
 
 .widget:hover {
-  background: var(--card-bg-hover);
   border-color: var(--card-border-hover);
-  transform: translateY(-3px);
-  box-shadow: 0 32px 70px -34px rgba(0, 0, 0, 0.9);
 }
 
 .widget-head {
@@ -261,31 +264,45 @@
   position: relative;
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
+  width: var(--bm-size, 34px);
+  height: var(--bm-size, 34px);
+  border-radius: var(--bm-radius, 10px);
   background: rgba(255, 255, 255, 0.92);
   box-shadow: 0 8px 18px -12px rgba(0, 0, 0, 0.9);
   overflow: hidden;
+  transition: width 0.2s ease, height 0.2s ease, border-radius 0.2s ease;
 }
 
 .bm-icon img {
   display: block;
-  width: 21px;
-  height: 21px;
-  border-radius: 5px;
+  width: calc(var(--bm-size, 34px) * 0.62);
+  height: calc(var(--bm-size, 34px) * 0.62);
+  border-radius: 22%;
   object-fit: contain;
+}
+
+.bm-icon img.is-cover {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
 }
 
 .bm-letter {
   position: absolute;
   inset: 0;
-  display: none;
+  display: flex;
   align-items: center;
   justify-content: center;
   color: #fff;
-  font-size: 16px;
+  font-size: calc(var(--bm-size, 34px) * 0.47);
   font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.bm-emoji {
+  font-size: calc(var(--bm-size, 34px) * 0.54);
+  line-height: 1;
 }
 
 .bm-name {
@@ -303,10 +320,9 @@
   color: var(--text-1);
 }
 
-.bm-del {
+.bm-act {
   position: absolute;
   top: 1px;
-  right: 1px;
   z-index: 2;
   display: grid;
   place-items: center;
@@ -324,13 +340,34 @@
   transition: all 0.18s ease;
 }
 
-.bm-item:hover .bm-del {
+.bm-act.is-edit {
+  left: 1px;
+}
+
+.bm-act.is-del {
+  right: 1px;
+}
+
+.bm-item:hover .bm-act {
   opacity: 1;
   transform: scale(1);
 }
 
-.bm-del:hover {
+.bm-act:hover {
+  background: rgba(91, 140, 255, 0.92);
+}
+
+.bm-act.is-del:hover {
   background: #ff5b5b;
+}
+
+.bm-empty {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 26px 8px;
+  font-size: 12px;
+  color: var(--text-3);
+  text-align: center;
 }
 
 /* ============ 热搜榜 ============ */
@@ -857,6 +894,97 @@
 /* 收藏弹窗 */
 .bm-form .ant-form-item {
   margin-bottom: 14px;
+}
+
+.bm-preview-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+  padding: 14px;
+  border: 1px solid var(--divider);
+  border-radius: 14px;
+  background: var(--chip-bg);
+}
+
+.bm-preview-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.bm-preview-text strong {
+  font-size: 13px;
+  color: var(--text-1);
+}
+
+.bm-preview-text small {
+  overflow: hidden;
+  font-size: 11.5px;
+  color: var(--text-3);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bm-icon-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 2px;
+}
+
+.bm-editor-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--text-1);
+}
+
+.bm-editor-label small {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--text-3);
+}
+
+.bm-editor-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--divider);
+  border-radius: 12px;
+  background: var(--chip-bg);
+}
+
+.bm-editor-panel .color-row {
+  gap: 8px;
+}
+
+.bm-emoji-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.bm-emoji-btn {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: var(--chip-bg-strong);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.bm-emoji-btn:hover {
+  border-color: rgba(122, 162, 255, 0.6);
+  transform: translateY(-1px);
 }
 
 /* ============ 动画 ============ */

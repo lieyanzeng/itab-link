@@ -82,6 +82,19 @@ export const WALLPAPERS = [
 
 export const SOLID_COLORS = ['#0b0d12', '#171a21', '#232830', '#2c3e50', '#eef1f6', '#f3ece2']
 
+/** 收藏图标形状 / 尺寸（作用于网页收藏小组件） */
+export const BOOKMARK_SHAPES = [
+  { value: 'soft', label: '圆角' },
+  { value: 'circle', label: '圆形' },
+  { value: 'square', label: '方形' },
+]
+
+export const BOOKMARK_SIZES = [
+  { value: 'sm', label: '紧凑' },
+  { value: 'md', label: '标准' },
+  { value: 'lg', label: '大' },
+]
+
 /** 默认书签 */
 const BOOKMARKS = [
   { id: 'b1', name: '百度', url: 'https://www.baidu.com', category: '常用' },
@@ -188,6 +201,7 @@ export function createDefaultConfig() {
     weather: { city: '北京' },
     work: { startTime: '09:00', offTime: '18:00' },
     bookmarks: BOOKMARKS,
+    bookmarkStyle: { shape: 'soft', size: 'md' },
     widgets: {
       bookmarks: true,
       hot: true,
