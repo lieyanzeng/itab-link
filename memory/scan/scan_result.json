@@ -1,0 +1,239 @@
+{
+  "generatedAt": "2026-12-22T03:55:31.659Z",
+  "root": "D:\\project\\person\\itab-link",
+  "scanner": "project-scan.mjs",
+  "fileCount": 30,
+  "truncated": false,
+  "projectType": "Node / JavaScript 工程",
+  "manifests": [
+    {
+      "manifest": "package.json",
+      "toolchain": "Node/npm",
+      "count": 1
+    },
+    {
+      "manifest": "package-lock.json",
+      "toolchain": "npm",
+      "count": 1
+    }
+  ],
+  "dependencies": {
+    "npm": {
+      "@ant-design/icons": "^5.5.2",
+      "antd": "^5.22.5",
+      "dayjs": "^1.11.13",
+      "react": "^18.3.1",
+      "react-dom": "^18.3.1",
+      "@vitejs/plugin-react": "^4.3.4",
+      "vite": "^5.4.11"
+    },
+    "npmSections": {
+      "dependencies": {
+        "@ant-design/icons": "^5.5.2",
+        "antd": "^5.22.5",
+        "dayjs": "^1.11.13",
+        "react": "^18.3.1",
+        "react-dom": "^18.3.1"
+      },
+      "devDependencies": {
+        "@vitejs/plugin-react": "^4.3.4",
+        "vite": "^5.4.11"
+      },
+      "peerDependencies": {}
+    },
+    "python": {},
+    "go": {},
+    "rust": {},
+    "java": {},
+    "php": {},
+    "dart": {},
+    "dotnet": []
+  },
+  "packageMeta": {
+    "name": "itab-newtab",
+    "version": "1.0.0",
+    "private": true,
+    "type": "module",
+    "scripts": {
+      "dev": "vite --port 5178",
+      "build": "vite build",
+      "preview": "vite preview --port 4173"
+    },
+    "engines": {},
+    "workspaces": null
+  },
+  "languages": [
+    {
+      "lang": "JSON",
+      "files": 2,
+      "lines": 2785,
+      "bytes": 0
+    },
+    {
+      "lang": "JavaScript",
+      "files": 24,
+      "lines": 2105,
+      "bytes": 0
+    },
+    {
+      "lang": "CSS",
+      "files": 2,
+      "lines": 1808,
+      "bytes": 0
+    },
+    {
+      "lang": "HTML",
+      "files": 1,
+      "lines": 17,
+      "bytes": 0
+    },
+    {
+      "lang": "(无扩展名)",
+      "files": 1,
+      "lines": 0,
+      "bytes": 0
+    }
+  ],
+  "directoryTree": [
+    "memory/",
+    "  scan/",
+    "src/",
+    "  components/",
+    "    widgets/",
+    "    Background.jsx",
+    "    Hero.jsx",
+    "    SearchBar.jsx",
+    "    SettingsDrawer.jsx",
+    "    TopBar.jsx",
+    "    WeatherIcon.jsx",
+    "    Widget.jsx",
+    "    WidgetBoard.jsx",
+    "  config/",
+    "    defaults.js",
+    "  services/",
+    "    weather.js",
+    "  store/",
+    "    ConfigContext.jsx",
+    "  styles/",
+    "    global.css",
+    "    widgets.css",
+    "  utils/",
+    "    format.js",
+    "    image.js",
+    "    sync.js",
+    "  App.jsx",
+    "  main.jsx",
+    "index.html",
+    "package-lock.json",
+    "package.json",
+    "vite.config.js"
+  ],
+  "entries": [],
+  "frameworks": [
+    {
+      "framework": "React",
+      "signal": "package.json:react",
+      "confidence": "high"
+    },
+    {
+      "framework": "Vite",
+      "signal": "package.json:vite",
+      "confidence": "high"
+    }
+  ],
+  "qualitySignals": [
+    {
+      "signal": "tests",
+      "present": false,
+      "evidence": [],
+      "description": "测试目录"
+    },
+    {
+      "signal": "ci",
+      "present": false,
+      "evidence": [],
+      "description": "CI 配置目录"
+    },
+    {
+      "signal": "lint",
+      "present": false,
+      "evidence": [],
+      "description": "lint/format 配置"
+    },
+    {
+      "signal": "hooks",
+      "present": false,
+      "evidence": [],
+      "description": "git hooks / 提交前检查"
+    },
+    {
+      "signal": "docker",
+      "present": false,
+      "evidence": [],
+      "description": "容器化配置"
+    },
+    {
+      "signal": "make",
+      "present": false,
+      "evidence": [],
+      "description": "Makefile"
+    },
+    {
+      "signal": "env",
+      "present": false,
+      "evidence": [],
+      "description": "环境变量样例"
+    },
+    {
+      "signal": "docs",
+      "present": false,
+      "evidence": [],
+      "description": "文档目录/文档"
+    }
+  ],
+  "styleFingerprint": {
+    "filesSampled": 24,
+    "indent": {
+      "dominant": "2-space",
+      "ratio": 0.58
+    },
+    "quotes": {
+      "dominant": "single",
+      "ratio": 0.64
+    },
+    "semicolons": "never-or-rarely",
+    "lineEnding": "LF",
+    "lineWidth": {
+      "p50": 30,
+      "p90": 77,
+      "max": 175
+    },
+    "fileNaming": {
+      "dominant": "PascalCase",
+      "ratio": 0.7
+    },
+    "variableNaming": {
+      "dominant": "camelCase",
+      "ratio": 0.91
+    }
+  },
+  "patternSignals": [
+    {
+      "pattern": "Factory",
+      "signal": "createXxx / XxxFactory 命名或调用",
+      "strength": "normal",
+      "evidence": [
+        "src/main.jsx :: createRoot"
+      ]
+    },
+    {
+      "pattern": "MVC",
+      "signal": "controller/model/view 分层命名",
+      "strength": "weak",
+      "evidence": [
+        "src/services/weather.js :: controller"
+      ]
+    }
+  ],
+  "notableFiles": []
+}
