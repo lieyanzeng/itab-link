@@ -13,11 +13,13 @@ import { on } from '../../utils/events'
 function bookmarkPlan(size) {
   const cols = size?.cols ?? 4
   const rows = size?.rows ?? 3
-  const base = { columns: 4, chips: true, title: true, count: true }
-  if (cols <= 1 && rows <= 1) return { ...base, columns: 1, chips: false, title: false, count: false }
-  if (cols <= 1) return { ...base, columns: 2, chips: false, title: false, count: false }
-  if (rows <= 1) return { ...base, columns: 3, chips: false }
-  if (cols <= 2) return { ...base, columns: 3 }
+  const base = { columns: 4, chips: true, title: true, count: true, items: 99 }
+  if (cols <= 1 && rows <= 1) return { ...base, columns: 1, chips: false, title: false, count: false, items: 2 }
+  if (cols <= 1) return { ...base, columns: 2, chips: false, title: false, count: false, items: 4 }
+  if (rows <= 1) return { ...base, columns: 3, chips: false, items: 6 }
+  if (cols <= 2 && rows <= 2) return { ...base, columns: 3, items: 9, chipLimit: 4 }
+  if (cols <= 2) return { ...base, columns: 3, items: 12, chipLimit: 4 }
+  if (rows <= 2) return { ...base, items: 12, chipLimit: 5 }
   return base
 }
 
@@ -164,7 +166,7 @@ export default function BookmarksWidget({ delay, size }) {
     >
       {plan.chips && (
         <div className="chips">
-          {categories.map((item) => (
+          {categories.slice(0, plan.chipLimit ?? categories.length).map((item) => (
             <button
               type="button"
               key={item}
@@ -181,7 +183,7 @@ export default function BookmarksWidget({ delay, size }) {
         className="bm-grid"
         style={{ ...iconVars, gridTemplateColumns: `repeat(${plan.columns}, minmax(0, 1fr))` }}
       >
-        {list.map((item) => (
+        {list.slice(0, plan.items).map((item) => (
           <a
             className="bm-item"
             key={item.id}

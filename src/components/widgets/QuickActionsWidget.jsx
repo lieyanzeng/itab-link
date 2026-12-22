@@ -14,7 +14,8 @@ function quickPlan(size) {
   if (cols <= 1 && rows <= 1) return { ...base, buttons: 1, foot: false, title: false }
   if (cols <= 1) return { ...base, buttons: 2, foot: false, title: false }
   if (rows <= 1) return { ...base, buttons: 2, foot: false, title: false }
-  if (cols <= 2 && rows <= 2) return { ...base, buttons: 2, title: false }
+  if (cols <= 2 && rows <= 2) return { ...base, buttons: 2, title: false, foot: false }
+  if (cols <= 2) return { ...base, title: false, foot: false }
   return base
 }
 

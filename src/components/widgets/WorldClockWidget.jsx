@@ -32,7 +32,7 @@ function worldPlan(size) {
   const base = { cities: 4, meta: true, title: true, columns: 'auto', city: true }
   const narrowMeta = cols <= 2
   if (cols <= 1 && rows <= 1) return { ...base, cities: 1, meta: false, title: false, columns: 1, city: false }
-  if (rows <= 1) return { ...base, cities: 1, columns: cols >= 2 ? 2 : 1, meta: !narrowMeta }
+  if (rows <= 1) return { ...base, cities: 1, columns: cols >= 2 ? 2 : 1, meta: !narrowMeta, city: false }
   if (cols <= 1) return { ...base, cities: 2, meta: false, title: false, columns: 1 }
   if (cols <= 2 && rows <= 2) return { ...base, cities: 2, columns: 2, meta: !narrowMeta }
   if (rows <= 2) return { ...base, cities: 2, columns: 2, meta: !narrowMeta }

@@ -80,8 +80,7 @@
 - 组件写法: 文件 PascalCase（.jsx），一律 `export default function Xxx()`；模块级常量 SCREAMING_SNAKE（`SEARCH_ENGINES`、`WALLPAPERS`、`WIDGET_SIZES`），局部变量 camelCase。
 - 注释与文案: 中文 JSDoc（`/** ... */`）用于 utils/services 与关键函数顶部说明；UI 文案中文；日志统一 `console.warn('[iTab] ...', error)` 前缀（`src/store/ConfigContext.jsx`、`src/services/weather.js`）。
 - antd 消息: 只从 `App.useApp()` 取 `message`（7 处: SettingsDrawer、WidgetBoard、Bookmarks/Weather/Countdown/QuickActions/Dock Widget），禁用静态 `message.xxx` 导入。
-- 配置型弹窗固定浅色: 页面深色主题下，含 antd 表单的 Modal 需包 `<AntConfigProvider theme={LIGHT_MODAL_THEME}>`（`algorithm: theme.defaultAlgorithm` + 蓝色主色），已验证两处: `src/components/WidgetBoard.jsx:35`（图标编辑）、`src/components/widgets/CountdownWidget.jsx:20`（倒计时配置）。整页级抽屉不走此模式，用 `rootClassName` 加 `sd-dark/sd-light`（`src/components/SettingsDrawer.jsx:615`）。
-  纯信息展示弹窗反向处理：`src/components/DateDetailModal.jsx`（日期详情）不套浅色主题，靠 `body[data-theme]` 作用域下的 CSS 变量跟随深浅色，并在弹窗头提供「浅色 / 深色」开关写回 `config.theme`（与顶栏主题按钮同一份配置）。
+- 弹窗主题口径（2026-12-22 调整）: 只有「含 antd 表单且不做主题切换」的弹窗才包 `<AntConfigProvider theme={LIGHT_MODAL_THEME}>` —— 现仅剩 `src/components/WidgetBoard.jsx:35`（图标编辑）。日期详情弹窗 `src/components/DateDetailModal.jsx`、下班倒计时配置弹窗 `src/components/widgets/CountdownWidget.jsx` 改为跟随全局主题，头部统一挂 `src/components/ThemeSwitch.jsx`（样式类 `.theme-switch`）写回 `config.theme`；倒计时弹窗的深色配色集中在 `widgets.css` 的 `body[data-theme='dark'] .cd-config ...` 段，`color-scheme` 也随主题切换。整页级抽屉仍用 `rootClassName` 加 `sd-dark/sd-light`（`src/components/SettingsDrawer.jsx`）。
 - 控件分工: 卡片内小控件用原生 `<button type="button">` + 自定义 class；表单/弹窗/抽屉/开关/滑杆/下拉用 antd 组件。
 - 配置更新: 嵌套段更新一律 `patchConfig({ 段: { 字段: 值 } })` 深合并（调用处：SettingsDrawer 27、CountdownWidget 10、WidgetBoard 3、DockWidget 1）；需要基于旧数组/旧值计算时用函数式 `update((current) => ...)`（`src/components/widgets/BookmarksWidget.jsx:129-160`）。
 - 主题取值口径: `config.theme !== 'light'` 即暗色（不是 === 'dark'），新代码沿用此判断（`src/App.jsx:25`、`src/components/TopBar.jsx:7`、`src/components/SettingsDrawer.jsx:20`）。
@@ -101,7 +100,7 @@
 - **注册表驱动（纯数据 + 挂载点分离）** —— 小组件的顺序/名称/描述/默认布局在 `config/widgets.js`（纯数据），组件映射 `NODES` 只在 `WidgetBoard.jsx:18-28`，显隐默认值由 `createDefaultConfig` 从 `WIDGETS` 自动生成（`src/config/defaults.js:258`），设置抽屉直接 `WIDGETS.map` 渲染开关（`src/components/SettingsDrawer.jsx:454`）。证据: `src/config/widgets.js:40-51`。旧配置的数字尺寸经 `LEGACY_WIDGET_SIZES` 兼容（`widgets.js:34-37`）。
 - **mergeConfig 递归深合并 = 配置前向兼容机制** —— 旧缓存缺的新字段自动补默认值，多出的自定义字段保留；loadConfig 后强制回写 `version`。证据: `src/store/ConfigContext.jsx` mergeConfig/loadConfig/replaceConfig。
 - **组件间轻量事件总线（Observer，部分成立）** —— `utils/events.js` 以 `itab:` 前缀派发 window CustomEvent，`on()` 返回解绑函数供 useEffect 直接返回。证据: `src/utils/events.js:7-15`；基础设施已建，但按清单判级仅当前一对用例（Dock→Bookmarks，`DockWidget.jsx:40` → `BookmarksWidget.jsx:61`），用例增多后再升级为项目级约定。
-- **配置型弹窗浅色主题** —— `LIGHT_MODAL_THEME`（defaultAlgorithm + colorPrimary `#1677ff`）包住含表单的 Modal，避免深色页面主题污染控件。证据: `src/components/WidgetBoard.jsx:35`、`src/components/widgets/CountdownWidget.jsx:20`，两处独立实现成立。
+- **弹窗主题双轨** —— ① 仍强制浅色：`LIGHT_MODAL_THEME`（defaultAlgorithm + colorPrimary `#1677ff`）包住含表单且不做主题切换的 Modal，现仅 `src/components/WidgetBoard.jsx:35`（图标编辑）。② 跟随主题：`src/components/DateDetailModal.jsx`、`src/components/widgets/CountdownWidget.jsx` 不再包 Provider，antd 控件随全局 algorithm，头部挂共用 `src/components/ThemeSwitch.jsx`（`.theme-switch`）写回 `config.theme`；倒计时弹窗深色配色在 `widgets.css` 的 `body[data-theme='dark'] .cd-config ...` 段。证据: `ThemeSwitch.jsx:1`、`widgets.css:1953`、`:3127`。
 - **外部请求降级三段式** —— `fetchJson`（AbortController 6s 超时，`src/services/weather.js:38-50`）→ 在线实现 → `loadWeather` catch 落演示数据（`:132-137`）；演示数据用「城市名+日期」做种子保证同日稳定（`:97-99`）。
 - **Widget 卡片壳统一** —— 9 个小组件全部经 `components/Widget.jsx` 渲染（title/extra/className/delay/style/onClick 六参，`src/components/Widget.jsx:1`），卡片外观只在 widgets.css 定义一次。
 - **入场延迟错峰** —— WidgetBoard 按 `index * 60ms` 传 delay（`src/components/WidgetBoard.jsx:215`）→ Widget 设 `animationDelay` → widgets.css `widgetIn` 动画。
@@ -184,6 +183,12 @@
 - 形态: 纯函数入参 `Date` 出参结构化结果，模块级 Map 缓存按年/月键控；无副作用、不碰 config。
 - **新增功能时的动作**: 新增历法/计算类数据源时放 `services/`，写成纯函数 + 模块级缓存，组件只调用不实现算法。
 
+### 7.11 尺寸档位适配（按布局裁剪内容）
+
+- 位置: `src/utils/widgetSize.js`（`SIZE_TIERS` 档位表 + `resolveWidgetSize` 解析器）；预设数据在 `src/config/widgets.js`（`WIDGET_SIZES` 每项带 `cols`/`rows`，`LEGACY_WIDGET_SIZES` 带 `tier`）；链路 `src/components/WidgetBoard.jsx`（`resolveSize` → 组件 `size` prop）→ `src/components/Widget.jsx`（输出 `is-{档位}` 与 `is-{尺寸key}` 类名）；紧凑排版集中在 `src/styles/widgets.css` 的「尺寸档位」段。
+- 形态: 尺寸 key → `{ key, cols, rows, tier, width, height }`；档位 `xs/sm/md/lg/xl`（1x1·2x1·1x2 = xs，2x2 = sm，2x3·4x2 = md，4x3 = lg，6x3 = xl）；每个组件在模块内写自己的 `xxxPlan(size)` 函数决定「显示哪些内容」，CSS 只做尺寸与排版微调。
+- **新增功能时的动作**: 新组件接 `size` prop 并写 `plan(size)`（按 cols/rows 决定标题、工具按钮、副信息、条目数、视图形态）；改动尺寸预设 key 时同步 `SIZE_TIERS` 与 `LEGACY_WIDGET_SIZES`；未知尺寸走 `DEFAULT_TIER = 'lg'` 兜底，保证内容不缩水。
+
 ## 8. 风险、债务与待确认项
 
 - **高风险文件**: `src/store/ConfigContext.jsx` —— 全部用户状态经它持久化，mergeConfig 改坏会静默丢用户配置；`src/config/defaults.js` + `src/config/widgets.js` —— 配置 schema 与组件注册唯一来源，字段只增不删、新字段必须给默认值（否则旧缓存用户拿不到）；`src/components/WidgetBoard.jsx`（341 行）—— 渲染顺序、显隐、尺寸、拖拽、右键菜单、图标徽章全部集中于此；`src/components/widgets/CountdownWidget.jsx`（671 行，全仓最大）—— 配置面板/预览/计算混在单文件，改动回归成本最高。
@@ -203,5 +208,8 @@
 | 2026-12-22 | 第二次校验（增量更新）：覆盖 963d57c 之后 6 个功能提交（d70a2fb→6bfc742，21 文件 +3803/-501）。结构性变化——① 小组件 7→9 个（新增 Dock、旧历）；② 注册制从 WidgetBoard ORDER 四触点改为 `config/widgets.js` 三触点（WIDGET_META 与手写 .w- 栅格默认值取消，显隐/布局默认值自动生成）；③ 新增 `config.layout`（order/sizes/icons）配置段与拖拽排序、右键菜单、图标徽章；④ 新增 `utils/events.js` 事件总线、`services/almanac.js` 节气服务、`BookmarkIcon.jsx`/`WeatherIcon.jsx` 图标组件；⑤ 新增 `config.clock`/`bookmarkStyle`/`dock` 配置段（时钟全面自定义、收藏图标四种模式、Dock 固定站点）；⑥ 原生控件全面 antd 化 + LIGHT_MODAL_THEME 浅色弹窗模式；⑦ 倒计时组件 728 行重写（背景/字体/显示项配置）。第 0/1/3/4/5/6/7/8 章按触发表更新，第 7 章 8→10 条。未提交变更: `src/config/widgets.js` 工作区 +1 行（scan 时已含入） | 增量 |
 | 2026-12-22 | 新增日期详情弹窗：`src/components/DateDetailModal.jsx`（fullscreen Calendar + 当日黄历详情 + 弹窗内深浅色开关）、`services/almanac.js` 干支/黄历段（`lunarParts` / `festivalsOf` / `dayLabel` / `dayAlmanac`）、`CalendarWidget.jsx` 点日期或「详情」唤起、`widgets.css` 弹窗样式与卡片日历行高收窄；弹窗属信息型，不套 LIGHT_MODAL_THEME（第 5 章已补例外） | 增量 |
 | 2026-12-22 | 新增 WebDAV 云端备份（未提交）：`defaults.js` 增 `config.webdav` 配置段、`utils/sync.js` 增 backupToWebdav/restoreFromWebdav/probeWebdav（assertConfigLike 抽出共用校验，导出载荷剥离授权码）、SettingsDrawer「同步」页 WebDAV 区块（测试连接/上传备份/恢复配置 + Popconfirm）、`global.css` 增 `.webdav-fields`。已验证：本地合规 CORS WebDAV 全链路（探测/上传/lastBackupAt 回写/恢复回读）通过 + `npm run build` 通过；坚果云无 CORS 头纯浏览器不可直连（curl 预检实测 + KenNav 同类 issue 佐证），错误提示引导改用 Alist 类服务 | 增量 |
+| 2026-12-22 | 下班倒计时配置弹窗跟随深浅色：新增共用 `src/components/ThemeSwitch.jsx`（`.theme-switch`，日期弹窗同步改用）、移除 `LIGHT_MODAL_THEME` 包裹让 antd 控件跟随全局算法、`widgets.css` 新增 `body[data-theme='dark'] .cd-config ...` 深色配色段 | 增量（第 5 章弹窗主题口径调整） |
+
+| 2026-12-22 | 小组件尺寸档位适配：新增 `src/utils/widgetSize.js`（尺寸 key → cols/rows/档位），`config/widgets.js` 尺寸预设补 cols/rows、旧尺寸补 tier；`Widget.jsx` 接 `size` 输出 `is-{档位}` 类；9 个小组件按各自的 plan 裁剪内容——天气（1x1 只留温度与刷新、矮卡去掉地区行并缩预报图标）、热搜榜（窄卡隐藏平台胶囊与热度值、按高度限条数）、下班倒计时（窄卡去秒并把天数并入标题、窄卡只留 1~2 张信息卡）、日历（4x3/6x3 月历、2x3/2x2 纵向周视图、4x2 横向周条、1x1/2x1 今日视图）、旧历（窄卡隐藏年月条与周次、农历取简写）、网页收藏（按宽窄定 1~4 列、限条目数、窄卡隐藏标题计数并只留 4 个分类胶囊）、快捷操作（按空间取 1/2/4 个按钮、窄卡隐藏标题与底部设备信息、1x1 只留图标）、世界时钟（1~4 座城市、按列数定网格列数、窄卡隐藏标题与时区偏移）、图标 Dock（按容量取分类文件夹与固定站点数量、窄卡只留图标并隐藏名称）；`widgets.css` 新增「尺寸档位」段。已验证：8 种尺寸逐档实测无内容溢出、右键菜单改 1x1 即时生效、旧尺寸 key（'2'/'4'/非法值）均正常回退、`npm run build` 通过 | 增量（第 7 章 7.11） |
 
 增量触发提示（改哪些文件要回来更新本文）: `package.json` 依赖 → 第 2 章；`config/widgets.js` 注册表/尺寸预设 → 第 3/4/7.1 章；`defaults.js` 配置字段 → 第 3/7.3 章；WidgetBoard 渲染/拖拽/右键逻辑 → 第 4/6 章；主题相关 → 第 5 章；新外部 API → 第 2/7.4 章；新事件总线用例 → 第 6/7.9 章。

@@ -3796,22 +3796,18 @@ body[data-theme='dark'] .cd-config .cd-time-box .ant-picker.cd-time-range .ant-p
   font-size: 16px;
 }
 
-/* ---- 图标 Dock ---- */
-.widget.is-xs .dock-name {
-  display: none;
-}
-
-.widget.is-xs .dock-item {
+/* ---- 图标 Dock：窄卡只留图标并缩小 ---- */
+.dock-widget.is-narrow .dock-item {
   width: 44px;
 }
 
-.widget.is-xs .dock-icon,
-.widget.is-xs .dock-site {
+.dock-widget.is-narrow .dock-icon,
+.dock-widget.is-narrow .dock-site {
   width: 40px;
   height: 40px;
 }
 
-.widget.is-xs .dock-site {
+.dock-widget.is-narrow .dock-site {
   --bm-size: 40px;
 }
 
@@ -3848,6 +3844,12 @@ body[data-theme='dark'] .cd-config .cd-time-box .ant-picker.cd-time-range .ant-p
 
 .widget.is-1x1 .quick-text {
   display: none;
+}
+
+/* 窄列高卡：四个按钮收紧间距 */
+.widget.is-2x3 .quick-btn,
+.widget.is-1x2 .quick-btn {
+  padding: 7px 9px;
 }
 
 

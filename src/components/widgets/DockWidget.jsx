@@ -6,10 +6,29 @@ import BookmarkIcon from '../BookmarkIcon'
 import { useConfig } from '../../store/ConfigContext'
 import { emit } from '../../utils/events'
 
+/**
+ * 布局 → 内容计划：
+ * 极小卡只留「添加图标」，小卡补上书签管理，窄卡再补分类文件夹与固定站点，
+ * 宽卡展示全部；窄卡同时隐藏图标下的名称。
+ */
+function dockPlan(size) {
+  const cols = size?.cols ?? 6
+  const rows = size?.rows ?? 3
+  const base = { names: true, manage: true, folders: 99, cloud: true, pinned: 99, addFirst: false }
+  if (cols <= 1 && rows <= 1) return { ...base, names: false, manage: false, folders: 0, cloud: false, pinned: 0, addFirst: true }
+  if (rows <= 1) return { ...base, names: false, folders: 0, cloud: false, pinned: 0, addFirst: true }
+  if (cols <= 1) return { ...base, names: false, folders: 0, cloud: false, pinned: 0, addFirst: true }
+  if (cols <= 2 && rows <= 2) return { ...base, manage: false, folders: 2, cloud: false, pinned: 0, addFirst: true }
+  if (cols <= 2) return { ...base, folders: 2, pinned: 2 }
+  if (rows <= 2) return { ...base, folders: 3, pinned: 3 }
+  return base
+}
+
 export default function DockWidget({ delay, size, onOpenSettings }) {
   const { config, patchConfig } = useConfig()
   const { message } = App.useApp()
   const [manageOpen, setManageOpen] = useState(false)
+  const plan = useMemo(() => dockPlan(size), [size])
 
   const bookmarks = config.bookmarks || []
   const pinnedIds = config.dock?.pinned || []
@@ -40,17 +59,31 @@ export default function DockWidget({ delay, size, onOpenSettings }) {
     emit('bookmark-create')
   }
 
-  return (
-    <Widget className="dock-widget" delay={delay} size={size}>
-      <div className="dock-row">
-        <button type="button" className="dock-item" onClick={() => setManageOpen(true)}>
-          <span className="dock-icon is-star">
-            <StarFilled />
-          </span>
-          <span className="dock-name">书签管理</span>
-        </button>
+  /** 「添加图标」按钮：紧凑布局下提到首位，保证折行后仍可见 */
+  const addButton = (
+    <button type="button" className="dock-item" onClick={handleAdd}>
+      <span className="dock-icon is-add">
+        <PlusOutlined />
+      </span>
+      {plan.names && <span className="dock-name">添加图标</span>}
+    </button>
+  )
 
-        {folders.map((folder) => (
+  return (
+    <Widget className={`dock-widget${plan.names ? '' : ' is-narrow'}`} delay={delay} size={size}>
+      <div className="dock-row">
+        {plan.addFirst && addButton}
+
+        {plan.manage && (
+          <button type="button" className="dock-item" onClick={() => setManageOpen(true)}>
+            <span className="dock-icon is-star">
+              <StarFilled />
+            </span>
+            {plan.names && <span className="dock-name">书签管理</span>}
+          </button>
+        )}
+
+        {folders.slice(0, plan.folders).map((folder) => (
           <Popover
             key={folder.name}
             trigger="click"
@@ -75,33 +108,30 @@ export default function DockWidget({ delay, size, onOpenSettings }) {
                   </span>
                 ))}
               </span>
-              <span className="dock-name">{folder.name}</span>
+              {plan.names && <span className="dock-name">{folder.name}</span>}
             </button>
           </Popover>
         ))}
 
-        <button type="button" className="dock-item" onClick={() => onOpenSettings?.('data')}>
-          <span className="dock-icon is-cloud">
-            <CloudFilled />
-          </span>
-          <span className="dock-name">云端</span>
-        </button>
+        {plan.cloud && (
+          <button type="button" className="dock-item" onClick={() => onOpenSettings?.('data')}>
+            <span className="dock-icon is-cloud">
+              <CloudFilled />
+            </span>
+            {plan.names && <span className="dock-name">云端</span>}
+          </button>
+        )}
 
-        {pinned.map((item) => (
+        {pinned.slice(0, plan.pinned).map((item) => (
           <a key={item.id} className="dock-item" href={item.url} target="_self" rel="noreferrer">
             <span className="dock-site">
               <BookmarkIcon item={item} />
             </span>
-            <span className="dock-name">{item.name}</span>
+            {plan.names && <span className="dock-name">{item.name}</span>}
           </a>
         ))}
 
-        <button type="button" className="dock-item" onClick={handleAdd}>
-          <span className="dock-icon is-add">
-            <PlusOutlined />
-          </span>
-          <span className="dock-name">添加图标</span>
-        </button>
+        {!plan.addFirst && addButton}
       </div>
 
       <Modal title="书签管理" open={manageOpen} onCancel={() => setManageOpen(false)} footer={null} width={420}>
