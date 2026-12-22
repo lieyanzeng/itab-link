@@ -14,6 +14,12 @@
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.widget-board::-webkit-scrollbar {
+  display: none;
 }
 
 .widget-board.is-empty {
@@ -1060,10 +1066,16 @@
 
 .dock-row {
   display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
   align-items: flex-start;
+  align-content: flex-start;
   gap: 14px;
+  min-height: 0;
   padding: 2px 2px 4px;
-  overflow-x: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   scrollbar-width: none;
 }
 

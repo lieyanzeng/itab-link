@@ -37,9 +37,9 @@ const LIGHT_MODAL_THEME = {
   token: { colorPrimary: '#1677ff', borderRadius: 10 },
 }
 
-/** 当前尺寸：优先右键选择的像素预设，否则用注册表默认；兼容旧配置的 2 / 4 */
+/** 当前尺寸：优先右键选择的像素预设，否则用注册表默认布局；兼容旧配置的 2 / 4 */
 function resolveSize(item, sizes) {
-  const raw = sizes?.[item.key]
+  const raw = sizes?.[item.key] || item.layout
   const preset = WIDGET_SIZES.find((size) => size.key === raw)
   if (preset) return { key: preset.key, width: preset.width, height: preset.height, cols: null }
   const legacy = LEGACY_WIDGET_SIZES[raw]

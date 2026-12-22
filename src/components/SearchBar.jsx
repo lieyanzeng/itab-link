@@ -143,20 +143,6 @@ function SearchBar() {
           ))}
         </div>
       )}
-
-      <div>
-        {SEARCH_ENGINES.slice(0, 6).map((item) => (
-          <button
-            type="button"
-            key={item.key}
-            className={`engine-pill ${item.key === engine.key ? 'is-active' : ''}`}
-            onClick={() => switchEngine(item.key)}
-          >
-            <span className="engine-dot" style={{ background: item.color }} />
-            {item.name}
-          </button>
-        ))}
-      </div>
     </div>
   )
 }

@@ -537,51 +537,6 @@ body[data-theme='light'] {
   font-size: 10.5px;
 }
 
-.engine-row {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 6px;
-  margin-top: 14px;
-  max-height: 44px;
-  transition: opacity 0.3s ease, max-height 0.3s ease, margin 0.3s ease;
-}
-
-.engine-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  border-radius: 999px;
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--text-3);
-  font-size: 12.5px;
-  font-family: inherit;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.engine-pill:hover {
-  color: var(--text-1);
-  background: var(--chip-bg);
-}
-
-.engine-pill.is-active {
-  color: var(--text-1);
-  background: var(--chip-bg);
-  border-color: var(--card-border);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-}
-
-.engine-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  opacity: 0.9;
-}
-
 /* 引擎下拉菜单 */
 .engine-option {
   display: flex;
@@ -640,14 +595,6 @@ body[data-theme='light'] {
   justify-content: center;
   padding-top: 0;
   padding-bottom: 6vh;
-}
-
-.app[data-minimal='true'] .engine-row {
-  opacity: 0;
-  max-height: 0;
-  margin-top: 0;
-  overflow: hidden;
-  pointer-events: none;
 }
 
 .minimal-exit {

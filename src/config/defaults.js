@@ -250,7 +250,11 @@ export function createDefaultConfig() {
     bookmarks: BOOKMARKS,
     bookmarkStyle: { shape: 'soft', size: 'md' },
     dock: { pinned: ['b1', 'b2', 'b6', 'b4'] },
-    layout: { order: [], sizes: {}, icons: {} },
+    layout: {
+      order: [],
+      sizes: Object.fromEntries(WIDGETS.map((item) => [item.key, item.layout])),
+      icons: {},
+    },
     widgets: Object.fromEntries(WIDGETS.map((item) => [item.key, true])),
     minimal: false,
     showFooter: true,
