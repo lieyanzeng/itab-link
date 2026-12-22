@@ -24,6 +24,7 @@ export const WIDGET_SIZES = [
   { key: '2x1', label: '2x1', ...spanSize(2, 1) },
   { key: '1x2', label: '1x2', ...spanSize(1, 2) },
   { key: '2x2', label: '2x2', ...spanSize(2, 2) },
+  { key: '2x3', label: '2x3', ...spanSize(2, 3) },
   { key: '4x2', label: '4x2', ...spanSize(4, 2) },
   { key: '4x3', label: '4x3', ...spanSize(4, 3) },
   { key: '6x3', label: '6x3', ...spanSize(6, 3) },
