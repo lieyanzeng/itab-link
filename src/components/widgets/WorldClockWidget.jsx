@@ -29,10 +29,10 @@ function offsetIn(zone, date = new Date()) {
 function worldPlan(size) {
   const cols = size?.cols ?? 6
   const rows = size?.rows ?? 3
-  const base = { cities: 4, meta: true }
-  if (cols <= 1 && rows <= 1) return { ...base, cities: 1, meta: false }
+  const base = { cities: 4, meta: true, title: true }
+  if (cols <= 1 && rows <= 1) return { ...base, cities: 1, meta: false, title: false }
   if (rows <= 1) return { ...base, cities: 1 }
-  if (cols <= 1) return { ...base, cities: 2, meta: false }
+  if (cols <= 1) return { ...base, cities: 2, meta: false, title: false }
   if (cols <= 2 && rows <= 2) return { ...base, cities: 2 }
   if (cols <= 2) return { ...base, cities: 4 }
   return base
@@ -53,9 +53,10 @@ export default function WorldClockWidget({ delay, size }) {
   return (
     <Widget
       className={`world-widget ${plan.cities <= 2 ? 'is-narrow' : ''}`}
-      title="世界时钟"
+      title={plan.title ? '世界时钟' : ''}
       delay={delay}
-      extra={<span className="widget-hint">实时</span>}
+      size={size}
+      extra={plan.title ? <span className="widget-hint">实时</span> : null}
     >
       <div className="world-grid">
         {cities.map((city) => {

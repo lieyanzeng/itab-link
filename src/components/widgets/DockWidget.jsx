@@ -6,7 +6,7 @@ import BookmarkIcon from '../BookmarkIcon'
 import { useConfig } from '../../store/ConfigContext'
 import { emit } from '../../utils/events'
 
-export default function DockWidget({ delay, onOpenSettings }) {
+export default function DockWidget({ delay, size, onOpenSettings }) {
   const { config, patchConfig } = useConfig()
   const { message } = App.useApp()
   const [manageOpen, setManageOpen] = useState(false)
@@ -41,7 +41,7 @@ export default function DockWidget({ delay, onOpenSettings }) {
   }
 
   return (
-    <Widget className="dock-widget" delay={delay}>
+    <Widget className="dock-widget" delay={delay} size={size}>
       <div className="dock-row">
         <button type="button" className="dock-item" onClick={() => setManageOpen(true)}>
           <span className="dock-icon is-star">

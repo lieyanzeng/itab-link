@@ -10,8 +10,8 @@ export default function Widget({ className = '', title, extra, children, delay =
       onClick={onClick}
     >
       {(title || extra) && (
-        <header className="widget-head">
-          <span className="widget-title">{title}</span>
+        <header className={`widget-head ${title ? '' : 'is-end'}`}>
+          {title ? <span className="widget-title">{title}</span> : null}
           <span className="widget-extra">{extra}</span>
         </header>
       )}

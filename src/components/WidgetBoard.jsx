@@ -320,7 +320,10 @@ export default function WidgetBoard({ onOpenSettings }) {
       {visible.map((cell, index) => {
         const Component = cell.kind === 'widget' ? NODES[cell.key] : null
         const badge = cell.kind === 'widget' ? config.layout?.icons?.[cell.key] : null
-        const size = resolveSize(cell, config.layout?.sizes)
+        /** 面板图标格固定 70×90，不走 1x1 预设（80px 装不下 48px 图标 + 名称） */
+        const size = cell.kind === 'icon'
+          ? { key: '', width: null, height: cell.size.height, cols: cell.size.cols }
+          : resolveSize(cell, config.layout?.sizes)
         const dragState = [
           dragKey === cell.key ? 'is-dragging' : '',
           overKey === cell.key && dragKey !== cell.key ? 'is-over' : '',

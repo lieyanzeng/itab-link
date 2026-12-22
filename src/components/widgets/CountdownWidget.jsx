@@ -399,6 +399,7 @@ export default function CountdownWidget({ delay, size }) {
       <Widget
         className="countdown-widget is-clickable"
         delay={delay}
+        size={size}
         style={cardStyle}
         onClick={() => setOpen(true)}
       >

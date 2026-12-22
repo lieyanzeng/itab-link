@@ -122,6 +122,10 @@
   background: linear-gradient(180deg, #9dbcff, #4b71e8);
 }
 
+.widget-head.is-end {
+  justify-content: flex-end;
+}
+
 .widget-extra {
   display: inline-flex;
   align-items: center;
@@ -1356,6 +1360,7 @@ body[data-theme='light'] .dp-chip {
   grid-template-columns: 1fr 1fr;
   gap: 8px;
   flex: 1;
+  align-content: start;
 }
 
 .w-quick .quick-grid {
@@ -3477,4 +3482,384 @@ body[data-theme='dark'] .cd-config .cd-time-box .ant-picker.cd-time-range .ant-p
 .widget-board.is-empty .widget-add-slot {
   margin-top: 16px;
 }
+
+/* ============ 尺寸档位：按布局收紧卡片 ============ */
+/* 档位由 utils/widgetSize.js 解析：xs 极小 / sm 小 / md 中 / lg 大 / xl 通栏 */
+.widget.is-xs {
+  padding: 10px 12px;
+  gap: 6px;
+}
+
+.widget.is-sm {
+  padding: 14px 16px;
+  gap: 10px;
+}
+
+.widget.is-md {
+  padding: 16px 18px;
+  gap: 12px;
+}
+
+.widget.is-xs .widget-body {
+  gap: 6px;
+}
+
+.widget.is-sm .widget-body {
+  gap: 8px;
+}
+
+.widget.is-xs .widget-title {
+  font-size: 12px;
+}
+
+.widget.is-xs .widget-title::before {
+  height: 10px;
+  margin-right: 6px;
+}
+
+.widget.is-xs .widget-extra {
+  gap: 6px;
+  font-size: 11px;
+}
+
+.widget.is-xs .widget-hint {
+  padding: 1px 6px;
+  font-size: 10px;
+}
+
+.widget.is-xs .chip {
+  padding: 4px 9px;
+  font-size: 10.5px;
+}
+
+/* ---- 天气 ---- */
+.widget.is-xs .weather-temp {
+  font-size: 26px;
+}
+
+.widget.is-xs .weather-city {
+  font-size: 12px;
+}
+
+/* 单列窄卡：温度与天气描述改为上下堆叠，避免横向挤压 */
+.weather-widget.is-narrow .weather-now {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.weather-widget.is-narrow .weather-meta {
+  text-align: left;
+}
+
+/* 窄卡预报改为一列一行 */
+.weather-days.is-stack {
+  grid-template-columns: 1fr;
+  flex: none;
+  gap: 4px;
+}
+
+.weather-days.is-stack .weather-day {
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 5px 10px;
+}
+
+.weather-days.is-stack .day-label {
+  min-width: 30px;
+  text-align: left;
+}
+
+/* ---- 热搜榜 ---- */
+.widget.is-xs .hot-item a {
+  padding: 4px;
+}
+
+.widget.is-xs .hot-rank {
+  width: 13px;
+  font-size: 10.5px;
+}
+
+.widget.is-xs .hot-title {
+  font-size: 11.5px;
+}
+
+/* ---- 下班倒计时 ---- */
+.widget.is-xs .cd-value {
+  font-size: 20px;
+}
+
+.widget.is-xs .cd-label {
+  font-size: 10.5px;
+}
+
+.widget.is-xs .cd-tile {
+  padding: 6px 4px;
+}
+
+.widget.is-xs .cd-tile span {
+  font-size: 9.5px;
+}
+
+.widget.is-xs .cd-tile strong {
+  font-size: 12.5px;
+}
+
+.widget.is-sm .cd-value {
+  font-size: 26px;
+}
+
+/* ---- 日历：今日视图 / 周视图 ---- */
+.cal-today {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  padding: 0;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text-1);
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.cal-today:hover .cal-today-day {
+  color: var(--accent-strong);
+}
+
+.cal-today-day {
+  font-size: clamp(36px, 3.8vw, 54px);
+  font-weight: 300;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.cal-today-meta {
+  display: flex;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--text-3);
+}
+
+.cal-today-meta em {
+  font-style: normal;
+}
+
+.cal-today-sub {
+  font-size: 11px;
+  color: var(--text-2);
+}
+
+.cal-today-sub.is-festival {
+  color: #ff7b72;
+}
+
+.cal-today-sub.is-term {
+  color: #6f9bff;
+}
+
+.cal-week-list {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  gap: 2px;
+  overflow-y: auto;
+}
+
+.cal-week-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 4px 6px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-1);
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.18s ease;
+}
+
+.cal-week-row:hover {
+  background: var(--chip-bg);
+}
+
+.cal-week-row.is-today {
+  background: var(--chip-bg-strong);
+}
+
+.cal-week-name {
+  flex: none;
+  width: 26px;
+  color: var(--text-3);
+  font-size: 10.5px;
+  text-align: left;
+}
+
+.cal-week-day {
+  flex: none;
+  width: 22px;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.cal-week-sub {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-3);
+  font-size: 10.5px;
+  text-align: left;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.cal-week-sub.is-festival {
+  color: #ff7b72;
+}
+
+.cal-week-sub.is-term {
+  color: #6f9bff;
+}
+
+.cal-week-strip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  flex: 1;
+  min-height: 0;
+}
+
+.cal-week-cell {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 8px 2px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: var(--chip-bg);
+  color: var(--text-1);
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.cal-week-cell:hover {
+  background: var(--chip-bg-strong);
+  border-color: var(--divider);
+}
+
+.cal-week-cell.is-today {
+  border-color: rgba(122, 162, 255, 0.45);
+  background: rgba(122, 162, 255, 0.2);
+}
+
+.cal-week-cell .cal-week-name {
+  width: auto;
+}
+
+.cal-week-cell .cal-week-day {
+  width: auto;
+  font-size: 16px;
+}
+
+.cal-week-cell .cal-week-sub {
+  flex: none;
+  width: 100%;
+  font-size: 9.5px;
+  text-align: center;
+}
+
+/* ---- 旧历 ---- */
+.almanac-widget.is-narrow .alm-body {
+  gap: 4px;
+  padding: 8px 6px 12px;
+}
+
+.almanac-widget.is-narrow .alm-day {
+  font-size: clamp(32px, 3.4vw, 46px);
+}
+
+.almanac-widget.is-narrow .alm-lunar {
+  font-size: 11px;
+}
+
+/* ---- 世界时钟 ---- */
+.world-widget.is-narrow .world-grid {
+  grid-template-columns: 1fr;
+}
+
+.world-widget.is-narrow .world-item {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 8px;
+  padding: 6px 9px;
+}
+
+.world-widget.is-narrow .world-time {
+  font-size: 17px;
+}
+
+/* ---- 图标 Dock ---- */
+.widget.is-xs .dock-name {
+  display: none;
+}
+
+.widget.is-xs .dock-item {
+  width: 44px;
+}
+
+.widget.is-xs .dock-icon,
+.widget.is-xs .dock-site {
+  width: 40px;
+  height: 40px;
+}
+
+.widget.is-xs .dock-site {
+  --bm-size: 40px;
+}
+
+/* ---- 网页收藏 ---- */
+.widget.is-xs .bm-name {
+  font-size: 10.5px;
+}
+
+/* ---- 快捷操作 ---- */
+.widget.is-xs .quick-btn {
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 4px;
+  text-align: center;
+}
+
+.widget.is-xs .quick-icon {
+  width: 24px;
+  height: 24px;
+  font-size: 11px;
+}
+
+.widget.is-xs .quick-text {
+  align-items: center;
+}
+
+.widget.is-xs .quick-text strong {
+  font-size: 11px;
+}
+
+.widget.is-xs .quick-text em {
+  display: none;
+}
+
 

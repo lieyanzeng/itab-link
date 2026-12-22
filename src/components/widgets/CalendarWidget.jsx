@@ -45,6 +45,7 @@ export default function CalendarWidget({ delay, size }) {
       className={`calendar-widget is-${plan.view}`}
       title={plan.title ? '日历' : ''}
       delay={delay}
+      size={size}
       extra={
         plan.title ? (
           <button type="button" className="widget-hint calendar-more" onClick={() => setDetailOpen(true)}>

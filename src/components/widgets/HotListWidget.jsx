@@ -36,6 +36,7 @@ export default function HotListWidget({ delay, size }) {
       className="hot-widget"
       title={plan.title ? '热搜榜' : ''}
       delay={delay}
+      size={size}
       extra={
         plan.chips ? (
           <Tooltip title="当前为内置示例数据，接入后端接口后可展示实时榜单">

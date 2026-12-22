@@ -77,6 +77,7 @@ export default function WeatherWidget({ delay, size }) {
       className={`weather-widget ${plan.narrow ? 'is-narrow' : ''}`}
       title={plan.title ? '天气' : ''}
       delay={delay}
+      size={size}
       extra={
         <>
           {plan.cityBtn && (

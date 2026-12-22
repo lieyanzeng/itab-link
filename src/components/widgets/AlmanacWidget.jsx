@@ -24,7 +24,7 @@ export default function AlmanacWidget({ delay, size }) {
   const short = lunarParts(now)?.dayName || ''
 
   return (
-    <Widget className={`almanac-widget${plan.short ? ' is-narrow' : ''}`} delay={delay}>
+    <Widget className={`almanac-widget${plan.short ? ' is-narrow' : ''}`} delay={delay} size={size}>
       {plan.band && (
         <div className="alm-band">
           {now.getFullYear()}年{now.getMonth() + 1}月

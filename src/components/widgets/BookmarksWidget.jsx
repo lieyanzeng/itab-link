@@ -15,9 +15,9 @@ const SHAPE_RADIUS = { soft: '10px', circle: '50%', square: '6px' }
 function bookmarkPlan(size) {
   const cols = size?.cols ?? 4
   const rows = size?.rows ?? 3
-  const base = { columns: 4, chips: true }
-  if (cols <= 1 && rows <= 1) return { ...base, columns: 1, chips: false }
-  if (cols <= 1) return { ...base, columns: 2, chips: false }
+  const base = { columns: 4, chips: true, title: true, count: true }
+  if (cols <= 1 && rows <= 1) return { ...base, columns: 1, chips: false, title: false, count: false }
+  if (cols <= 1) return { ...base, columns: 2, chips: false, title: false, count: false }
   if (rows <= 1) return { ...base, columns: 3, chips: false }
   if (cols <= 2) return { ...base, columns: 3 }
   return base
@@ -110,13 +110,16 @@ export default function BookmarksWidget({ delay, size }) {
   return (
     <Widget
       className="bookmarks-widget"
-      title="网页收藏"
+      title={plan.title ? '网页收藏' : ''}
       delay={delay}
+      size={size}
       extra={
         <>
-          <span className="widget-count">
-            {list.length} / {bookmarks.length}
-          </span>
+          {plan.count && (
+            <span className="widget-count">
+              {list.length} / {bookmarks.length}
+            </span>
+          )}
           <button type="button" className="widget-add" onClick={openCreate} aria-label="添加收藏">
             <PlusOutlined />
           </button>

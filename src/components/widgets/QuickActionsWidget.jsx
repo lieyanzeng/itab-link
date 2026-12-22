@@ -75,7 +75,7 @@ export default function QuickActionsWidget({ delay, size, onOpenSettings }) {
   ]
 
   return (
-    <Widget className="quick-widget" title="快捷操作" delay={delay} extra={<span className="widget-hint">本地优先</span>}>
+    <Widget className="quick-widget" title="快捷操作" delay={delay} size={size} extra={<span className="widget-hint">本地优先</span>}>
       <div className="quick-grid">
         {actions.slice(0, plan.buttons).map((action) => (
           <button type="button" key={action.key} className="quick-btn" onClick={action.onClick}>
