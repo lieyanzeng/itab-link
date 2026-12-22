@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
-import { dateText, greetingOf, lunarText, pad } from '../utils/format'
+import { WEEK_TEXT, greetingOf, lunarText, pad } from '../utils/format'
+import { CLOCK_FONTS } from '../config/defaults'
+import { useConfig } from '../store/ConfigContext'
 import SearchBar from './SearchBar'
 
 function useNow() {
@@ -13,25 +15,47 @@ function useNow() {
 
 export default function Hero() {
   const now = useNow()
-  const lunar = lunarText(now)
+  const { config } = useConfig()
+  const clock = config.clock || {}
+  const {
+    showDate = true,
+    showWeek = true,
+    showLunar = true,
+    hour24 = true,
+    showSeconds = true,
+    size = 100,
+    font = 'system',
+    color = '',
+  } = clock
+
+  const dateParts = []
+  if (showDate) dateParts.push(`${now.getMonth() + 1}月${now.getDate()}日`)
+  if (showWeek) dateParts.push(WEEK_TEXT[now.getDay()])
+  const lunar = showLunar ? lunarText(now) : ''
+  if (lunar) dateParts.push(`农历${lunar}`)
+
+  const fontStack = CLOCK_FONTS.find((item) => item.value === font)?.stack || CLOCK_FONTS[0].stack
+  const style = { '--clock-scale': size / 100, '--clock-font': fontStack }
+  if (color) style['--clock-color'] = color
+
+  const hour = hour24 ? now.getHours() : now.getHours() % 12 || 12
 
   return (
-    <section className="hero">
+    <section className={`hero ${color ? 'is-clock-custom' : ''}`} style={style}>
       <div className="greeting-chip">
         <span className="greeting-dot" />
-        <span>
-          {greetingOf(now)}，欢迎回来{lunar ? ` · 农历${lunar}` : ''}
-        </span>
+        <span>{greetingOf(now)}，欢迎回来</span>
       </div>
 
       <div className="clock" aria-label="当前时间">
-        <span>{pad(now.getHours())}</span>
+        {!hour24 && <span className="clock-period">{now.getHours() < 12 ? '上午' : '下午'}</span>}
+        <span>{pad(hour)}</span>
         <span className="clock-colon">:</span>
         <span>{pad(now.getMinutes())}</span>
-        <span className="clock-seconds">{pad(now.getSeconds())}</span>
+        {showSeconds && <span className="clock-seconds">{pad(now.getSeconds())}</span>}
       </div>
 
-      <div className="clock-sub">{dateText(now)}</div>
+      {dateParts.length > 0 && <div className="clock-sub">{dateParts.join(' · ')}</div>}
 
       <SearchBar />
     </section>

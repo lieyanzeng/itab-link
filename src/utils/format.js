@@ -12,12 +12,7 @@ export function greetingOf(date = new Date()) {
   return '夜深了'
 }
 
-const WEEK_TEXT = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六']
-
-/** 中文日期：2026年12月22日 星期二 */
-export function dateText(date = new Date()) {
-  return `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日 ${WEEK_TEXT[date.getDay()]}`
-}
+export const WEEK_TEXT = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六']
 
 /** 农历文本，浏览器不支持时回退空串 */
 export function lunarText(date = new Date()) {

@@ -8,7 +8,7 @@ import {
   ReloadOutlined,
   UploadOutlined,
 } from '@ant-design/icons'
-import { BOOKMARK_SHAPES, BOOKMARK_SIZES, SEARCH_ENGINES, SOLID_COLORS, WALLPAPERS } from '../config/defaults'
+import { BOOKMARK_SHAPES, BOOKMARK_SIZES, CLOCK_COLORS, CLOCK_FONTS, SEARCH_ENGINES, SOLID_COLORS, WALLPAPERS } from '../config/defaults'
 import { useConfig } from '../store/ConfigContext'
 import { copyText, downloadConfig, makeSyncCode, parseSyncCode, readConfigFile, storageUsage } from '../utils/sync'
 import { readImageAsDataUrl } from '../utils/image'
@@ -40,6 +40,7 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose }) {
 
   const wallpaper = config.wallpaper || {}
   const bookmarkStyle = config.bookmarkStyle || {}
+  const clock = config.clock || {}
   const previewStyle = useMemo(() => {
     if (wallpaper.type === 'image' && wallpaper.image) return { backgroundImage: `url("${wallpaper.image}")` }
     if (wallpaper.type === 'color') return { backgroundColor: wallpaper.color || '#0b0d12' }
@@ -258,6 +259,26 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose }) {
         />
         <small className="setting-tip">每个收藏还能单独设置图标：自动抓取、上传图片、Emoji 或文字。</small>
       </div>
+
+      <div className="setting-block">
+        <div className="setting-head">
+          <span>页脚信息</span>
+          <small>底部版权与数据提示</small>
+        </div>
+        <div className="switch-list">
+          <div className="switch-row">
+            <div>
+              <strong>显示页脚</strong>
+              <small>关闭后页面更简洁</small>
+            </div>
+            <Switch
+              size="small"
+              checked={config.showFooter !== false}
+              onChange={(checked) => patchConfig({ showFooter: checked })}
+            />
+          </div>
+        </div>
+      </div>
     </div>
   )
 
@@ -309,6 +330,124 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose }) {
         <p className="setting-tip">
           输入关键词后回车，将在新页面打开对应引擎的结果；直接输入网址（如 github.com）会直达目标站点。
         </p>
+      </div>
+    </div>
+  )
+
+  const clockSection = (
+    <div className="settings-section">
+      <div className="setting-block">
+        <div className="setting-head">
+          <span>日期组成</span>
+          <small>显示在时间下方</small>
+        </div>
+        <div className="switch-list">
+          {[
+            { key: 'showDate', name: '月日', desc: '例如 12月22日' },
+            { key: 'showWeek', name: '星期', desc: '例如 星期二' },
+            { key: 'showLunar', name: '农历', desc: '例如 农历冬月初三' },
+          ].map((item) => (
+            <div className="switch-row" key={item.key}>
+              <div>
+                <strong>{item.name}</strong>
+                <small>{item.desc}</small>
+              </div>
+              <Switch
+                size="small"
+                checked={clock[item.key] !== false}
+                onChange={(checked) => patchConfig({ clock: { [item.key]: checked } })}
+              />
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="setting-block">
+        <div className="setting-head">
+          <span>时间制式</span>
+        </div>
+        <div className="switch-list">
+          <div className="switch-row">
+            <div>
+              <strong>24 小时制</strong>
+              <small>关闭后显示上午 / 下午</small>
+            </div>
+            <Switch
+              size="small"
+              checked={clock.hour24 !== false}
+              onChange={(checked) => patchConfig({ clock: { hour24: checked } })}
+            />
+          </div>
+          <div className="switch-row">
+            <div>
+              <strong>显示秒</strong>
+              <small>时间末尾的秒数</small>
+            </div>
+            <Switch
+              size="small"
+              checked={clock.showSeconds !== false}
+              onChange={(checked) => patchConfig({ clock: { showSeconds: checked } })}
+            />
+          </div>
+        </div>
+      </div>
+
+      <div className="setting-block">
+        <div className="setting-head">
+          <span>时间字号</span>
+          <small>{clock.size ?? 100}%</small>
+        </div>
+        <Slider
+          min={60}
+          max={160}
+          step={5}
+          value={clock.size ?? 100}
+          onChange={(value) => patchConfig({ clock: { size: value } })}
+          tooltip={{ open: false }}
+        />
+      </div>
+
+      <div className="setting-block">
+        <div className="setting-head">
+          <span>时间字体</span>
+          <small>作用于时间与日期</small>
+        </div>
+        <Select
+          style={{ width: '100%' }}
+          value={clock.font || 'system'}
+          onChange={(value) => patchConfig({ clock: { font: value } })}
+          options={CLOCK_FONTS.map((item) => ({ value: item.value, label: item.label }))}
+        />
+      </div>
+
+      <div className="setting-block">
+        <div className="setting-head">
+          <span>时间颜色</span>
+          <small>{clock.color || '跟随主题'}</small>
+        </div>
+        <div className="color-row">
+          {CLOCK_COLORS.map((color) => (
+            <button
+              type="button"
+              key={color}
+              className={`color-dot ${clock.color === color ? 'is-active' : ''}`}
+              style={{ background: color }}
+              aria-label={color}
+              onClick={() => patchConfig({ clock: { color } })}
+            />
+          ))}
+          <button type="button" className="clock-color-reset" onClick={() => patchConfig({ clock: { color: '' } })}>
+            默认
+          </button>
+          <label className="color-custom">
+            自定义
+            <input
+              type="color"
+              value={clock.color || '#f7f9fc'}
+              onChange={(event) => patchConfig({ clock: { color: event.target.value } })}
+            />
+          </label>
+        </div>
       </div>
     </div>
   )
@@ -464,6 +603,7 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose }) {
         onChange={onTabChange}
         items={[
           { key: 'wallpaper', label: '外观', children: appearance },
+          { key: 'clock', label: '时间', children: clockSection },
           { key: 'search', label: '搜索', children: searchSection },
           { key: 'widgets', label: '小组件', children: widgetsSection },
           { key: 'data', label: '同步', children: dataSection },

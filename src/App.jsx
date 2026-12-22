@@ -53,11 +53,13 @@ export default function App() {
             <TopBar onOpenSettings={openSettings} />
             <Hero />
             <WidgetBoard onOpenSettings={openSettings} />
-            <footer className="app-footer">
-              <span>iTab · 小组件式新标签页</span>
-              <span className="footer-dot" />
-              <span>数据仅保存在本机浏览器</span>
-            </footer>
+            {config.showFooter !== false && (
+              <footer className="app-footer">
+                <span>iTab · 小组件式新标签页</span>
+                <span className="footer-dot" />
+                <span>数据仅保存在本机浏览器</span>
+              </footer>
+            )}
           </div>
 
           {config.minimal && (

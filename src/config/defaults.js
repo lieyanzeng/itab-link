@@ -95,6 +95,23 @@ export const BOOKMARK_SIZES = [
   { value: 'lg', label: '大' },
 ]
 
+/** 时钟字体选项 */
+export const CLOCK_FONTS = [
+  {
+    value: 'system',
+    label: '系统默认',
+    stack:
+      '-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif',
+  },
+  { value: 'sans', label: '无衬线', stack: 'Helvetica, Arial, "PingFang SC", "Microsoft YaHei", sans-serif' },
+  { value: 'serif', label: '衬线', stack: 'Georgia, "Songti SC", SimSun, serif' },
+  { value: 'mono', label: '等宽', stack: '"DIN Alternate", "SFMono-Regular", Consolas, "Courier New", monospace' },
+  { value: 'kai', label: '楷体', stack: '"Kaiti SC", KaiTi, STKaiti, serif' },
+]
+
+/** 时钟预设颜色 */
+export const CLOCK_COLORS = ['#f7f9fc', '#111827', '#7aa2ff', '#ffd166', '#ff8fab', '#7ee0c0']
+
 /** 默认书签 */
 const BOOKMARKS = [
   { id: 'b1', name: '百度', url: 'https://www.baidu.com', category: '常用' },
@@ -200,6 +217,7 @@ export function createDefaultConfig() {
     search: { engine: 'baidu', history: [] },
     weather: { city: '北京' },
     work: { startTime: '09:00', offTime: '18:00' },
+    clock: { showDate: true, showWeek: true, showLunar: true, hour24: true, showSeconds: true, size: 100, font: 'system', color: '' },
     bookmarks: BOOKMARKS,
     bookmarkStyle: { shape: 'soft', size: 'md' },
     widgets: {
@@ -212,6 +230,7 @@ export function createDefaultConfig() {
       quick: true,
     },
     minimal: false,
+    showFooter: true,
     meta: { deviceId: `dev-${Math.random().toString(36).slice(2, 8)}`, createdAt: now.toISOString(), syncedAt: '' },
   }
 }

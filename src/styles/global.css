@@ -277,6 +277,8 @@ body[data-theme='light'] {
 
 /* ============ 主视觉 ============ */
 .hero {
+  position: relative;
+  z-index: 10; /* 提升层级，避免搜索建议面板被下方 widget-board 的卡片遮挡 */
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -312,18 +314,14 @@ body[data-theme='light'] {
   display: flex;
   align-items: baseline;
   margin-top: 14px;
-  font-size: clamp(58px, 8.3vw, 116px);
+  font-family: var(--clock-font, inherit);
+  font-size: calc(clamp(58px, 8.3vw, 116px) * var(--clock-scale, 1));
   font-weight: 200;
   line-height: 1;
   letter-spacing: 0.01em;
   font-variant-numeric: tabular-nums;
-  color: var(--text-1);
-  text-shadow: 0 22px 60px rgba(0, 0, 0, 0.32);
+  color: var(--clock-color, var(--text-1));
   animation: fadeIn 0.7s ease both;
-}
-
-[data-theme='light'] .app .clock {
-  text-shadow: 0 18px 46px rgba(255, 255, 255, 0.55);
 }
 
 .clock-colon {
@@ -341,12 +339,25 @@ body[data-theme='light'] {
   transform: translateY(-0.15em);
 }
 
+.clock-period {
+  margin-right: 0.16em;
+  font-size: 0.22em;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: var(--text-2);
+}
+
 .clock-sub {
   margin-top: 12px;
+  font-family: var(--clock-font, inherit);
   font-size: 13.5px;
   letter-spacing: 0.16em;
-  color: var(--text-2);
+  color: var(--clock-color, var(--text-2));
   animation: fadeIn 0.8s ease both;
+}
+
+.hero.is-clock-custom .clock-sub {
+  opacity: 0.72;
 }
 
 /* ============ 搜索 ============ */
@@ -886,6 +897,24 @@ body[data-theme='light'] {
   cursor: pointer;
 }
 
+.clock-color-reset {
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--divider);
+  background: transparent;
+  color: var(--text-3);
+  font-family: inherit;
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.clock-color-reset:hover {
+  color: var(--text-1);
+  border-color: var(--card-border-hover);
+}
+
 .image-source {
   display: flex;
   flex-direction: column;
@@ -1035,7 +1064,7 @@ body[data-theme='light'] {
 /* ============ 响应式 ============ */
 @media (max-width: 1180px) {
   .clock {
-    font-size: clamp(58px, 12vw, 104px);
+    font-size: calc(clamp(58px, 12vw, 104px) * var(--clock-scale, 1));
   }
 }
 
@@ -1060,7 +1089,7 @@ body[data-theme='light'] {
   }
 
   .clock {
-    font-size: clamp(48px, 15vw, 76px);
+    font-size: calc(clamp(48px, 15vw, 76px) * var(--clock-scale, 1));
   }
 
   .clock-sub {
