@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { App, Modal } from 'antd'
+import { App, Button, ConfigProvider as AntConfigProvider, Input, Modal, theme } from 'antd'
 import { AppstoreOutlined, DeleteOutlined, EditOutlined, HomeOutlined } from '@ant-design/icons'
 import { useConfig } from '../store/ConfigContext'
-import { LEGACY_WIDGET_SIZES, ROW_GAP, ROW_HEIGHT, WIDGETS, WIDGET_SIZES } from '../config/widgets'
+import { LEGACY_WIDGET_SIZES, WIDGETS, WIDGET_SIZES } from '../config/widgets'
 import BookmarksWidget from './widgets/BookmarksWidget'
 import HotListWidget from './widgets/HotListWidget'
 import CalendarWidget from './widgets/CalendarWidget'
@@ -29,18 +29,22 @@ const NODES = {
 
 const WIDGET_ICON_PRESETS = ['⭐', '🌤️', '🔥', '📅', '⏰', '📚', '🧩', '🚀', '🎨', '💼', '🎵', '⚡']
 const MENU_WIDTH = 232
-const MENU_HEIGHT = 300
+const MENU_HEIGHT = 340
 
-/** 当前尺寸：优先右键选择的预设，否则用注册表默认；兼容旧配置的 2 / 4 */
+/** 图标编辑弹窗固定浅色，避免深色页面主题影响 antd 表单控件 */
+const LIGHT_MODAL_THEME = {
+  algorithm: theme.defaultAlgorithm,
+  token: { colorPrimary: '#1677ff', borderRadius: 10 },
+}
+
+/** 当前尺寸：优先右键选择的像素预设，否则用注册表默认；兼容旧配置的 2 / 4 */
 function resolveSize(item, sizes) {
   const raw = sizes?.[item.key]
   const preset = WIDGET_SIZES.find((size) => size.key === raw)
-  if (preset) return { key: preset.key, cols: preset.cols, height: preset.rows * ROW_HEIGHT + (preset.rows - 1) * ROW_GAP }
+  if (preset) return { key: preset.key, width: preset.width, height: preset.height, cols: null }
   const legacy = LEGACY_WIDGET_SIZES[raw]
-  if (legacy) {
-    return { key: legacy.key, cols: legacy.cols, height: legacy.rows * ROW_HEIGHT + (legacy.rows - 1) * ROW_GAP }
-  }
-  return { key: '', cols: item.size.cols, height: item.size.height }
+  if (legacy) return { key: legacy.key, width: legacy.width, height: legacy.height, cols: legacy.cols }
+  return { key: '', width: null, height: item.size.height, cols: item.size.cols }
 }
 
 export default function WidgetBoard({ onOpenSettings }) {
@@ -193,8 +197,11 @@ export default function WidgetBoard({ onOpenSettings }) {
             key={item.key}
             className={`widget-slot ${item.className} ${dragState}`.trim()}
             style={{
-              '--w-cols': size.cols,
-              '--w-height': typeof size.height === 'number' ? `${size.height}px` : size.height,
+              width: size.width ? `${size.width}px` : undefined,
+              ...(size.width
+                ? { height: typeof size.height === 'number' ? `${size.height}px` : size.height }
+                : { '--w-height': typeof size.height === 'number' ? `${size.height}px` : size.height }),
+              '--w-cols': size.cols ?? undefined,
             }}
             draggable
             onContextMenu={(event) => openContextMenu(event, item)}
@@ -275,58 +282,59 @@ export default function WidgetBoard({ onOpenSettings }) {
           document.body,
         )}
 
-      <Modal
-        title={iconEditor ? `编辑图标 · ${iconEditor.name}` : '编辑图标'}
-        open={Boolean(iconEditor)}
-        onCancel={() => setIconEditor(null)}
-        footer={null}
-        width={380}
-        centered
-        rootClassName="widget-icon-modal"
-      >
-        {iconEditor && (
-          <div className="wi-editor">
-            <div className="wi-preview">
-              <span className="wi-preview-badge">{iconDraft || <AppstoreOutlined />}</span>
-              <div className="wi-preview-text">
-                <strong>{iconEditor.name}</strong>
-                <small>选择或输入图标，将显示在卡片左上角</small>
+      <AntConfigProvider theme={LIGHT_MODAL_THEME}>
+        <Modal
+          title={iconEditor ? `编辑图标 · ${iconEditor.name}` : '编辑图标'}
+          open={Boolean(iconEditor)}
+          onCancel={() => setIconEditor(null)}
+          footer={null}
+          width={380}
+          centered
+          rootClassName="widget-icon-modal"
+        >
+          {iconEditor && (
+            <div className="wi-editor">
+              <div className="wi-preview">
+                <span className="wi-preview-badge">{iconDraft || <AppstoreOutlined />}</span>
+                <div className="wi-preview-text">
+                  <strong>{iconEditor.name}</strong>
+                  <small>选择或输入图标，将显示在卡片左上角</small>
+                </div>
+              </div>
+              <div className="wi-presets">
+                {WIDGET_ICON_PRESETS.map((icon) => (
+                  <Button
+                    key={icon}
+                    className={`wi-preset ${iconDraft === icon ? 'is-active' : ''}`}
+                    onClick={() => setIconDraft(icon)}
+                  >
+                    {icon}
+                  </Button>
+                ))}
+              </div>
+              <Input
+                className="wi-input"
+                value={iconDraft}
+                maxLength={4}
+                onChange={(event) => setIconDraft(event.target.value)}
+                placeholder="输入 Emoji 或 1-2 个字符"
+              />
+              <div className="wi-actions">
+                <Button className="wi-btn" onClick={() => setIconDraft('')}>
+                  清除
+                </Button>
+                <span className="wi-spacer" />
+                <Button className="wi-btn" onClick={() => setIconEditor(null)}>
+                  取消
+                </Button>
+                <Button type="primary" className="wi-btn is-primary" onClick={saveIcon}>
+                  保存
+                </Button>
               </div>
             </div>
-            <div className="wi-presets">
-              {WIDGET_ICON_PRESETS.map((icon) => (
-                <button
-                  type="button"
-                  key={icon}
-                  className={`wi-preset ${iconDraft === icon ? 'is-active' : ''}`}
-                  onClick={() => setIconDraft(icon)}
-                >
-                  {icon}
-                </button>
-              ))}
-            </div>
-            <input
-              className="wi-input"
-              value={iconDraft}
-              maxLength={4}
-              onChange={(event) => setIconDraft(event.target.value)}
-              placeholder="输入 Emoji 或 1-2 个字符"
-            />
-            <div className="wi-actions">
-              <button type="button" className="wi-btn" onClick={() => setIconDraft('')}>
-                清除
-              </button>
-              <span className="wi-spacer" />
-              <button type="button" className="wi-btn" onClick={() => setIconEditor(null)}>
-                取消
-              </button>
-              <button type="button" className="wi-btn is-primary" onClick={saveIcon}>
-                保存
-              </button>
-            </div>
-          </div>
-        )}
-      </Modal>
+          )}
+        </Modal>
+      </AntConfigProvider>
     </div>
   )
 }

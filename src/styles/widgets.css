@@ -1,12 +1,13 @@
 /* ============ 组件栅格 ============ */
 .widget-board {
-  display: grid;
-  grid-template-columns: repeat(12, 1fr);
-  align-content: start;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  align-items: flex-start;
   gap: 16px;
   flex: 1 1 auto;
   width: 100%;
-  max-width: 1560px;
+  max-width: 1350px;
   min-height: 0;
   margin: clamp(26px, 4vh, 46px) auto 0;
   padding: 0 clamp(20px, 3vw, 44px) 10px;
@@ -26,10 +27,12 @@
   text-align: center;
 }
 
-/* 占位尺寸由 WidgetBoard 通过 --w-cols / --w-height 注入（注册表默认或右键选择的预设） */
+/* 默认卡片按 12 列栅格换算宽度；右键选择布局后由 WidgetBoard 注入固定像素宽高 */
 .widget-slot {
   position: relative;
-  grid-column: span var(--w-cols, 3);
+  flex: 0 0 auto;
+  width: calc((100% - 176px) / 12 * var(--w-cols, 3) + (var(--w-cols, 3) - 1) * 16px);
+  max-width: 100%;
   height: var(--w-height, auto);
 }
 
@@ -1258,10 +1261,13 @@
 
 @media (max-width: 760px) {
   .widget-board {
-    grid-template-columns: repeat(1, 1fr);
     gap: 14px;
     padding: 0 16px;
     margin-top: 26px;
+  }
+
+  .widget-slot {
+    width: 100%;
   }
 
   .w-weather,
@@ -2209,4 +2215,351 @@ body[data-theme='light'] .cd-config {
 
 .wi-btn.is-primary:hover {
   background: #0f62e6;
+}
+
+/* ============ 配置弹窗内的 ant-design 控件适配 ============ */
+.cd-config .cd-chips .ant-tag.cd-chip,
+.cd-config .cd-toggles .ant-tag.cd-toggle {
+  margin: 0;
+  height: 30px;
+  padding: 0 9px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #fff;
+  color: #6b7280;
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 28px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.cd-config .cd-chips .ant-tag.cd-chip:not(.ant-tag-checkable-checked):hover,
+.cd-config .cd-toggles .ant-tag.cd-toggle:not(.ant-tag-checkable-checked):hover {
+  border-color: #cbd5e1;
+  color: #374151;
+}
+
+.cd-config .cd-chips .ant-tag.cd-chip.ant-tag-checkable-checked,
+.cd-config .cd-toggles .ant-tag.cd-toggle.ant-tag-checkable-checked {
+  border-color: #1f2329;
+  background: #f3f4f6;
+  color: #111827;
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px #1f2329;
+}
+
+.cd-config .cd-bg-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.cd-config .cd-bg-tabs .ant-radio-button-wrapper {
+  height: 24px;
+  padding: 0 8px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #9ca3af;
+  font-size: 12px;
+  line-height: 22px;
+  box-shadow: none;
+}
+
+.cd-config .cd-bg-tabs .ant-radio-button-wrapper::before {
+  display: none;
+}
+
+.cd-config .cd-bg-tabs .ant-radio-button-wrapper:hover {
+  color: #374151;
+}
+
+.cd-config .cd-bg-tabs .ant-radio-button-wrapper-checked:not(.ant-radio-button-wrapper-disabled) {
+  background: #f3f4f6;
+  color: #111827;
+  font-weight: 600;
+  box-shadow: none;
+}
+
+.cd-config .cd-bg-tabs .ant-radio-button-wrapper:first-child,
+.cd-config .cd-bg-tabs .ant-radio-button-wrapper:last-child {
+  border-radius: 6px;
+}
+
+.cd-config .cd-ant-select {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+}
+
+.cd-config .cd-ant-select .ant-select-selector {
+  display: flex;
+  align-items: center;
+  height: 36px !important;
+  padding: 0 12px !important;
+  border-color: #e5e7eb !important;
+  border-radius: 999px !important;
+  background: #fff !important;
+  box-shadow: none !important;
+}
+
+.cd-config .cd-ant-select .ant-select-selection-item {
+  color: #1f2329;
+  font-size: 12.5px;
+  line-height: 34px !important;
+}
+
+.cd-config .cd-ant-select .ant-select-arrow {
+  color: #6b7280;
+}
+
+.cd-config .cd-ant-select-sm {
+  flex: none;
+  width: 72px;
+}
+
+.cd-config .cd-ant-select-sm .ant-select-selector {
+  height: 30px !important;
+  padding: 0 8px !important;
+  border-radius: 8px !important;
+}
+
+.cd-config .cd-ant-select-sm .ant-select-selection-item {
+  line-height: 28px !important;
+}
+
+.cd-config .cd-image-row .ant-input.cd-text-input {
+  height: 34px;
+  padding: 0 12px;
+  border-color: #e5e7eb;
+  border-radius: 10px;
+  color: #1f2329;
+  font-size: 12.5px;
+  box-shadow: none;
+}
+
+.cd-config .cd-image-row .ant-input.cd-text-input:focus {
+  border-color: #1f2329;
+  box-shadow: none;
+}
+
+.cd-config .ant-btn.cd-small-btn {
+  height: 34px;
+  padding: 0 12px;
+  border-color: #e5e7eb;
+  border-radius: 10px;
+  color: #374151;
+  font-size: 12px;
+  box-shadow: none;
+}
+
+.cd-config .ant-btn.cd-small-btn:hover {
+  border-color: #e5e7eb;
+  background: #f3f4f6;
+  color: #374151;
+}
+
+.cd-config .ant-btn.cd-link-btn {
+  height: auto;
+  padding: 0 4px;
+  font-size: 12px;
+  box-shadow: none;
+}
+
+.cd-config .ant-btn.cd-done-btn {
+  height: 44px;
+  margin-top: 6px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: none;
+}
+
+.cd-config .cd-stepper .ant-btn.cd-step-btn {
+  width: 26px;
+  min-width: 26px;
+  height: 26px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: #e5e7eb;
+  color: #4b5563;
+  font-size: 10px;
+  box-shadow: none;
+}
+
+.cd-config .cd-stepper .ant-btn.cd-step-btn:hover {
+  background: #d1d5db;
+  color: #4b5563;
+}
+
+.cd-config .cd-stepper .ant-input-number.cd-income-input {
+  width: 70px;
+  height: 26px;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+}
+
+.cd-config .cd-stepper .cd-income-input .ant-input-number-input {
+  height: 26px;
+  padding: 0;
+  color: #1f2329;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: center;
+}
+
+.cd-config .cd-stepper .cd-income-input .ant-input-number-handler-wrap {
+  display: none;
+}
+
+.widget-icon-modal .ant-btn.wi-preset {
+  height: 40px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: #f4f6f8;
+  font-size: 20px;
+  line-height: 1;
+  box-shadow: none;
+}
+
+.widget-icon-modal .ant-btn.wi-preset:hover {
+  border-color: #cbd5e1;
+  background: #eef1f5;
+  color: inherit;
+}
+
+.widget-icon-modal .ant-btn.wi-preset.is-active {
+  border-color: #1677ff;
+  background: rgba(22, 119, 255, 0.1);
+}
+
+.widget-icon-modal .ant-input.wi-input {
+  height: 38px;
+  padding: 0 12px;
+  border-color: #e5e7eb;
+  border-radius: 10px;
+  color: #1f2329;
+  font-size: 13px;
+  box-shadow: none;
+}
+
+.widget-icon-modal .ant-input.wi-input:focus {
+  border-color: #1677ff;
+  box-shadow: none;
+}
+
+.widget-icon-modal .ant-btn.wi-btn {
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 9px;
+  font-size: 12.5px;
+  box-shadow: none;
+}
+
+.widget-icon-modal .ant-btn.wi-btn.is-primary {
+  background: #1677ff;
+}
+
+/* 多选框组：工作日 / 显示更多 */
+.cd-config .cd-chip-group {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.cd-config .cd-chip-group .ant-checkbox-wrapper {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  margin: 0;
+  padding: 0 9px;
+  border: 1px solid #e2e2e2;
+  border-radius: 8px;
+  background: #fff;
+  color: #b5b5b5;
+  font-size: 12px;
+  line-height: 28px;
+  transition: all 0.15s ease;
+}
+
+.cd-config .cd-chip-group .ant-checkbox-wrapper:hover {
+  border-color: #c4c4c4;
+  color: #8c8c8c;
+}
+
+.cd-config .cd-chip-group .ant-checkbox-wrapper .ant-checkbox {
+  display: none;
+}
+
+.cd-config .cd-chip-group .ant-checkbox-wrapper > span:last-child {
+  padding-inline-start: 0;
+}
+
+.cd-config .cd-chip-group .ant-checkbox-wrapper-checked {
+  border-color: #8c8c8c;
+  background: #fff;
+  color: #666;
+  font-weight: 500;
+  box-shadow: none;
+}
+
+.cd-config .ant-btn.cd-preset-chip {
+  height: 30px;
+  padding: 0 9px;
+  border: 1px solid #e2e2e2;
+  border-radius: 8px;
+  background: #fff;
+  color: #b5b5b5;
+  font-size: 12px;
+  box-shadow: none;
+}
+
+.cd-config .ant-btn.cd-preset-chip:hover {
+  border-color: #c4c4c4;
+  color: #8c8c8c;
+}
+
+.cd-config .ant-btn.cd-preset-chip.is-active {
+  border-color: #8c8c8c;
+  background: #fff;
+  color: #666;
+  font-weight: 500;
+  box-shadow: none;
+}
+
+/* 工作时间范围选择框 */
+.cd-config .cd-time-box .ant-picker.cd-time-range {
+  width: 184px;
+  height: 34px;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.cd-config .cd-time-box .ant-picker.cd-time-range .ant-picker-input > input {
+  color: #1f2329;
+  font-family: inherit;
+  font-size: 12.5px;
+  text-align: center;
+}
+
+.cd-config .cd-time-box .ant-picker.cd-time-range .ant-picker-range-separator {
+  padding: 0 4px;
+  color: #4b5563;
+}
+
+.cd-config .cd-time-box .ant-picker.cd-time-range .ant-picker-suffix,
+.cd-config .cd-time-box .ant-picker.cd-time-range .ant-picker-active-bar {
+  display: none;
+}
+
+.cd-config .cd-time-box .ant-picker.cd-time-range .ant-picker-range-arrow {
+  display: none;
 }

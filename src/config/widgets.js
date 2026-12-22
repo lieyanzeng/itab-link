@@ -8,19 +8,21 @@
 export const ROW_HEIGHT = 242
 export const ROW_GAP = 16
 
-/** 右键菜单可选的布局尺寸：4 列网格，cols 为 12 列栅格下的跨度 */
+/** 右键菜单可选的布局尺寸：1x1 = 70px × 80px，其余按单元倍数计算 */
 export const WIDGET_SIZES = [
-  { key: '1x1', label: '1x1', cols: 3, rows: 1 },
-  { key: '2x1', label: '2x1', cols: 6, rows: 1 },
-  { key: '1x2', label: '1x2', cols: 3, rows: 2 },
-  { key: '2x2', label: '2x2', cols: 6, rows: 2 },
-  { key: '4x2', label: '4x2', cols: 12, rows: 2 },
+  { key: '1x1', label: '1x1', width: 70, height: 80 },
+  { key: '2x1', label: '2x1', width: 140, height: 80 },
+  { key: '1x2', label: '1x2', width: 70, height: 160 },
+  { key: '2x2', label: '2x2', width: 140, height: 160 },
+  { key: '4x2', label: '4x2', width: 280, height: 160 },
+  { key: '4x3', label: '4x3', width: 280, height: 240 },
+  { key: '6x3', label: '6x3', width: 420, height: 240 },
 ]
 
 /** 兼容旧配置里保存的尺寸 key：2 等价于 4x2，4 为通栏 1 行 */
 export const LEGACY_WIDGET_SIZES = {
-  '2': { key: '4x2', cols: 12, rows: 2 },
-  '4': { key: '', cols: 12, rows: 1 },
+  '2': { key: '4x2', width: 280, height: 160 },
+  '4': { key: '', cols: 12, height: ROW_HEIGHT },
 }
 
 /** size.cols 为 12 列栅格跨度，size.height 为默认高度（数字像素或 'auto'） */

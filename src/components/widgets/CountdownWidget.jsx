@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import dayjs from 'dayjs'
-import { App, Modal } from 'antd'
+import { App, Button, Checkbox, ConfigProvider as AntConfigProvider, Input, InputNumber, Modal, Radio, Select, theme, TimePicker, Tooltip } from 'antd'
 import {
   ClockCircleOutlined,
   CloseOutlined,
@@ -14,6 +14,17 @@ import { useConfig } from '../../store/ConfigContext'
 import { nextSolarTerm } from '../../services/almanac'
 import { pad } from '../../utils/format'
 import { readImageAsDataUrl } from '../../utils/image'
+
+/** 配置弹窗固定为浅色，避免页面深色主题下 antd 控件变成深色 */
+const LIGHT_MODAL_THEME = {
+  algorithm: theme.defaultAlgorithm,
+  token: {
+    colorPrimary: '#1677ff',
+    borderRadius: 10,
+    fontFamily:
+      '-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif',
+  },
+}
 
 const MONEY = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 })
 
@@ -86,6 +97,12 @@ const PREVIEW_PRESETS = [
 function splitTime(text) {
   const [hour, minute] = String(text || '09:00').split(':').map(Number)
   return { hour: Number.isFinite(hour) ? hour : 9, minute: Number.isFinite(minute) ? minute : 0 }
+}
+
+/** 把 HH:mm 字符串转成 TimePicker 需要的 dayjs 对象 */
+function timeToDayjs(text) {
+  const { hour, minute } = splitTime(text)
+  return dayjs().hour(hour).minute(minute).second(0)
 }
 
 const workdayCache = new Map()
@@ -282,16 +299,14 @@ export default function CountdownWidget({ delay }) {
   const model = useMemo(() => computeModel(now, settings), [now, settings])
   const cardStyle = useMemo(() => buildCardStyle(settings), [settings])
 
-  const toggleWorkday = (value) => {
-    const exists = settings.workdays.includes(value)
-    if (exists && settings.workdays.length === 1) {
+  const changeWorkdays = (values) => {
+    if (!values.length) {
       message.warning('至少保留一个工作日')
       return
     }
-    const next = exists
-      ? settings.workdays.filter((item) => item !== value)
-      : [...settings.workdays, value]
-    next.sort((a, b) => WEEK_OPTIONS.findIndex((item) => item.value === a) - WEEK_OPTIONS.findIndex((item) => item.value === b))
+    const next = [...values].sort(
+      (a, b) => WEEK_OPTIONS.findIndex((item) => item.value === a) - WEEK_OPTIONS.findIndex((item) => item.value === b),
+    )
     patchConfig({ countdown: { workdays: next } })
   }
 
@@ -299,8 +314,9 @@ export default function CountdownWidget({ delay }) {
     patchConfig({ countdown: { workdays: DEFAULT_WORKDAYS } })
   }
 
-  const toggleShow = (key) => {
-    patchConfig({ countdown: { show: { [key]: !settings.show[key] } } })
+  const changeShow = (values) => {
+    const next = SHOW_OPTIONS.reduce((result, item) => ({ ...result, [item.key]: values.includes(item.key) }), {})
+    patchConfig({ countdown: { show: next } })
   }
 
   const applyBackground = (patch) => {
@@ -367,17 +383,18 @@ export default function CountdownWidget({ delay }) {
         <CountdownContent model={model} show={settings.show} />
       </Widget>
 
-      <Modal
-        open={open}
-        onCancel={() => setOpen(false)}
-        footer={null}
-        title={null}
-        closable={false}
-        centered
-        width={1040}
-        rootClassName="cd-config-modal"
-        styles={{ body: { padding: 0 } }}
-      >
+      <AntConfigProvider theme={LIGHT_MODAL_THEME}>
+        <Modal
+          open={open}
+          onCancel={() => setOpen(false)}
+          footer={null}
+          title={null}
+          closable={false}
+          centered
+          width={1040}
+          rootClassName="cd-config-modal"
+          styles={{ body: { padding: 0 } }}
+        >
         <div className="cd-config">
           <button type="button" className="cd-config-close" onClick={() => setOpen(false)} aria-label="关闭">
             <CloseOutlined />
@@ -426,23 +443,15 @@ export default function CountdownWidget({ delay }) {
             <div className="cd-config-row">
               <span className="cd-config-label">工作日</span>
               <div className="cd-chips">
-                {WEEK_OPTIONS.map((item) => (
-                  <button
-                    type="button"
-                    key={item.value}
-                    className={`cd-chip ${settings.workdays.includes(item.value) ? 'is-active' : ''}`}
-                    onClick={() => toggleWorkday(item.value)}
-                  >
-                    {item.label}
-                  </button>
-                ))}
-                <button
-                  type="button"
-                  className={`cd-chip ${isWorkdayPreset ? 'is-active' : ''}`}
-                  onClick={setWorkdayPreset}
-                >
+                <Checkbox.Group
+                  className="cd-chip-group"
+                  value={settings.workdays}
+                  onChange={changeWorkdays}
+                  options={WEEK_OPTIONS.map((item) => ({ label: item.label, value: item.value }))}
+                />
+                <Button className={`cd-preset-chip ${isWorkdayPreset ? 'is-active' : ''}`} onClick={setWorkdayPreset}>
                   工作日
-                </button>
+                </Button>
               </div>
             </div>
 
@@ -450,18 +459,21 @@ export default function CountdownWidget({ delay }) {
               <span className="cd-config-label">工作时间</span>
               <div className="cd-time-box">
                 <ClockCircleOutlined />
-                <input
-                  type="time"
-                  value={settings.startTime}
-                  onChange={(event) => patchConfig({ work: { startTime: event.target.value } })}
-                  aria-label="上班时间"
-                />
-                <span>至</span>
-                <input
-                  type="time"
-                  value={settings.offTime}
-                  onChange={(event) => patchConfig({ work: { offTime: event.target.value } })}
-                  aria-label="下班时间"
+                <TimePicker.RangePicker
+                  className="cd-time-range"
+                  value={[timeToDayjs(settings.startTime), timeToDayjs(settings.offTime)]}
+                  format="HH:mm"
+                  allowClear={false}
+                  needConfirm={false}
+                  onChange={(values) => {
+                    if (!values?.[0] || !values?.[1]) return
+                    patchConfig({
+                      work: {
+                        startTime: values[0].format('HH:mm'),
+                        offTime: values[1].format('HH:mm'),
+                      },
+                    })
+                  }}
                 />
               </div>
             </div>
@@ -469,22 +481,18 @@ export default function CountdownWidget({ delay }) {
             <div className="cd-config-block">
               <div className="cd-config-block-head">
                 <span className="cd-config-label">背景</span>
-                <div className="cd-bg-tabs">
-                  <button
-                    type="button"
-                    className={bgTab === 'color' ? 'is-active' : ''}
-                    onClick={() => setBgTab('color')}
-                  >
-                    颜色
-                  </button>
-                  <button
-                    type="button"
-                    className={bgTab === 'image' ? 'is-active' : ''}
-                    onClick={() => setBgTab('image')}
-                  >
-                    图片
-                  </button>
-                </div>
+                <Radio.Group
+                  className="cd-bg-tabs"
+                  value={bgTab}
+                  onChange={(event) => setBgTab(event.target.value)}
+                  optionType="button"
+                  buttonStyle="solid"
+                  size="small"
+                  options={[
+                    { label: '颜色', value: 'color' },
+                    { label: '图片', value: 'image' },
+                  ]}
+                />
               </div>
 
               {bgTab === 'color' ? (
@@ -516,26 +524,24 @@ export default function CountdownWidget({ delay }) {
               ) : (
                 <div className="cd-image-config">
                   <div className="cd-image-row">
-                    <input
+                    <Input
                       className="cd-text-input"
                       value={imageDraft}
                       onChange={(event) => setImageDraft(event.target.value)}
-                      onKeyDown={(event) => {
-                        if (event.key === 'Enter') handleImageUrl()
-                      }}
+                      onPressEnter={handleImageUrl}
                       placeholder="粘贴在线图片地址（https://...）"
                     />
-                    <button type="button" className="cd-small-btn" onClick={handleImageUrl}>
+                    <Button className="cd-small-btn" onClick={handleImageUrl}>
                       应用
-                    </button>
+                    </Button>
                   </div>
                   <div className="cd-image-actions">
-                    <button type="button" className="cd-small-btn" onClick={() => fileRef.current?.click()}>
-                      <UploadOutlined /> 上传本地图片
-                    </button>
+                    <Button className="cd-small-btn" icon={<UploadOutlined />} onClick={() => fileRef.current?.click()}>
+                      上传本地图片
+                    </Button>
                     {settings.background.image && (
-                      <button
-                        type="button"
+                      <Button
+                        type="link"
                         className="cd-link-btn"
                         onClick={() => {
                           applyBackground({ type: 'color', image: '' })
@@ -543,7 +549,7 @@ export default function CountdownWidget({ delay }) {
                         }}
                       >
                         清除图片
-                      </button>
+                      </Button>
                     )}
                     <input ref={fileRef} type="file" accept="image/*" hidden onChange={handleUpload} />
                   </div>
@@ -579,39 +585,29 @@ export default function CountdownWidget({ delay }) {
 
             <div className="cd-config-row">
               <span className="cd-config-label">字体</span>
-              <select
-                className="cd-select"
+              <Select
+                className="cd-ant-select"
                 value={settings.font}
-                onChange={(event) => patchConfig({ countdown: { font: event.target.value } })}
+                onChange={(value) => patchConfig({ countdown: { font: value } })}
+                options={FONT_OPTIONS.map((item) => ({ value: item.value, label: item.label }))}
                 aria-label="字体"
-              >
-                {FONT_OPTIONS.map((item) => (
-                  <option key={item.value} value={item.value}>
-                    {item.label}
-                  </option>
-                ))}
-              </select>
+              />
             </div>
 
             <div className="cd-config-row cd-config-row-wrap">
               <span className="cd-config-label">
                 显示更多
-                <QuestionCircleOutlined
-                  className="cd-help-icon"
-                  title="选择要在倒计时下方显示的数据卡片"
-                />
+                <Tooltip title="选择要在倒计时下方显示的数据卡片">
+                  <QuestionCircleOutlined className="cd-help-icon" />
+                </Tooltip>
               </span>
               <div className="cd-toggles">
-                {SHOW_OPTIONS.map((item) => (
-                  <button
-                    type="button"
-                    key={item.key}
-                    className={`cd-toggle ${settings.show[item.key] ? 'is-active' : ''}`}
-                    onClick={() => toggleShow(item.key)}
-                  >
-                    {item.label}
-                  </button>
-                ))}
+                <Checkbox.Group
+                  className="cd-chip-group"
+                  value={SHOW_OPTIONS.filter((item) => settings.show[item.key]).map((item) => item.key)}
+                  onChange={changeShow}
+                  options={SHOW_OPTIONS.map((item) => ({ label: item.label, value: item.key }))}
+                />
               </div>
             </div>
 
@@ -619,18 +615,14 @@ export default function CountdownWidget({ delay }) {
               <span className="cd-config-label">发薪日</span>
               <div className="cd-inline">
                 <span>每月</span>
-                <select
-                  className="cd-select cd-select-sm"
+                <Select
+                  className="cd-ant-select cd-ant-select-sm"
                   value={settings.payday}
-                  onChange={(event) => patchConfig({ work: { payday: Number(event.target.value) } })}
+                  onChange={(value) => patchConfig({ work: { payday: Number(value) } })}
+                  options={Array.from({ length: 31 }, (_, index) => ({ value: index + 1, label: String(index + 1) }))}
+                  popupMatchSelectWidth={false}
                   aria-label="发薪日"
-                >
-                  {Array.from({ length: 31 }, (_, index) => index + 1).map((day) => (
-                    <option key={day} value={day}>
-                      {day}
-                    </option>
-                  ))}
-                </select>
+                />
                 <span>日</span>
               </div>
             </div>
@@ -638,36 +630,41 @@ export default function CountdownWidget({ delay }) {
             <div className="cd-config-row">
               <span className="cd-config-label">每天的收入</span>
               <div className="cd-stepper">
-                <button
-                  type="button"
+                <Button
+                  className="cd-step-btn"
+                  shape="circle"
+                  size="small"
+                  icon={<MinusOutlined />}
                   onClick={() => changeDailyIncome(settings.dailyIncome - 1)}
                   aria-label="减少每天收入"
-                >
-                  <MinusOutlined />
-                </button>
-                <input
-                  type="number"
-                  min="0"
+                />
+                <InputNumber
+                  className="cd-income-input"
+                  min={0}
+                  precision={0}
+                  controls={false}
                   value={settings.dailyIncome}
-                  onChange={(event) => changeDailyIncome(Number(event.target.value) || 0)}
+                  onChange={(value) => changeDailyIncome(Number(value) || 0)}
                   aria-label="每天的收入"
                 />
-                <button
-                  type="button"
+                <Button
+                  className="cd-step-btn"
+                  shape="circle"
+                  size="small"
+                  icon={<PlusOutlined />}
                   onClick={() => changeDailyIncome(settings.dailyIncome + 1)}
                   aria-label="增加每天收入"
-                >
-                  <PlusOutlined />
-                </button>
+                />
               </div>
             </div>
 
-            <button type="button" className="cd-done-btn" onClick={() => setOpen(false)}>
+            <Button type="primary" block className="cd-done-btn" onClick={() => setOpen(false)}>
               完成
-            </button>
+            </Button>
           </div>
         </div>
-      </Modal>
+        </Modal>
+      </AntConfigProvider>
     </>
   )
 }

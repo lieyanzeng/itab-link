@@ -144,7 +144,7 @@ function SearchBar() {
         </div>
       )}
 
-      <div className="engine-row">
+      <div>
         {SEARCH_ENGINES.slice(0, 6).map((item) => (
           <button
             type="button"
