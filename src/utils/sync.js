@@ -126,7 +126,7 @@ async function webdavFetch(url, options) {
     return await fetch(url, options)
   } catch (error) {
     console.warn('[iTab] WebDAV 请求失败', error)
-    throw new Error('无法连接 WebDAV 服务器，请检查地址与网络；部分网盘不支持浏览器直连（CORS 限制）')
+    throw new Error('无法连接 WebDAV 服务器：请检查地址与网络。坚果云等网盘不允许浏览器跨域直连（CORS），可改用 Alist 等支持跨域的 WebDAV')
   }
 }
 
@@ -155,6 +155,7 @@ export async function backupToWebdav(config) {
   const payload = JSON.parse(JSON.stringify(config))
   payload.version = CONFIG_VERSION
   payload.meta = { ...payload.meta, syncedAt: new Date().toISOString() }
+  payload.webdav = { ...payload.webdav, lastBackupAt: payload.meta.syncedAt }
   const res = await webdavFetch(`${dirUrl}/${WEBDAV_FILE}`, {
     method: 'PUT',
     headers: { ...headers, 'Content-Type': 'application/json;charset=utf-8' },

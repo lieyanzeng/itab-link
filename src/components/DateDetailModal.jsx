@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Calendar, Modal } from 'antd'
-import { CalendarOutlined, CloseOutlined, MoonOutlined, SunOutlined } from '@ant-design/icons'
+import { CalendarOutlined, CloseOutlined } from '@ant-design/icons'
 import dayjs from 'dayjs'
-import { useConfig } from '../store/ConfigContext'
+import ThemeSwitch from './ThemeSwitch'
 import { dayAlmanac, dayLabel } from '../services/almanac'
 import { WEEK_TEXT } from '../utils/format'
 
@@ -12,8 +12,6 @@ import { WEEK_TEXT } from '../utils/format'
  * 并在头部提供「浅色 / 深色」切换（与顶栏共用同一份 config.theme）。
  */
 export default function DateDetailModal({ open, value, onClose }) {
-  const { config, update } = useConfig()
-  const isDark = config.theme !== 'light'
   const [active, setActive] = useState(() => dayjs().startOf('day'))
 
   useEffect(() => {
@@ -52,26 +50,7 @@ export default function DateDetailModal({ open, value, onClose }) {
             <button type="button" className="dp-text-btn" onClick={() => setActive(dayjs().startOf('day'))}>
               回到今天
             </button>
-            <div className="dp-theme" role="group" aria-label="深浅色切换">
-              <button
-                type="button"
-                className={isDark ? '' : 'is-on'}
-                aria-pressed={!isDark}
-                onClick={() => update({ theme: 'light' })}
-              >
-                <SunOutlined />
-                <span>浅色</span>
-              </button>
-              <button
-                type="button"
-                className={isDark ? 'is-on' : ''}
-                aria-pressed={isDark}
-                onClick={() => update({ theme: 'dark' })}
-              >
-                <MoonOutlined />
-                <span>深色</span>
-              </button>
-            </div>
+            <ThemeSwitch />
             <button type="button" className="dp-close" onClick={onClose} aria-label="关闭">
               <CloseOutlined />
             </button>

@@ -81,6 +81,7 @@
 - 注释与文案: 中文 JSDoc（`/** ... */`）用于 utils/services 与关键函数顶部说明；UI 文案中文；日志统一 `console.warn('[iTab] ...', error)` 前缀（`src/store/ConfigContext.jsx`、`src/services/weather.js`）。
 - antd 消息: 只从 `App.useApp()` 取 `message`（7 处: SettingsDrawer、WidgetBoard、Bookmarks/Weather/Countdown/QuickActions/Dock Widget），禁用静态 `message.xxx` 导入。
 - 配置型弹窗固定浅色: 页面深色主题下，含 antd 表单的 Modal 需包 `<AntConfigProvider theme={LIGHT_MODAL_THEME}>`（`algorithm: theme.defaultAlgorithm` + 蓝色主色），已验证两处: `src/components/WidgetBoard.jsx:35`（图标编辑）、`src/components/widgets/CountdownWidget.jsx:20`（倒计时配置）。整页级抽屉不走此模式，用 `rootClassName` 加 `sd-dark/sd-light`（`src/components/SettingsDrawer.jsx:615`）。
+  纯信息展示弹窗反向处理：`src/components/DateDetailModal.jsx`（日期详情）不套浅色主题，靠 `body[data-theme]` 作用域下的 CSS 变量跟随深浅色，并在弹窗头提供「浅色 / 深色」开关写回 `config.theme`（与顶栏主题按钮同一份配置）。
 - 控件分工: 卡片内小控件用原生 `<button type="button">` + 自定义 class；表单/弹窗/抽屉/开关/滑杆/下拉用 antd 组件。
 - 配置更新: 嵌套段更新一律 `patchConfig({ 段: { 字段: 值 } })` 深合并（调用处：SettingsDrawer 27、CountdownWidget 10、WidgetBoard 3、DockWidget 1）；需要基于旧数组/旧值计算时用函数式 `update((current) => ...)`（`src/components/widgets/BookmarksWidget.jsx:129-160`）。
 - 主题取值口径: `config.theme !== 'light'` 即暗色（不是 === 'dark'），新代码沿用此判断（`src/App.jsx:25`、`src/components/TopBar.jsx:7`、`src/components/SettingsDrawer.jsx:20`）。
@@ -151,10 +152,11 @@
 
 ### 7.6 配置导入导出与同步码
 
-- 位置: `src/utils/sync.js`（buildExportPayload 剥离本地壁纸、downloadConfig、readConfigFile 校验、ITAB1- 同步码 base64 编解码、copyText、storageUsage）。
+- 位置: `src/utils/sync.js`（buildExportPayload 剥离本地壁纸与 WebDAV 授权码、downloadConfig、readConfigFile 校验（共用 assertConfigLike）、ITAB1- 同步码 base64 编解码、copyText、storageUsage；WebDAV 段：backupToWebdav / restoreFromWebdav / probeWebdav）。
 - 形态: 隐藏 `<input type="file">` + `ref.current?.click()` 触发，onChange 后先 `event.target.value = ''` 复位（`src/components/SettingsDrawer.jsx:44`、`:72`）。
 - 作用: 导入/导出、容量统计、跨设备迁移逻辑收敛一处。
 - **新增功能时的动作**: 涉及配置迁移/备份直接 import `utils/sync.js` 现有函数，并在新入口沿用「隐藏 input + 复位」写法。
+- WebDAV 云端备份（2026-12-22 新增）: 配置段 `config.webdav { url, username, password, lastBackupAt }`，UI 在设置抽屉「同步」页（测试连接 / 上传备份 / 恢复配置）。上传先 MKCOL 容错（405/409 视为目录已存在）再 PUT `itab/itab-config.json`；云端载荷保留壁纸与授权码（文件受网盘账号保护）并写入 `webdav.lastBackupAt`，导出文件/同步码则剥离 `webdav.password`；恢复走 Popconfirm，云端备份无授权码时保留本机账号信息。⚠️ 硬限制：坚果云 WebDAV 不返回 `Access-Control-Allow-Origin`（curl 实测预检 401 无 CORS 头），纯浏览器页面无法直连，须用 Alist 等支持 CORS 的 WebDAV，或将来部署为带 host_permissions 的浏览器扩展。
 
 ### 7.7 收藏图标组件（四级兜底）
 
@@ -189,6 +191,7 @@
 - **风格债务**: `src/utils/sync.js:105` 硬编码 `'itab.newtab.config.v1'` 未复用 `STORAGE_KEY` —— 改存储键时两处必须同步；`src/components/SearchBar.jsx:32`、`:41` 展开旧值的嵌套更新写法与 patchConfig 并存 —— 改动时顺手统一，但不要专门重写。
 - **外部依赖风险**: Open-Meteo —— 不可用时天气自动降级演示数据，影响面仅天气组件；Google s2 favicon 服务 —— 部分网络环境不可达，已有 BookmarkIcon 字母兜底；热搜榜为内置静态示例数据（`src/config/defaults.js:141`），接实时榜单需新增数据源。
 - **存储风险（放大）**: 壁纸 dataURL 之外，收藏自定义图标现在也以 dataURL 存进 `config.bookmarks[].icon.value`（上传时压缩到 maxWidth 128 / quality 0.92，`BookmarksWidget.jsx:92`），倒计时背景也可存图片 —— localStorage 超额风险随自定义内容增长；已有 storageError 提示链路与导出剥离壁纸机制（`src/utils/sync.js`），但收藏图标不剥离，导出文件可能很大。
+- **WebDAV 授权码明文存储**: `config.webdav.password` 以明文存 localStorage（UI 已提示）；导出文件/同步码已剥离授权码，云端备份载荷保留（备份文件本身受网盘账号保护）。
 - **测试覆盖缺口**: 全项目零测试、零 lint、零 CI；回归依赖手动走查（主题切换、小组件拖拽/右键/显隐、收藏图标四种模式、导入导出、断网天气）。
 - **待确认项**: ⚠️ 推断: 部署形态为「vite build 后以静态产物挂到浏览器新标签页」，依据: 纯静态无服务端、package name `itab-newtab`、无任何部署配置；⚠️ 推断: 搜索跳转用 `window.location.href` 整页跳走是新标签页场景的预期交互（`src/components/SearchBar.jsx:50`），不是缺陷；⚠️ 推断: 农历文本依赖浏览器 `Intl.DateTimeFormat('zh-CN-u-ca-chinese')`，旧浏览器不支持时回退空串（`src/utils/format.js:20-27`），属可接受降级。
 
@@ -198,5 +201,7 @@
 | --- | --- | --- |
 | 2026-12-22 | 首次生成（project-architecture-memory 全流程：扫描 30 文件 + 全量精读，基线 HEAD 963d57c） | 全量 |
 | 2026-12-22 | 第二次校验（增量更新）：覆盖 963d57c 之后 6 个功能提交（d70a2fb→6bfc742，21 文件 +3803/-501）。结构性变化——① 小组件 7→9 个（新增 Dock、旧历）；② 注册制从 WidgetBoard ORDER 四触点改为 `config/widgets.js` 三触点（WIDGET_META 与手写 .w- 栅格默认值取消，显隐/布局默认值自动生成）；③ 新增 `config.layout`（order/sizes/icons）配置段与拖拽排序、右键菜单、图标徽章；④ 新增 `utils/events.js` 事件总线、`services/almanac.js` 节气服务、`BookmarkIcon.jsx`/`WeatherIcon.jsx` 图标组件；⑤ 新增 `config.clock`/`bookmarkStyle`/`dock` 配置段（时钟全面自定义、收藏图标四种模式、Dock 固定站点）；⑥ 原生控件全面 antd 化 + LIGHT_MODAL_THEME 浅色弹窗模式；⑦ 倒计时组件 728 行重写（背景/字体/显示项配置）。第 0/1/3/4/5/6/7/8 章按触发表更新，第 7 章 8→10 条。未提交变更: `src/config/widgets.js` 工作区 +1 行（scan 时已含入） | 增量 |
+| 2026-12-22 | 新增日期详情弹窗：`src/components/DateDetailModal.jsx`（fullscreen Calendar + 当日黄历详情 + 弹窗内深浅色开关）、`services/almanac.js` 干支/黄历段（`lunarParts` / `festivalsOf` / `dayLabel` / `dayAlmanac`）、`CalendarWidget.jsx` 点日期或「详情」唤起、`widgets.css` 弹窗样式与卡片日历行高收窄；弹窗属信息型，不套 LIGHT_MODAL_THEME（第 5 章已补例外） | 增量 |
+| 2026-12-22 | 新增 WebDAV 云端备份（未提交）：`defaults.js` 增 `config.webdav` 配置段、`utils/sync.js` 增 backupToWebdav/restoreFromWebdav/probeWebdav（assertConfigLike 抽出共用校验，导出载荷剥离授权码）、SettingsDrawer「同步」页 WebDAV 区块（测试连接/上传备份/恢复配置 + Popconfirm）、`global.css` 增 `.webdav-fields`。已验证：本地合规 CORS WebDAV 全链路（探测/上传/lastBackupAt 回写/恢复回读）通过 + `npm run build` 通过；坚果云无 CORS 头纯浏览器不可直连（curl 预检实测 + KenNav 同类 issue 佐证），错误提示引导改用 Alist 类服务 | 增量 |
 
 增量触发提示（改哪些文件要回来更新本文）: `package.json` 依赖 → 第 2 章；`config/widgets.js` 注册表/尺寸预设 → 第 3/4/7.1 章；`defaults.js` 配置字段 → 第 3/7.3 章；WidgetBoard 渲染/拖拽/右键逻辑 → 第 4/6 章；主题相关 → 第 5 章；新外部 API → 第 2/7.4 章；新事件总线用例 → 第 6/7.9 章。

@@ -645,7 +645,7 @@ body[data-theme='light'] .date-detail-modal .ant-modal-content {
   color: var(--text-1);
 }
 
-.dp-theme {
+.theme-switch {
   display: inline-flex;
   gap: 2px;
   padding: 3px;
@@ -654,7 +654,7 @@ body[data-theme='light'] .date-detail-modal .ant-modal-content {
   background: var(--chip-bg);
 }
 
-.dp-theme button {
+.theme-switch button {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -670,11 +670,11 @@ body[data-theme='light'] .date-detail-modal .ant-modal-content {
   transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.dp-theme button:hover {
+.theme-switch button:hover {
   color: var(--text-1);
 }
 
-.dp-theme button.is-on {
+.theme-switch button.is-on {
   background: rgba(122, 162, 255, 0.22);
   box-shadow: inset 0 0 0 1px rgba(122, 162, 255, 0.45);
   color: var(--text-1);
@@ -1046,7 +1046,7 @@ body[data-theme='light'] .dp-chip {
     row-gap: 8px;
   }
 
-  .dp-theme button span:not(.anticon) {
+  .theme-switch button span:not(.anticon) {
     display: none;
   }
 }
@@ -1947,6 +1947,14 @@ body[data-theme='light'] .cd-config {
 
 .cd-config-close:hover {
   background: #d1d5db;
+}
+
+/* 弹窗头部的深浅色切换（日期弹窗 / 倒计时弹窗共用） */
+.cd-modal-theme {
+  position: absolute;
+  top: 14px;
+  right: 52px;
+  z-index: 3;
 }
 
 .cd-config-preview {
@@ -3114,6 +3122,281 @@ body[data-theme='light'] .cd-config {
 
 .cd-config .cd-time-box .ant-picker.cd-time-range .ant-picker-range-arrow {
   display: none;
+}
+
+/* ============ 倒计时配置弹窗 · 深色 ============ */
+body[data-theme='dark'] .cd-config-modal {
+  color-scheme: dark;
+}
+
+body[data-theme='dark'] .cd-config-modal .ant-modal-content {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #12161e;
+  box-shadow: 0 40px 100px -30px rgba(0, 0, 0, 0.85);
+}
+
+body[data-theme='dark'] .cd-config {
+  background: #12161e;
+  color: #e8ecf3;
+}
+
+body[data-theme='dark'] .cd-config-close {
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(232, 236, 243, 0.78);
+}
+
+body[data-theme='dark'] .cd-config-close:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+body[data-theme='dark'] .cd-config-preview {
+  background: #0e1218;
+}
+
+body[data-theme='dark'] .cd-preview-title {
+  color: rgba(232, 236, 243, 0.66);
+}
+
+body[data-theme='dark'] .cd-preview-title::after {
+  background: rgba(232, 236, 243, 0.9);
+}
+
+body[data-theme='dark'] .cd-preview-arrow {
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(232, 236, 243, 0.7);
+}
+
+body[data-theme='dark'] .cd-preview-arrow:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+body[data-theme='dark'] .cd-preview-dot {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+body[data-theme='dark'] .cd-preview-dot.is-active {
+  background: rgba(232, 236, 243, 0.85);
+}
+
+body[data-theme='dark'] .cd-config-panel {
+  background: #0b0f15;
+}
+
+body[data-theme='dark'] .cd-config-row,
+body[data-theme='dark'] .cd-config-block {
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: none;
+}
+
+body[data-theme='dark'] .cd-config-label {
+  color: #e8ecf3;
+}
+
+body[data-theme='dark'] .cd-help-icon {
+  color: rgba(232, 236, 243, 0.36);
+}
+
+body[data-theme='dark'] .cd-chip,
+body[data-theme='dark'] .cd-toggle {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(232, 236, 243, 0.62);
+}
+
+body[data-theme='dark'] .cd-chip:hover,
+body[data-theme='dark'] .cd-toggle:hover {
+  border-color: rgba(255, 255, 255, 0.3);
+  color: #e8ecf3;
+}
+
+body[data-theme='dark'] .cd-chip.is-active,
+body[data-theme='dark'] .cd-toggle.is-active {
+  border-color: rgba(122, 162, 255, 0.7);
+  background: rgba(122, 162, 255, 0.18);
+  color: #fff;
+  box-shadow: inset 0 0 0 1px rgba(122, 162, 255, 0.45);
+}
+
+body[data-theme='dark'] .cd-time-box,
+body[data-theme='dark'] .cd-stepper {
+  background: rgba(255, 255, 255, 0.07);
+  color: rgba(232, 236, 243, 0.72);
+}
+
+body[data-theme='dark'] .cd-stepper button {
+  background: rgba(255, 255, 255, 0.12);
+  color: rgba(232, 236, 243, 0.8);
+}
+
+body[data-theme='dark'] .cd-stepper button:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+body[data-theme='dark'] .cd-stepper input {
+  color: #e8ecf3;
+}
+
+body[data-theme='dark'] .cd-bg-tabs button {
+  color: rgba(232, 236, 243, 0.5);
+}
+
+body[data-theme='dark'] .cd-bg-tabs button.is-active {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+
+body[data-theme='dark'] .cd-swatch {
+  border-color: #12161e;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18);
+}
+
+body[data-theme='dark'] .cd-swatch.is-active {
+  box-shadow: 0 0 0 2px #12161e, 0 0 0 4px rgba(122, 162, 255, 0.95);
+}
+
+body[data-theme='dark'] .cd-text-input,
+body[data-theme='dark'] .cd-small-btn,
+body[data-theme='dark'] .cd-select {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: #e8ecf3;
+}
+
+body[data-theme='dark'] .cd-text-input:focus,
+body[data-theme='dark'] .cd-select:focus {
+  border-color: rgba(122, 162, 255, 0.7);
+}
+
+body[data-theme='dark'] .cd-small-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+body[data-theme='dark'] .cd-inline {
+  color: rgba(232, 236, 243, 0.72);
+}
+
+/* antd 控件（标签式多选、分段按钮、选择器、输入框）在深色下的配色 */
+body[data-theme='dark'] .cd-config .cd-chips .ant-tag.cd-chip,
+body[data-theme='dark'] .cd-config .cd-toggles .ant-tag.cd-toggle {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(232, 236, 243, 0.62);
+}
+
+body[data-theme='dark'] .cd-config .cd-chips .ant-tag.cd-chip:not(.ant-tag-checkable-checked):hover,
+body[data-theme='dark'] .cd-config .cd-toggles .ant-tag.cd-toggle:not(.ant-tag-checkable-checked):hover {
+  border-color: rgba(255, 255, 255, 0.3);
+  color: #e8ecf3;
+}
+
+body[data-theme='dark'] .cd-config .cd-chips .ant-tag.cd-chip.ant-tag-checkable-checked,
+body[data-theme='dark'] .cd-config .cd-toggles .ant-tag.cd-toggle.ant-tag-checkable-checked {
+  border-color: rgba(122, 162, 255, 0.7);
+  background: rgba(122, 162, 255, 0.18);
+  color: #fff;
+  box-shadow: inset 0 0 0 1px rgba(122, 162, 255, 0.45);
+}
+
+body[data-theme='dark'] .cd-config .cd-bg-tabs .ant-radio-button-wrapper {
+  color: rgba(232, 236, 243, 0.5);
+}
+
+body[data-theme='dark'] .cd-config .cd-bg-tabs .ant-radio-button-wrapper:hover {
+  color: #e8ecf3;
+}
+
+body[data-theme='dark'] .cd-config .cd-bg-tabs .ant-radio-button-wrapper-checked:not(.ant-radio-button-wrapper-disabled) {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+
+body[data-theme='dark'] .cd-config .cd-ant-select .ant-select-selector {
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+}
+
+body[data-theme='dark'] .cd-config .cd-ant-select .ant-select-selection-item {
+  color: #e8ecf3;
+}
+
+body[data-theme='dark'] .cd-config .cd-ant-select .ant-select-arrow {
+  color: rgba(232, 236, 243, 0.5);
+}
+
+body[data-theme='dark'] .cd-config .cd-image-row .ant-input.cd-text-input {
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #e8ecf3;
+}
+
+body[data-theme='dark'] .cd-config .cd-image-row .ant-input.cd-text-input:focus {
+  border-color: rgba(122, 162, 255, 0.7);
+}
+
+body[data-theme='dark'] .cd-config .ant-btn.cd-small-btn {
+  border-color: rgba(255, 255, 255, 0.14);
+  color: rgba(232, 236, 243, 0.78);
+}
+
+body[data-theme='dark'] .cd-config .ant-btn.cd-small-btn:hover {
+  border-color: rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+
+body[data-theme='dark'] .cd-config .cd-stepper .ant-btn.cd-step-btn {
+  background: rgba(255, 255, 255, 0.12);
+  color: rgba(232, 236, 243, 0.8);
+}
+
+body[data-theme='dark'] .cd-config .cd-stepper .ant-btn.cd-step-btn:hover {
+  background: rgba(255, 255, 255, 0.22);
+  color: #fff;
+}
+
+body[data-theme='dark'] .cd-config .cd-stepper .cd-income-input .ant-input-number-input {
+  color: #e8ecf3;
+}
+
+body[data-theme='dark'] .cd-config .cd-chip-group .ant-checkbox-wrapper {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(232, 236, 243, 0.55);
+}
+
+body[data-theme='dark'] .cd-config .cd-chip-group .ant-checkbox-wrapper:hover {
+  border-color: rgba(255, 255, 255, 0.28);
+  color: rgba(232, 236, 243, 0.82);
+}
+
+body[data-theme='dark'] .cd-config .cd-chip-group .ant-checkbox-wrapper-checked {
+  border-color: rgba(122, 162, 255, 0.7);
+  background: rgba(122, 162, 255, 0.18);
+  color: #fff;
+}
+
+body[data-theme='dark'] .cd-config .ant-btn.cd-preset-chip {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(232, 236, 243, 0.55);
+}
+
+body[data-theme='dark'] .cd-config .ant-btn.cd-preset-chip:hover {
+  border-color: rgba(255, 255, 255, 0.28);
+  color: rgba(232, 236, 243, 0.82);
+}
+
+body[data-theme='dark'] .cd-config .ant-btn.cd-preset-chip.is-active {
+  border-color: rgba(122, 162, 255, 0.7);
+  background: rgba(122, 162, 255, 0.18);
+  color: #fff;
+}
+
+body[data-theme='dark'] .cd-config .cd-time-box .ant-picker.cd-time-range .ant-picker-input > input {
+  color: #e8ecf3;
+}
+
+body[data-theme='dark'] .cd-config .cd-time-box .ant-picker.cd-time-range .ant-picker-range-separator {
+  color: rgba(232, 236, 243, 0.5);
 }
 /* ============ 面板单个图标卡（widget-board 内的手动图标） ============ */
 .board-icon-card {

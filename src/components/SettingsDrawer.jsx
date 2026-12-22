@@ -652,13 +652,13 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose }) {
           <small>上次备份：{formatBackupTime(webdav.lastBackupAt)}</small>
         </div>
         <p className="setting-tip">
-          把配置备份到自己的 WebDAV 网盘（如坚果云），换设备一键恢复；授权码只保存在本机，导出文件与同步码不含它。
+          把配置备份到自己的 WebDAV 网盘，换设备一键恢复；授权码只保存在本机，导出文件与同步码不含它。
         </p>
         <div className="webdav-fields">
           <label>
             服务器地址
             <Input
-              placeholder="https://dav.jianguoyun.com/dav/"
+              placeholder="https://your-dav-server.com/dav/"
               value={webdav.url || ''}
               onChange={(event) => patchConfig({ webdav: { url: event.target.value } })}
             />
@@ -715,7 +715,7 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose }) {
             测试连接
           </Button>
         </div>
-        <small className="setting-tip">坚果云在「账户信息 → 安全选项」添加授权码；部分网盘不支持浏览器直连，可先用「测试连接」验证。</small>
+        <small className="setting-tip">坚果云等网盘不允许浏览器跨域直连（CORS），会提示无法连接；可改用 Alist 等支持跨域的 WebDAV，填好后先用「测试连接」验证。</small>
       </div>
 
       <div className="setting-block">
