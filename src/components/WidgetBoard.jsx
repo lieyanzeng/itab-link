@@ -1,14 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { App, Button, ConfigProvider as AntConfigProvider, Form, Input, Modal, Popconfirm, Segmented, theme } from 'antd'
-import { AppstoreOutlined, DeleteOutlined, EditOutlined, HomeOutlined, PlusOutlined, UploadOutlined } from '@ant-design/icons'
+import { App, Button, ConfigProvider as AntConfigProvider, Input, Modal, Popconfirm, theme } from 'antd'
+import { AppstoreOutlined, DeleteOutlined, EditOutlined, HomeOutlined, PlusOutlined } from '@ant-design/icons'
 import { useConfig } from '../store/ConfigContext'
 import { LEGACY_WIDGET_SIZES, WIDGETS, WIDGET_SIZES } from '../config/widgets'
-import { EMOJI_PRESETS, ICON_MODES } from '../config/icons'
-import BookmarkIcon, { EMPTY_ICON, iconSignature } from './BookmarkIcon'
-import IconColorsRow from './IconColorsRow'
-import { letterGradient, normalizeUrl, siteLetter } from '../utils/format'
-import { readImageAsDataUrl } from '../utils/image'
+import BookmarkIcon, { iconSignature } from './BookmarkIcon'
+import IconFormDialog from './IconFormDialog'
 import BookmarksWidget from './widgets/BookmarksWidget'
 import HotListWidget from './widgets/HotListWidget'
 import CalendarWidget from './widgets/CalendarWidget'
@@ -36,7 +33,7 @@ const WIDGET_ICON_PRESETS = ['⭐', '🌤️', '🔥', '📅', '⏰', '📚', '�
 const MENU_WIDTH = 232
 const MENU_HEIGHT = 340
 
-/** 图标编辑弹窗固定浅色，避免深色页面主题影响 antd 表单控件 */
+/** 小组件角标弹窗固定浅色，避免深色页面主题影响 antd 表单控件 */
 const LIGHT_MODAL_THEME = {
   algorithm: theme.defaultAlgorithm,
   token: { colorPrimary: '#1677ff', borderRadius: 10 },
@@ -62,15 +59,10 @@ export default function WidgetBoard({ onOpenSettings }) {
   const [iconDraft, setIconDraft] = useState('')
   /** 单个图标：null 关闭弹窗；{ item: null } 新增；{ item } 编辑 */
   const [iconModal, setIconModal] = useState(null)
-  const [iconCfg, setIconCfg] = useState(EMPTY_ICON)
-  const [iconFormSeed, setIconFormSeed] = useState(0)
-  const [iconForm] = Form.useForm()
-  const iconFileRef = useRef(null)
+  /** 弹窗重置令牌：每次打开自增，让共享弹窗清空上一次的内容 */
+  const [iconToken, setIconToken] = useState(0)
   const dragFrame = useRef(0)
   const menuRef = useRef(null)
-
-  const iconNameValue = Form.useWatch('name', iconForm) || ''
-  const iconUrlValue = Form.useWatch('url', iconForm) || ''
 
   /** 栅格单元 = 小组件 + 用户添加的单个图标（key 前缀 bi:），统一参与拖拽排序 */
   const cells = useMemo(() => {
@@ -199,61 +191,12 @@ export default function WidgetBoard({ onOpenSettings }) {
   /** 打开单个图标的新增 / 编辑弹窗 */
   const openIconModal = (cell = null) => {
     setIconModal({ item: cell ? cell.data : null })
-    setIconCfg(cell?.data?.icon ? { ...EMPTY_ICON, ...cell.data.icon } : EMPTY_ICON)
-    setIconFormSeed((seed) => seed + 1)
+    setIconToken((token) => token + 1)
   }
 
-  const changeBoardIconType = (type) => {
-    setIconCfg((prev) => ({
-      type,
-      value: type === 'letter' ? (prev.type === 'letter' && prev.value) || siteLetter(iconNameValue, iconUrlValue) : '',
-      color: type === 'emoji' || type === 'letter' ? prev.color : '',
-    }))
-  }
-
-  const handleBoardIconUpload = async (event) => {
-    const file = event.target.files?.[0]
-    event.target.value = ''
-    if (!file) return
-    if (!file.type.startsWith('image/')) {
-      message.error('请选择图片文件')
-      return
-    }
-    try {
-      const dataUrl = await readImageAsDataUrl(file, { maxWidth: 128, quality: 0.92 })
-      setIconCfg({ type: 'image', value: dataUrl, color: '' })
-      message.success('图标已上传')
-    } catch (error) {
-      message.error(error.message || '图片处理失败')
-    }
-  }
-
-  const submitBoardIcon = async () => {
-    let values
-    try {
-      values = await iconForm.validateFields()
-    } catch (error) {
-      return
-    }
-
-    if (iconCfg.type !== 'auto' && !String(iconCfg.value || '').trim()) {
-      const tip = { image: '请先上传图标图片', emoji: '请选择或输入一个表情', letter: '请输入图标文字' }
-      message.warning(tip[iconCfg.type])
-      return
-    }
-
-    let url
-    try {
-      url = normalizeUrl(values.url)
-      new URL(url)
-    } catch (error) {
-      message.error('网址格式不正确')
-      return
-    }
-
-    const name = (values.name || '').trim() || new URL(url).hostname.replace(/^www\./, '')
-    const nextIcon =
-      iconCfg.type === 'auto' ? null : { type: iconCfg.type, value: String(iconCfg.value).trim(), color: iconCfg.color || '' }
+  /** 共享弹窗统一完成表单校验与图标规范化，这里只处理面板图标的落库逻辑 */
+  const submitBoardIcon = async (values, nextIcon) => {
+    const { name, url } = values
     const editing = iconModal?.item
 
     update((current) => {
@@ -289,165 +232,75 @@ export default function WidgetBoard({ onOpenSettings }) {
 
   /** 两个弹窗（小组件角标 / 单个图标）在空面板分支也要挂载，抽成公共节点 */
   const modals = (
-    <AntConfigProvider theme={LIGHT_MODAL_THEME}>
-      <Modal
-        title={iconEditor ? `编辑图标 · ${iconEditor.name}` : '编辑图标'}
-        open={Boolean(iconEditor)}
-        onCancel={() => setIconEditor(null)}
-        footer={null}
-        width={380}
-        centered
-        rootClassName="widget-icon-modal"
-      >
-        {iconEditor && (
-          <div className="wi-editor">
-            <div className="wi-preview">
-              <span className="wi-preview-badge">{iconDraft || <AppstoreOutlined />}</span>
-              <div className="wi-preview-text">
-                <strong>{iconEditor.name}</strong>
-                <small>选择或输入图标，将显示在卡片左上角</small>
-              </div>
-            </div>
-            <div className="wi-presets">
-              {WIDGET_ICON_PRESETS.map((icon) => (
-                <Button
-                  key={icon}
-                  className={`wi-preset ${iconDraft === icon ? 'is-active' : ''}`}
-                  onClick={() => setIconDraft(icon)}
-                >
-                  {icon}
-                </Button>
-              ))}
-            </div>
-            <Input
-              className="wi-input"
-              value={iconDraft}
-              maxLength={4}
-              onChange={(event) => setIconDraft(event.target.value)}
-              placeholder="输入 Emoji 或 1-2 个字符"
-            />
-            <div className="wi-actions">
-              <Button className="wi-btn" onClick={() => setIconDraft('')}>
-                清除
-              </Button>
-              <span className="wi-spacer" />
-              <Button className="wi-btn" onClick={() => setIconEditor(null)}>
-                取消
-              </Button>
-              <Button type="primary" className="wi-btn is-primary" onClick={saveIcon}>
-                保存
-              </Button>
-            </div>
-          </div>
-        )}
-      </Modal>
-
-      <Modal
-        title={iconModal?.item ? '编辑图标' : '添加图标'}
-        open={Boolean(iconModal)}
-        onCancel={() => setIconModal(null)}
-        onOk={submitBoardIcon}
-        okText="保存"
-        cancelText="取消"
-        width={460}
-        destroyOnHidden
-      >
-        <div className="bm-preview-row" style={{ '--bm-size': '46px' }}>
-          <BookmarkIcon key={iconSignature(iconCfg, iconUrlValue)} item={{ name: iconNameValue, url: iconUrlValue, icon: iconCfg }} />
-          <div className="bm-preview-text">
-            <strong>{iconNameValue || '未命名图标'}</strong>
-            <small>{iconUrlValue || '点击图标后跳转到对应网址'}</small>
-          </div>
-        </div>
-
-        <Form
-          key={`${iconModal?.item?.id || 'new'}-${iconFormSeed}`}
-          form={iconForm}
-          layout="vertical"
-          preserve={false}
-          requiredMark={false}
-          className="bm-form"
-          initialValues={iconModal?.item ? { name: iconModal.item.name, url: iconModal.item.url } : { name: '', url: '' }}
+    <>
+      {/* 小组件角标弹窗固定浅色，避免深色页面主题影响 antd 表单控件 */}
+      <AntConfigProvider theme={LIGHT_MODAL_THEME}>
+        <Modal
+          title={iconEditor ? `编辑图标 · ${iconEditor.name}` : '编辑图标'}
+          open={Boolean(iconEditor)}
+          onCancel={() => setIconEditor(null)}
+          footer={null}
+          width={380}
+          centered
+          rootClassName="widget-icon-modal"
         >
-          <Form.Item name="name" label="名称">
-            <Input placeholder="例如：掘金（留空自动取域名）" maxLength={20} />
-          </Form.Item>
-          <Form.Item name="url" label="网址" rules={[{ required: true, message: '请输入网址' }]}>
-            <Input placeholder="https://juejin.cn" autoFocus />
-          </Form.Item>
-
-          <div className="bm-icon-editor">
-            <div className="bm-editor-label">
-              <span>图标样式</span>
-              <small>留空自动抓取站点图标</small>
-            </div>
-            <Segmented block value={iconCfg.type} onChange={changeBoardIconType} options={ICON_MODES} />
-
-            {iconCfg.type === 'image' && (
-              <div className="bm-editor-panel">
-                <button type="button" className="setting-btn" onClick={() => iconFileRef.current?.click()}>
-                  <UploadOutlined /> {iconCfg.value ? '重新上传图标' : '上传图标图片'}
-                </button>
-                {iconCfg.value && (
-                  <button type="button" className="link-btn" onClick={() => setIconCfg(EMPTY_ICON)}>
-                    清除自定义图片
-                  </button>
-                )}
-                <small className="setting-tip">建议使用正方形图片，会自动压缩后保存在本机。</small>
-                <input ref={iconFileRef} type="file" accept="image/*" hidden onChange={handleBoardIconUpload} />
-              </div>
-            )}
-
-            {iconCfg.type === 'emoji' && (
-              <div className="bm-editor-panel">
-                <Input
-                  value={iconCfg.value}
-                  maxLength={4}
-                  placeholder="输入或粘贴一个 Emoji"
-                  onChange={(event) => setIconCfg((prev) => ({ ...prev, type: 'emoji', value: event.target.value }))}
-                />
-                <div className="bm-emoji-row">
-                  {EMOJI_PRESETS.map((emoji) => (
-                    <button
-                      type="button"
-                      key={emoji}
-                      className="bm-emoji-btn"
-                      aria-label={`使用 ${emoji}`}
-                      onClick={() => setIconCfg((prev) => ({ ...prev, type: 'emoji', value: emoji }))}
-                    >
-                      {emoji}
-                    </button>
-                  ))}
+          {iconEditor && (
+            <div className="wi-editor">
+              <div className="wi-preview">
+                <span className="wi-preview-badge">{iconDraft || <AppstoreOutlined />}</span>
+                <div className="wi-preview-text">
+                  <strong>{iconEditor.name}</strong>
+                  <small>选择或输入图标，将显示在卡片左上角</small>
                 </div>
-                <IconColorsRow
-                  value={iconCfg.color}
-                  autoStyle="rgba(255, 255, 255, 0.92)"
-                  autoLabel="默认底色"
-                  onChange={(color) => setIconCfg((prev) => ({ ...prev, color }))}
-                />
               </div>
-            )}
+              <div className="wi-presets">
+                {WIDGET_ICON_PRESETS.map((icon) => (
+                  <Button
+                    key={icon}
+                    className={`wi-preset ${iconDraft === icon ? 'is-active' : ''}`}
+                    onClick={() => setIconDraft(icon)}
+                  >
+                    {icon}
+                  </Button>
+                ))}
+              </div>
+              <Input
+                className="wi-input"
+                value={iconDraft}
+                maxLength={4}
+                onChange={(event) => setIconDraft(event.target.value)}
+                placeholder="输入 Emoji 或 1-2 个字符"
+              />
+              <div className="wi-actions">
+                <Button className="wi-btn" onClick={() => setIconDraft('')}>
+                  清除
+                </Button>
+                <span className="wi-spacer" />
+                <Button className="wi-btn" onClick={() => setIconEditor(null)}>
+                  取消
+                </Button>
+                <Button type="primary" className="wi-btn is-primary" onClick={saveIcon}>
+                  保存
+                </Button>
+              </div>
+            </div>
+          )}
+        </Modal>
+      </AntConfigProvider>
 
-            {iconCfg.type === 'letter' && (
-              <div className="bm-editor-panel">
-                <Input
-                  value={iconCfg.value}
-                  maxLength={2}
-                  placeholder="图标文字，例如「掘」"
-                  onChange={(event) => setIconCfg((prev) => ({ ...prev, type: 'letter', value: event.target.value }))}
-                />
-                <IconColorsRow
-                  value={iconCfg.color}
-                  autoStyle={letterGradient(iconNameValue || iconUrlValue)}
-                  autoLabel="自动配色"
-                  onChange={(color) => setIconCfg((prev) => ({ ...prev, color }))}
-                />
-              </div>
-            )}
-          </div>
-        </Form>
-      </Modal>
-    </AntConfigProvider>
+      {/* 面板图标弹窗复用收藏弹窗的共享组件，主题跟随应用 */}
+      <IconFormDialog
+        open={Boolean(iconModal)}
+        title={iconModal?.item ? '编辑图标' : '添加图标'}
+        resetToken={iconToken}
+        initialValues={iconModal?.item ? { name: iconModal.item.name, url: iconModal.item.url } : { name: '', url: '' }}
+        initialIcon={iconModal?.item?.icon || null}
+        previewHint="点击图标后跳转到对应网址"
+        editorHint="留空自动抓取站点图标"
+        onCancel={() => setIconModal(null)}
+        onSubmit={submitBoardIcon}
+      />
+    </>
   )
 
   if (!visible.length) {

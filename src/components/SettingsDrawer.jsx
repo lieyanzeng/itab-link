@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { App, Button, Drawer, Input, Popconfirm, Segmented, Select, Slider, Switch, Tabs, Tag } from 'antd'
 import {
+  ApiOutlined,
+  CloudDownloadOutlined,
   CloudSyncOutlined,
+  CloudUploadOutlined,
   CopyOutlined,
   DownloadOutlined,
   PictureOutlined,
@@ -11,7 +14,17 @@ import {
 import { BOOKMARK_SHAPES, BOOKMARK_SIZES, CLOCK_COLORS, CLOCK_FONTS, SEARCH_ENGINES, SOLID_COLORS, WALLPAPERS } from '../config/defaults'
 import { WIDGETS } from '../config/widgets'
 import { useConfig } from '../store/ConfigContext'
-import { copyText, downloadConfig, makeSyncCode, parseSyncCode, readConfigFile, storageUsage } from '../utils/sync'
+import {
+  backupToWebdav,
+  copyText,
+  downloadConfig,
+  makeSyncCode,
+  parseSyncCode,
+  probeWebdav,
+  readConfigFile,
+  restoreFromWebdav,
+  storageUsage,
+} from '../utils/sync'
 import { readImageAsDataUrl } from '../utils/image'
 
 export default function SettingsDrawer({ open, tab, onTabChange, onClose }) {
@@ -24,6 +37,7 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose }) {
   const [syncCode, setSyncCode] = useState('')
   const [importCode, setImportCode] = useState('')
   const [usage, setUsage] = useState('—')
+  const [webdavBusy, setWebdavBusy] = useState('')
 
   useEffect(() => {
     if (open) setUsage(storageUsage())
@@ -32,6 +46,7 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose }) {
   const wallpaper = config.wallpaper || {}
   const bookmarkStyle = config.bookmarkStyle || {}
   const clock = config.clock || {}
+  const webdav = config.webdav || {}
   const previewStyle = useMemo(() => {
     if (wallpaper.type === 'image' && wallpaper.image) return { backgroundImage: `url("${wallpaper.image}")` }
     if (wallpaper.type === 'color') return { backgroundColor: wallpaper.color || '#0b0d12' }
@@ -103,6 +118,61 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose }) {
       message.success('同步完成，配置已应用')
     } catch (error) {
       message.error(error.message || '同步码无效')
+    }
+  }
+
+  const formatBackupTime = (value) => {
+    if (!value) return '从未备份'
+    return new Date(value).toLocaleString('zh-CN', { hour12: false })
+  }
+
+  const webdavReady = Boolean(webdav.url?.trim() && webdav.username?.trim() && webdav.password)
+
+  const guardWebdav = () => {
+    if (!webdavReady) {
+      message.warning('请先填写 WebDAV 服务器地址、账号与授权码')
+      return false
+    }
+    return true
+  }
+
+  const handleWebdavProbe = async () => {
+    if (!guardWebdav()) return
+    setWebdavBusy('probe')
+    const result = await probeWebdav(webdav)
+    setWebdavBusy('')
+    if (result.ok) message.success(result.detail)
+    else message.error(result.detail)
+  }
+
+  const handleWebdavBackup = async () => {
+    if (!guardWebdav()) return
+    setWebdavBusy('backup')
+    try {
+      const savedAt = await backupToWebdav(config)
+      patchConfig({ webdav: { lastBackupAt: savedAt } })
+      message.success('配置已备份到 WebDAV')
+    } catch (error) {
+      message.error(error.message || '备份失败')
+    } finally {
+      setWebdavBusy('')
+    }
+  }
+
+  const handleWebdavRestore = async () => {
+    if (!guardWebdav()) return
+    setWebdavBusy('restore')
+    try {
+      const data = await restoreFromWebdav(webdav)
+      const cloudHasCredentials = Boolean(data.webdav?.password)
+      replaceConfig(data)
+      // 云端备份早于 WebDAV 功能时不带授权码，保留本机已填写的账号信息
+      if (!cloudHasCredentials && webdavReady) patchConfig({ webdav })
+      message.success('已从 WebDAV 恢复配置')
+    } catch (error) {
+      message.error(error.message || '恢复失败')
+    } finally {
+      setWebdavBusy('')
     }
   }
 
@@ -574,6 +644,78 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose }) {
         <Button type="primary" ghost block style={{ marginTop: 10 }} onClick={handleApplyCode}>
           应用同步码
         </Button>
+      </div>
+
+      <div className="setting-block">
+        <div className="setting-head">
+          <span>WebDAV 云端备份</span>
+          <small>上次备份：{formatBackupTime(webdav.lastBackupAt)}</small>
+        </div>
+        <p className="setting-tip">
+          把配置备份到自己的 WebDAV 网盘（如坚果云），换设备一键恢复；授权码只保存在本机，导出文件与同步码不含它。
+        </p>
+        <div className="webdav-fields">
+          <label>
+            服务器地址
+            <Input
+              placeholder="https://dav.jianguoyun.com/dav/"
+              value={webdav.url || ''}
+              onChange={(event) => patchConfig({ webdav: { url: event.target.value } })}
+            />
+          </label>
+          <label>
+            账号
+            <Input
+              placeholder="网盘登录账号"
+              autoComplete="off"
+              value={webdav.username || ''}
+              onChange={(event) => patchConfig({ webdav: { username: event.target.value } })}
+            />
+          </label>
+          <label>
+            授权码 / 应用密码
+            <Input.Password
+              placeholder="在网盘安全设置里生成"
+              autoComplete="new-password"
+              value={webdav.password || ''}
+              onChange={(event) => patchConfig({ webdav: { password: event.target.value } })}
+            />
+          </label>
+        </div>
+        <div className="sync-actions">
+          <Button
+            icon={<CloudUploadOutlined />}
+            loading={webdavBusy === 'backup'}
+            disabled={webdavBusy === 'restore' || webdavBusy === 'probe'}
+            onClick={handleWebdavBackup}
+          >
+            上传备份
+          </Button>
+          <Popconfirm
+            title="从 WebDAV 恢复？"
+            description="云端备份会覆盖当前全部配置"
+            okText="恢复"
+            cancelText="取消"
+            onConfirm={handleWebdavRestore}
+          >
+            <Button
+              icon={<CloudDownloadOutlined />}
+              loading={webdavBusy === 'restore'}
+              disabled={webdavBusy === 'backup' || webdavBusy === 'probe'}
+            >
+              恢复配置
+            </Button>
+          </Popconfirm>
+          <Button
+            icon={<ApiOutlined />}
+            loading={webdavBusy === 'probe'}
+            disabled={webdavBusy === 'backup' || webdavBusy === 'restore'}
+            onClick={handleWebdavProbe}
+          >
+            测试连接
+          </Button>
+        </div>
+        <small className="setting-tip">坚果云在「账户信息 → 安全选项」添加授权码；部分网盘不支持浏览器直连，可先用「测试连接」验证。</small>
       </div>
 
       <div className="setting-block">

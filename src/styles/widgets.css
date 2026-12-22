@@ -487,7 +487,7 @@
 }
 
 .calendar-widget .ant-picker-cell {
-  padding: 1px 0;
+  padding: 0;
   color: var(--text-3);
   font-size: 11.5px;
   background: transparent !important;
@@ -502,12 +502,23 @@
   color: var(--text-1);
 }
 
+/* 卡片高度有限，收窄网格行高，避免日历表头溢出压到卡片标题行 */
+.calendar-widget .ant-picker-calendar-mini .ant-picker-content {
+  height: auto;
+}
+
 .calendar-widget .ant-picker-cell .ant-picker-cell-inner {
-  min-width: 26px;
-  height: 26px;
-  line-height: 26px;
+  min-width: 22px;
+  height: 22px;
+  line-height: 22px;
   border-radius: 8px;
   font-size: 11.5px;
+}
+
+.calendar-widget .ant-picker-calendar-mini .ant-picker-content th {
+  height: auto;
+  padding: 3px 0;
+  line-height: 16px;
 }
 
 .calendar-widget .ant-picker-cell:hover .ant-picker-cell-inner {
@@ -522,6 +533,522 @@
 .calendar-widget .ant-picker-cell-today .ant-picker-cell-inner::before {
   border-color: rgba(122, 162, 255, 0.8) !important;
   border-radius: 8px;
+}
+
+/* 日期详情入口：卡片头右侧的小胶囊 */
+.calendar-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border: 1px solid var(--divider);
+  border-radius: 999px;
+  background: var(--chip-bg);
+  color: var(--text-2);
+  font-family: inherit;
+  font-size: 10.5px;
+  cursor: pointer;
+  transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+.calendar-more:hover {
+  border-color: rgba(122, 162, 255, 0.6);
+  background: rgba(122, 162, 255, 0.16);
+  color: var(--text-1);
+}
+
+/* ============ 日期详情弹窗 ============ */
+.date-detail-modal .ant-modal {
+  max-width: calc(100vw - 32px);
+  padding-bottom: 0;
+}
+
+.date-detail-modal .ant-modal-content {
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--card-border);
+  border-radius: 24px;
+  background: #0f131a;
+  color: var(--text-1);
+  box-shadow: 0 44px 110px -46px rgba(0, 0, 0, 0.9);
+}
+
+/* 弹窗经 Portal 挂在 body 下，浅色背景显式声明，避免使用半透明面板 */
+body[data-theme='light'] .date-detail-modal .ant-modal-content {
+  border-color: rgba(17, 24, 39, 0.08);
+  background: #ffffff;
+  box-shadow: 0 40px 100px -44px rgba(28, 40, 68, 0.45);
+}
+
+.dp {
+  display: flex;
+  flex-direction: column;
+  max-height: min(86vh, 780px);
+  color: var(--text-1);
+}
+
+/* ---- 头部 ---- */
+.dp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex: none;
+  padding: 14px 18px 12px 20px;
+  border-bottom: 1px solid var(--divider);
+}
+
+.dp-head-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--text-1);
+}
+
+.dp-logo {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: linear-gradient(150deg, #8cb0ff, #4b71e8);
+  box-shadow: 0 10px 20px -12px rgba(75, 113, 232, 0.95);
+  color: #fff;
+  font-size: 14px;
+}
+
+.dp-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dp-text-btn {
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--divider);
+  border-radius: 9px;
+  background: var(--chip-bg);
+  color: var(--text-2);
+  font-family: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.dp-text-btn:hover {
+  border-color: var(--card-border-hover);
+  background: var(--chip-bg-strong);
+  color: var(--text-1);
+}
+
+.dp-theme {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--divider);
+  border-radius: 10px;
+  background: var(--chip-bg);
+}
+
+.dp-theme button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-3);
+  font-family: inherit;
+  font-size: 10.5px;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.dp-theme button:hover {
+  color: var(--text-1);
+}
+
+.dp-theme button.is-on {
+  background: rgba(122, 162, 255, 0.22);
+  box-shadow: inset 0 0 0 1px rgba(122, 162, 255, 0.45);
+  color: var(--text-1);
+}
+
+.dp-close {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--divider);
+  border-radius: 9px;
+  background: var(--chip-bg);
+  color: var(--text-2);
+  font-size: 12px;
+  cursor: pointer;
+  transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+.dp-close:hover {
+  border-color: transparent;
+  background: #e5484d;
+  color: #fff;
+}
+
+/* ---- 主体 ---- */
+.dp-body {
+  display: flex;
+  align-items: stretch;
+  gap: 16px;
+  min-height: 0;
+  padding: 16px 18px 20px;
+  overflow: auto;
+}
+
+.dp-calendar {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.dp-calendar .ant-picker-calendar {
+  background: transparent;
+}
+
+.dp-calendar .ant-picker-calendar .ant-picker-panel {
+  background: transparent !important;
+  border-top: 0 !important;
+  border-radius: 0 !important;
+}
+
+.dp-calendar .ant-picker-calendar .ant-picker-body {
+  padding: 0 !important;
+}
+
+.dp-calendar .ant-picker-calendar-header {
+  padding: 0 0 6px;
+  gap: 4px;
+}
+
+.dp-calendar .ant-picker-calendar-header .ant-picker-calendar-mode-switch {
+  display: none !important;
+}
+
+.dp-calendar .ant-picker-calendar-header .ant-select .ant-select-selector {
+  padding: 0 4px !important;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.dp-calendar .ant-picker-calendar-header .ant-picker-calendar-year-select,
+.dp-calendar .ant-picker-calendar-header .ant-picker-calendar-month-select {
+  color: var(--text-2);
+  font-size: 12px;
+}
+
+.dp-calendar .ant-picker-content th {
+  padding: 0 0 6px !important;
+  color: var(--text-3);
+  font-size: 11px;
+  font-weight: 500;
+  text-align: center;
+}
+
+/* full 模式的日期块：去掉自带分隔线，换成圆角悬浮块 */
+.dp-calendar .ant-picker-calendar-date {
+  margin: 2px 3px !important;
+  padding: 3px 4px 4px !important;
+  border: 0 !important;
+  border-radius: 10px !important;
+  background: transparent;
+  text-align: center;
+  transition: background 0.18s ease;
+}
+
+.dp-calendar .ant-picker-calendar-full .ant-picker-cell:hover .ant-picker-calendar-date {
+  background: var(--chip-bg-strong) !important;
+}
+
+.dp-calendar .ant-picker-calendar-full .ant-picker-cell-in-view.ant-picker-cell-selected .ant-picker-calendar-date {
+  background: linear-gradient(150deg, #8cb0ff, #4b71e8) !important;
+}
+
+.dp-calendar .ant-picker-calendar-date-value {
+  color: var(--text-1);
+  font-size: 13px;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+.dp-calendar .ant-picker-cell:not(.ant-picker-cell-in-view) .ant-picker-calendar-date-value {
+  color: var(--text-3);
+}
+
+.dp-calendar .ant-picker-calendar-date-today {
+  border-color: transparent !important;
+}
+
+.dp-calendar .ant-picker-calendar-date-today .ant-picker-calendar-date-value {
+  color: var(--accent-strong);
+  font-weight: 600;
+}
+
+.dp-calendar .ant-picker-calendar-full .ant-picker-cell-in-view.ant-picker-cell-selected .ant-picker-calendar-date-value {
+  color: #fff !important;
+}
+
+.dp-calendar .ant-picker-calendar-date-content {
+  height: 15px !important;
+  overflow: hidden !important;
+  line-height: 15px !important;
+  text-align: center;
+}
+
+.dp-sub {
+  display: block;
+  overflow: hidden;
+  color: var(--text-3);
+  font-size: 9.5px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.dp-sub.is-festival {
+  color: #ff7b72;
+}
+
+.dp-sub.is-term {
+  color: #6f9bff;
+}
+
+.dp-calendar .ant-picker-cell-selected .dp-sub {
+  color: rgba(255, 255, 255, 0.84);
+}
+
+body[data-theme='light'] .dp-detail {
+  background: rgba(17, 24, 39, 0.03);
+}
+
+body[data-theme='light'] .dp-sub.is-festival {
+  color: #db4b42;
+}
+
+body[data-theme='light'] .dp-sub.is-term {
+  color: #3f6bf0;
+}
+
+body[data-theme='light'] .dp-chip i {
+  background: rgba(17, 24, 39, 0.08);
+  color: rgba(17, 24, 39, 0.58);
+}
+
+body[data-theme='light'] .dp-dirs div,
+body[data-theme='light'] .dp-chip {
+  background: rgba(17, 24, 39, 0.05);
+}
+
+/* ---- 右侧当日详情 ---- */
+.dp-detail {
+  flex: 0 0 286px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  padding: 16px 14px;
+  border: 1px solid var(--divider);
+  border-radius: 18px;
+  background: var(--chip-bg);
+  overflow-y: auto;
+}
+
+.dp-detail-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  text-align: center;
+}
+
+.dp-detail-week {
+  color: var(--text-3);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+}
+
+.dp-detail-day {
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  border-radius: 16px;
+  background: linear-gradient(150deg, #8cb0ff, #4b71e8);
+  box-shadow: 0 16px 30px -18px rgba(75, 113, 232, 0.95);
+  color: #fff;
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.dp-detail-lunar {
+  color: var(--text-1);
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.dp-detail-ganzhi {
+  color: var(--text-2);
+  font-size: 11.5px;
+}
+
+.dp-detail-meta {
+  color: var(--text-3);
+  font-size: 10.5px;
+}
+
+.dp-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.dp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px 2px 3px;
+  border-radius: 7px;
+  background: var(--chip-bg-strong);
+  color: var(--text-2);
+  font-size: 10.5px;
+}
+
+.dp-chip i {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--text-3);
+  font-style: normal;
+  font-size: 9.5px;
+}
+
+.dp-chip--zodiac i {
+  background: #ef6f5f;
+  color: #fff;
+}
+
+.dp-chip--astro i {
+  background: #8a6cf0;
+  color: #fff;
+}
+
+.dp-chip--fest i {
+  background: #3f8df5;
+  color: #fff;
+}
+
+.dp-chip--term i {
+  background: #2fb6a8;
+  color: #fff;
+}
+
+.dp-advice {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.dp-advice-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.dp-advice-row p {
+  margin: 0;
+  color: var(--text-2);
+  font-size: 11.5px;
+  line-height: 1.7;
+}
+
+.dp-advice-tag {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.dp-advice-tag.is-yi {
+  background: #2fa36b;
+}
+
+.dp-advice-tag.is-ji {
+  background: #e0574f;
+}
+
+.dp-dirs {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+}
+
+.dp-dirs div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 8px;
+  border-radius: 7px;
+  background: var(--chip-bg-strong);
+  font-size: 11px;
+}
+
+.dp-dirs dt {
+  color: var(--text-3);
+}
+
+.dp-dirs dd {
+  margin: 0;
+  color: var(--text-1);
+  font-weight: 500;
+}
+
+.dp-note {
+  margin: 0;
+  color: var(--text-3);
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+@media (max-width: 900px) {
+  .dp-body {
+    flex-direction: column;
+  }
+
+  .dp-detail {
+    flex: none;
+    width: 100%;
+  }
+}
+
+@media (max-width: 560px) {
+  .dp-head {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+
+  .dp-theme button span:not(.anticon) {
+    display: none;
+  }
 }
 
 /* ============ 天气 ============ */
@@ -976,6 +1503,19 @@
 
 .bm-editor-panel .color-row {
   gap: 8px;
+}
+
+/* 图标样式选择器：antd 默认外框 12px / 选中块 6px，四角对不齐；统一为 12px 与同弹窗控件一致
+   注意 antd 用 :where() 包裹哈希类（特异性为 0），其 item 规则实际特异性仅 0,2,0，
+   这里需写到 0,3,0 以上才能稳定覆盖，不依赖样式表加载顺序 */
+.bm-icon-editor .ant-segmented {
+  border-radius: 12px;
+}
+
+.bm-icon-editor .ant-segmented .ant-segmented-item,
+.bm-icon-editor .ant-segmented .ant-segmented-item-selected,
+.bm-icon-editor .ant-segmented .ant-segmented-thumb {
+  border-radius: 12px;
 }
 
 .bm-emoji-row {

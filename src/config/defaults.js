@@ -259,6 +259,7 @@ export function createDefaultConfig() {
     widgets: Object.fromEntries(WIDGETS.map((item) => [item.key, true])),
     minimal: false,
     showFooter: true,
+    webdav: { url: '', username: '', password: '', lastBackupAt: '' },
     meta: { deviceId: `dev-${Math.random().toString(36).slice(2, 8)}`, createdAt: now.toISOString(), syncedAt: '' },
   }
 }

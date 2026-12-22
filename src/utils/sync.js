@@ -12,6 +12,8 @@ export function buildExportPayload(config) {
     }
   }
   payload.meta = { ...payload.meta, syncedAt: new Date().toISOString() }
+  // 授权码不进入导出文件 / 同步码，避免泄露
+  if (payload.webdav) payload.webdav = { ...payload.webdav, password: '' }
   return payload
 }
 
@@ -29,17 +31,21 @@ export function downloadConfig(config) {
   return payload
 }
 
+/** 校验一份解析后的对象是否像 iTab 配置（导入文件与云端备份共用） */
+function assertConfigLike(parsed) {
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('格式不正确')
+  if (!('bookmarks' in parsed) && !('wallpaper' in parsed) && !('search' in parsed)) {
+    throw new Error('不是有效的 iTab 配置文件')
+  }
+  return parsed
+}
+
 export function readConfigFile(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader()
     reader.onload = () => {
       try {
-        const parsed = JSON.parse(String(reader.result))
-        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('格式不正确')
-        if (!('bookmarks' in parsed) && !('wallpaper' in parsed) && !('search' in parsed)) {
-          throw new Error('不是有效的 iTab 配置文件')
-        }
-        resolve(parsed)
+        resolve(assertConfigLike(JSON.parse(String(reader.result))))
       } catch (error) {
         reject(error)
       }
@@ -97,6 +103,101 @@ export async function copyText(text) {
   const ok = document.execCommand('copy')
   textarea.remove()
   return ok
+}
+
+/** ============ WebDAV 云端备份 ============ */
+
+const WEBDAV_DIR = 'itab'
+const WEBDAV_FILE = 'itab-config.json'
+
+/** 服务器地址末尾统一去斜杠后拼接，避免出现重复 / */
+function webdavDirUrl(serverUrl) {
+  const base = String(serverUrl || '').trim().replace(/\/+$/, '')
+  if (!/^https?:\/\//i.test(base)) throw new Error('服务器地址需以 http:// 或 https:// 开头')
+  return `${base}/${WEBDAV_DIR}`
+}
+
+function webdavAuthHeader(account) {
+  return `Basic ${encodeBase64(`${account.username || ''}:${account.password || ''}`)}`
+}
+
+async function webdavFetch(url, options) {
+  try {
+    return await fetch(url, options)
+  } catch (error) {
+    console.warn('[iTab] WebDAV 请求失败', error)
+    throw new Error('无法连接 WebDAV 服务器，请检查地址与网络；部分网盘不支持浏览器直连（CORS 限制）')
+  }
+}
+
+function webdavErrorMessage(status) {
+  if (status === 401 || status === 403) return '账号或授权码不正确（坚果云需使用「应用密码」）'
+  if (status === 404) return '云端还没有备份文件，请先上传备份'
+  if (status === 409) return '云端目录创建失败，请确认网盘允许创建文件夹'
+  if (status === 507) return '网盘空间不足，备份未保存'
+  return `WebDAV 服务器响应异常（${status}）`
+}
+
+/** 上传全部配置到 WebDAV（保留壁纸与授权码，云端文件本身受网盘账号保护），返回备份时间 */
+export async function backupToWebdav(config) {
+  const account = config.webdav || {}
+  const dirUrl = webdavDirUrl(account.url)
+  const headers = { Authorization: webdavAuthHeader(account) }
+  // 先确保远端目录存在；405/409 通常表示目录已存在，直接忽略
+  try {
+    const made = await webdavFetch(dirUrl, { method: 'MKCOL', headers })
+    if (!made.ok && ![405, 409].includes(made.status)) {
+      console.warn(`[iTab] WebDAV 目录创建返回 ${made.status}，将继续尝试上传`)
+    }
+  } catch (error) {
+    console.warn('[iTab] WebDAV 目录创建被跳过，将继续尝试上传', error.message)
+  }
+  const payload = JSON.parse(JSON.stringify(config))
+  payload.version = CONFIG_VERSION
+  payload.meta = { ...payload.meta, syncedAt: new Date().toISOString() }
+  const res = await webdavFetch(`${dirUrl}/${WEBDAV_FILE}`, {
+    method: 'PUT',
+    headers: { ...headers, 'Content-Type': 'application/json;charset=utf-8' },
+    body: JSON.stringify(payload, null, 2),
+  })
+  if (!res.ok) throw new Error(webdavErrorMessage(res.status))
+  return payload.meta.syncedAt
+}
+
+/** 从 WebDAV 拉取云端备份，校验通过后返回配置对象 */
+export async function restoreFromWebdav(account) {
+  const res = await webdavFetch(`${webdavDirUrl(account.url)}/${WEBDAV_FILE}`, {
+    method: 'GET',
+    headers: { Authorization: webdavAuthHeader(account) },
+  })
+  if (!res.ok) throw new Error(webdavErrorMessage(res.status))
+  let parsed
+  try {
+    parsed = JSON.parse(await res.text())
+  } catch {
+    throw new Error('云端备份文件不是合法 JSON')
+  }
+  try {
+    return assertConfigLike(parsed)
+  } catch (error) {
+    throw new Error(`云端备份无效：${error.message}`)
+  }
+}
+
+/** 测试 WebDAV 连通性，返回 { ok, detail } 供 UI 展示，不抛异常 */
+export async function probeWebdav(account) {
+  try {
+    const res = await webdavFetch(webdavDirUrl(account.url), {
+      method: 'PROPFIND',
+      headers: { Authorization: webdavAuthHeader(account), Depth: '0' },
+    })
+    if (res.ok) return { ok: true, detail: '连接成功，账号可用' }
+    if (res.status === 404) return { ok: true, detail: '连接成功，上传时会自动创建 itab 目录' }
+    if (res.status === 401 || res.status === 403) return { ok: false, detail: '账号或授权码不正确' }
+    return { ok: false, detail: `服务器响应异常（${res.status}）` }
+  } catch (error) {
+    return { ok: false, detail: error.message || '连接失败' }
+  }
 }
 
 export function storageUsage() {
