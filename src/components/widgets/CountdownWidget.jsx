@@ -2,13 +2,33 @@ import { useEffect, useMemo, useState } from 'react'
 import dayjs from 'dayjs'
 import Widget from '../Widget'
 import { useConfig } from '../../store/ConfigContext'
+import { nextSolarTerm } from '../../services/almanac'
+import { pad } from '../../utils/format'
+
+const MONEY = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 })
 
 function splitTime(text) {
   const [hour, minute] = String(text || '09:00').split(':').map(Number)
   return { hour: Number.isFinite(hour) ? hour : 9, minute: Number.isFinite(minute) ? minute : 0 }
 }
 
-export default function CountdownWidget({ delay }) {
+const workdayCache = new Map()
+
+/** 某月的工作日（周一至周五）天数 */
+function workdaysIn(month) {
+  const key = month.format('YYYY-MM')
+  if (!workdayCache.has(key)) {
+    let total = 0
+    for (let day = 1; day <= month.daysInMonth(); day += 1) {
+      const weekday = month.date(day).day()
+      if (weekday !== 0 && weekday !== 6) total += 1
+    }
+    workdayCache.set(key, total)
+  }
+  return workdayCache.get(key)
+}
+
+export default function CountdownWidget({ delay, onOpenSettings }) {
   const { config } = useConfig()
   const [now, setNow] = useState(() => dayjs())
 
@@ -21,63 +41,57 @@ export default function CountdownWidget({ delay }) {
     const startClock = splitTime(config.work?.startTime)
     const offClock = splitTime(config.work?.offTime)
     const isWeekend = now.day() === 0 || now.day() === 6
-
     const todayStart = now.startOf('day').hour(startClock.hour).minute(startClock.minute).second(0)
     const todayOff = now.startOf('day').hour(offClock.hour).minute(offClock.minute).second(0)
 
-    if (!isWeekend) {
-      let off = todayOff
-      if (now.isAfter(off)) off = now.add(1, 'day').hour(offClock.hour).minute(offClock.minute).second(0)
-      const saturday = now.day() === 6 ? now : now.add(6 - now.day(), 'day').startOf('day')
-      const workProgress = Math.min(1, Math.max(0, (now - todayStart) / (todayOff - todayStart)))
-      return {
-        mode: 'work',
-        primaryLabel: now.isAfter(todayOff) ? '距离明天上班' : '距离下班',
-        primaryTarget: off,
-        secondaryLabel: '距离周末',
-        secondaryTarget: saturday,
-        progress: workProgress,
-        progressLabel: '今日工作进度',
-        workHours: Math.max(0, (now - todayStart) / 3600000).toFixed(1),
-      }
+    let label = '下班还有'
+    let target = todayOff
+    if (isWeekend) {
+      label = '距离周一上班'
+      target = now
+        .add(now.day() === 6 ? 2 : 1, 'day')
+        .startOf('day')
+        .hour(startClock.hour)
+        .minute(startClock.minute)
+        .second(0)
+    } else if (now.isAfter(todayOff)) {
+      label = '距离明天上班'
+      target = now.add(1, 'day').startOf('day').hour(startClock.hour).minute(startClock.minute).second(0)
     }
 
-    const nextMonday = now.add(now.day() === 6 ? 2 : 1, 'day').startOf('day')
-      .hour(startClock.hour).minute(startClock.minute).second(0)
-    const weekendStart = now.startOf('day')
-    const weekendProgress = Math.min(1, Math.max(0, (now - weekendStart) / (nextMonday - weekendStart)))
+    /** 发薪日：今天未过则取本月，已过则取下月；小月自动收尾 */
+    const payday = Math.min(31, Math.max(1, Math.round(Number(config.work?.payday) || 10)))
+    const payMonth = now.date() <= payday ? now.startOf('month') : now.add(1, 'month').startOf('month')
+    const nextPay = payMonth.date(Math.min(payday, payMonth.daysInMonth())).startOf('day')
+
+    /** 今日收入：月薪 ÷ 当月工作日 ÷ 每日工时 × 今日已工作时长 */
+    const salary = Number(config.work?.monthlySalary) || 0
+    let income = null
+    if (salary > 0) {
+      const dailyMs = Math.max(1, todayOff.valueOf() - todayStart.valueOf())
+      const workedMs = isWeekend ? 0 : Math.min(Math.max(0, now.valueOf() - todayStart.valueOf()), dailyMs)
+      income = (salary / workdaysIn(now)) * (workedMs / dailyMs)
+    }
+
     return {
-      mode: 'weekend',
-      primaryLabel: '距离周一上班',
-      primaryTarget: nextMonday,
-      secondaryLabel: '周末进度',
-      secondaryTarget: null,
-      progress: weekendProgress,
-      progressLabel: '周末进度',
-      workHours: null,
+      label,
+      target,
+      payDays: nextPay.diff(now.startOf('day'), 'day'),
+      term: nextSolarTerm(now.toDate()),
+      income,
     }
   }, [now, config.work])
 
-  const diff = Math.max(0, model.primaryTarget.diff(now, 'second'))
+  const diff = Math.max(0, model.target.diff(now, 'second'))
   const days = Math.floor(diff / 86400)
   const hours = Math.floor((diff % 86400) / 3600)
   const minutes = Math.floor((diff % 3600) / 60)
   const seconds = diff % 60
 
-  const weekendDiff = model.secondaryTarget ? Math.max(0, model.secondaryTarget.diff(now, 'second')) : 0
-  const weekendDays = Math.floor(weekendDiff / 86400)
-  const weekendHours = Math.floor((weekendDiff % 86400) / 3600)
-  const weekendMinutes = Math.floor((weekendDiff % 3600) / 60)
-
   return (
-    <Widget
-      className="countdown-widget"
-      title="打工倒计时"
-      delay={delay}
-      extra={<span className="widget-hint">{model.mode === 'work' ? '工作日' : '周末'}</span>}
-    >
+    <Widget className="countdown-widget" delay={delay}>
       <div className="cd-main">
-        <div className="cd-label">{model.primaryLabel}</div>
+        <div className="cd-label">{model.label}</div>
         <div className="cd-value">
           {days > 0 && (
             <>
@@ -85,37 +99,42 @@ export default function CountdownWidget({ delay }) {
               <em className="cd-unit">天</em>
             </>
           )}
-          <span>{String(hours).padStart(2, '0')}</span>
+          <span>{pad(hours)}</span>
           <em>:</em>
-          <span>{String(minutes).padStart(2, '0')}</span>
-          <em>:</em>
-          <span className="cd-seconds">{String(seconds).padStart(2, '0')}</span>
+          <span>{pad(minutes)}</span>
+          <em className="cd-colon-sec">:</em>
+          <span className="cd-seconds">{pad(seconds)}</span>
         </div>
       </div>
 
-      <div className="cd-progress">
-        <div className="cd-progress-bar">
-          <i style={{ width: `${Math.round(model.progress * 100)}%` }} />
-        </div>
-        <div className="cd-progress-text">
-          <span>{model.progressLabel}</span>
-          <strong>{Math.round(model.progress * 100)}%</strong>
-        </div>
-      </div>
-
-      <div className="cd-footer">
-        <div>
-          <span>{model.secondaryLabel}</span>
+      <div className="cd-tiles">
+        <div className="cd-tile">
+          <span>发薪</span>
           <strong>
-            {model.secondaryTarget
-              ? `${weekendDays} 天 ${String(weekendHours).padStart(2, '0')}:${String(weekendMinutes).padStart(2, '0')}`
-              : '尽情放松'}
+            {model.payDays}
+            <em>天</em>
           </strong>
         </div>
-        <div>
-          <span>{model.mode === 'work' ? '今日在线' : '本周目标'}</span>
-          <strong>{model.mode === 'work' ? `${model.workHours} 小时` : '好好休息'}</strong>
+        <div className="cd-tile">
+          <span>{model.term.name}</span>
+          <strong>
+            {model.term.days}
+            <em>天</em>
+          </strong>
         </div>
+        <button type="button" className="cd-tile" onClick={() => onOpenSettings?.('widgets')} title="在设置中填写月薪">
+          <span>今天赚了</span>
+          <strong>
+            {model.income === null ? (
+              '未设置'
+            ) : (
+              <>
+                {MONEY.format(model.income)}
+                <em>¥</em>
+              </>
+            )}
+          </strong>
+        </button>
       </div>
     </Widget>
   )

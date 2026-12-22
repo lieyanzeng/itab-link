@@ -14,6 +14,8 @@ export function greetingOf(date = new Date()) {
 
 export const WEEK_TEXT = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六']
 
+export const WEEK_SHORT = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
+
 /** 农历文本，浏览器不支持时回退空串 */
 export function lunarText(date = new Date()) {
   try {

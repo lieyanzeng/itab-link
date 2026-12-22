@@ -48,7 +48,7 @@ async function fetchJson(url, timeout = 6000) {
 }
 
 function mapDays(daily) {
-  return daily.time.slice(0, 5).map((iso, index) => {
+  return daily.time.slice(0, 7).map((iso, index) => {
     const date = new Date(`${iso}T00:00:00`)
     const info = describe(daily.weather_code[index])
     const label = index === 0 ? '今天' : index === 1 ? '明天' : WEEK[date.getDay()]
@@ -73,7 +73,7 @@ export async function fetchLiveWeather(city) {
   const weather = await fetchJson(
     `https://api.open-meteo.com/v1/forecast?latitude=${place.latitude}&longitude=${place.longitude}` +
       '&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m' +
-      '&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=5',
+      '&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=7',
   )
 
   const current = weather.current
@@ -102,7 +102,7 @@ export function mockWeather(city) {
   const cycle = ['sun', 'partly', 'cloud', 'rain', 'snow']
   const texts = { sun: '晴', partly: '多云', cloud: '阴', rain: '小雨', snow: '小雪' }
   const today = new Date()
-  const days = Array.from({ length: 5 }).map((_, index) => {
+  const days = Array.from({ length: 7 }).map((_, index) => {
     const date = new Date(today.getTime() + index * 86400000)
     const icon = cycle[(seed + dayIndex + index) % cycle.length]
     const flux = ((seed + index * 7) % 5) - 2

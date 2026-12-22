@@ -1,4 +1,5 @@
 import { useConfig } from '../store/ConfigContext'
+import { WIDGETS } from '../config/widgets'
 import BookmarksWidget from './widgets/BookmarksWidget'
 import HotListWidget from './widgets/HotListWidget'
 import CalendarWidget from './widgets/CalendarWidget'
@@ -6,20 +7,25 @@ import WeatherWidget from './widgets/WeatherWidget'
 import CountdownWidget from './widgets/CountdownWidget'
 import WorldClockWidget from './widgets/WorldClockWidget'
 import QuickActionsWidget from './widgets/QuickActionsWidget'
+import AlmanacWidget from './widgets/AlmanacWidget'
+import DockWidget from './widgets/DockWidget'
 
-const ORDER = [
-  { key: 'bookmarks', className: 'w-bookmarks', node: BookmarksWidget },
-  { key: 'hot', className: 'w-hot', node: HotListWidget },
-  { key: 'calendar', className: 'w-calendar', node: CalendarWidget },
-  { key: 'weather', className: 'w-weather', node: WeatherWidget },
-  { key: 'countdown', className: 'w-countdown', node: CountdownWidget },
-  { key: 'world', className: 'w-world', node: WorldClockWidget },
-  { key: 'quick', className: 'w-quick', node: QuickActionsWidget },
-]
+/** 注册表 key → 组件，新增组件在此挂载即可 */
+const NODES = {
+  weather: WeatherWidget,
+  hot: HotListWidget,
+  countdown: CountdownWidget,
+  almanac: AlmanacWidget,
+  dock: DockWidget,
+  bookmarks: BookmarksWidget,
+  calendar: CalendarWidget,
+  quick: QuickActionsWidget,
+  world: WorldClockWidget,
+}
 
 export default function WidgetBoard({ onOpenSettings }) {
   const { config } = useConfig()
-  const visible = ORDER.filter((item) => config.widgets?.[item.key] !== false)
+  const visible = WIDGETS.filter((item) => config.widgets?.[item.key] !== false && NODES[item.key])
 
   if (!visible.length) {
     return (
@@ -32,7 +38,7 @@ export default function WidgetBoard({ onOpenSettings }) {
   return (
     <div className="widget-board">
       {visible.map((item, index) => {
-        const Component = item.node
+        const Component = NODES[item.key]
         return (
           <div className={`widget-slot ${item.className}`} key={item.key}>
             <Component delay={index * 60} onOpenSettings={onOpenSettings} />

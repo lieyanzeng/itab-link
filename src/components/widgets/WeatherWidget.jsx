@@ -39,6 +39,10 @@ export default function WeatherWidget({ delay }) {
     return data.live ? data.region : '演示数据'
   }, [data])
 
+  /** 今天（用于最低 / 最高温）与未来六天预报 */
+  const today = data?.days?.[0]
+  const forecast = useMemo(() => (data?.days || []).slice(1, 7), [data])
+
   const handleCity = () => {
     const next = cityDraft.trim()
     if (!next) {
@@ -55,9 +59,19 @@ export default function WeatherWidget({ delay }) {
       title="天气"
       delay={delay}
       extra={
-        <button type="button" className="link-btn" onClick={() => { setCityDraft(city); setCityOpen(true) }}>
-          <EnvironmentOutlined /> {city}
-        </button>
+        <>
+          <button type="button" className="link-btn" onClick={() => { setCityDraft(city); setCityOpen(true) }}>
+            <EnvironmentOutlined /> {city}
+          </button>
+          <button
+            type="button"
+            className="weather-refresh"
+            onClick={() => setReloadKey((key) => key + 1)}
+            aria-label="刷新天气"
+          >
+            <ReloadOutlined />
+          </button>
+        </>
       }
     >
       {loading && !data ? (
@@ -67,38 +81,32 @@ export default function WeatherWidget({ delay }) {
       ) : (
         <>
           <div className="weather-now">
-            <WeatherIcon type={data?.icon || 'partly'} size={62} />
-            <div className="weather-temp">
-              {data?.temp ?? '--'}
-              <span>°</span>
+            <div className="weather-head">
+              <div className="weather-city">{data?.city || city}</div>
+              <div className="weather-temp">
+                {data?.temp ?? '--'}
+                <span>°</span>
+              </div>
             </div>
             <div className="weather-meta">
-              <div className="weather-text">{data?.text}</div>
+              <div className="weather-text">
+                {data?.text}
+                <WeatherIcon type={data?.icon || 'partly'} size={20} />
+              </div>
+              <div className="weather-range">
+                最低 {today?.min ?? '--'}° 最高 {today?.max ?? '--'}°
+              </div>
               <div className="weather-region">{regionText}</div>
             </div>
           </div>
 
-          <div className="weather-stats">
-            <span>体感 {data?.feels}°</span>
-            <span>湿度 {data?.humidity}%</span>
-            <span>风速 {data?.wind} km/h</span>
-            <button
-              type="button"
-              className="weather-refresh"
-              onClick={() => setReloadKey((key) => key + 1)}
-              aria-label="刷新天气"
-            >
-              <ReloadOutlined />
-            </button>
-          </div>
-
           <div className="weather-days">
-            {(data?.days || []).map((day) => (
+            {forecast.map((day) => (
               <div className="weather-day" key={day.label}>
                 <span className="day-label">{day.label}</span>
                 <WeatherIcon type={day.icon} size={24} />
                 <span className="day-temp">
-                  {day.max}°<em>/{day.min}°</em>
+                  {day.min}-{day.max}
                 </span>
               </div>
             ))}

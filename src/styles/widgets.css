@@ -26,39 +26,50 @@
   text-align: center;
 }
 
-.w-bookmarks {
-  grid-column: span 4;
+.w-weather {
+  grid-column: span 3;
 }
 .w-hot {
   grid-column: span 4;
 }
-.w-calendar {
-  grid-column: span 4;
-}
-.w-weather {
-  grid-column: span 3;
-}
 .w-countdown {
   grid-column: span 3;
 }
-.w-world {
-  grid-column: span 3;
+.w-almanac {
+  grid-column: span 2;
+}
+.w-dock {
+  grid-column: span 12;
+}
+.w-bookmarks {
+  grid-column: span 4;
+}
+.w-calendar {
+  grid-column: span 4;
 }
 .w-quick {
-  grid-column: span 3;
+  grid-column: span 4;
 }
-
-.w-bookmarks,
-.w-hot,
-.w-calendar {
-  height: 412px;
+.w-world {
+  grid-column: span 12;
 }
 
 .w-weather,
+.w-hot,
 .w-countdown,
-.w-world,
-.w-quick {
+.w-almanac {
   height: 242px;
+}
+
+.w-bookmarks,
+.w-calendar,
+.w-quick {
+  height: 412px;
+}
+
+.w-dock,
+.w-world {
+  height: auto;
 }
 
 /* ============ 卡片基础 ============ */
@@ -536,13 +547,28 @@
 
 .weather-now {
   display: flex;
-  align-items: center;
-  gap: 10px;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.weather-head {
+  min-width: 0;
+}
+
+.weather-city {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-1);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .weather-temp {
   display: flex;
   align-items: flex-start;
+  margin-top: 2px;
   font-size: clamp(30px, 2.6vw, 40px);
   font-weight: 300;
   line-height: 1;
@@ -558,14 +584,24 @@
 }
 
 .weather-meta {
-  margin-left: auto;
-  text-align: right;
   min-width: 0;
+  text-align: right;
 }
 
 .weather-text {
-  font-size: 12.5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
   color: var(--text-1);
+}
+
+.weather-range {
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--text-2);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .weather-region {
@@ -577,21 +613,11 @@
   text-overflow: ellipsis;
 }
 
-.weather-stats {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-  font-size: 10.5px;
-  color: var(--text-3);
-}
-
 .weather-refresh {
   display: grid;
   place-items: center;
   width: 22px;
   height: 22px;
-  margin-left: auto;
   padding: 0;
   border: 1px solid var(--divider);
   border-radius: 7px;
@@ -610,7 +636,7 @@
 
 .weather-days {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   gap: 5px;
   flex: 1;
   align-items: stretch;
@@ -647,29 +673,24 @@
   font-variant-numeric: tabular-nums;
 }
 
-.day-temp em {
-  font-style: normal;
-  color: var(--text-3);
-}
-
-/* ============ 打工倒计时 ============ */
+/* ============ 下班倒计时 ============ */
 .cd-main {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
 }
 
 .cd-label {
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  color: var(--text-3);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--text-2);
 }
 
 .cd-value {
   display: flex;
   align-items: baseline;
   gap: 1px;
-  font-size: clamp(26px, 2.3vw, 34px);
+  font-size: clamp(30px, 2.6vw, 40px);
   font-weight: 300;
   letter-spacing: 0.01em;
   font-variant-numeric: tabular-nums;
@@ -680,82 +701,74 @@
   font-style: normal;
   font-size: 0.78em;
   color: var(--text-3);
-  animation: cdBlink 2s infinite;
 }
 
+.cd-colon-sec,
 .cd-seconds {
-  color: var(--text-2);
+  color: #ffb057;
 }
 
 .cd-unit {
   margin-right: 6px;
   font-size: 0.42em !important;
   color: var(--text-2) !important;
-  animation: none !important;
 }
 
-.cd-progress {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.cd-progress-bar {
-  height: 6px;
-  border-radius: 999px;
-  background: var(--chip-bg);
-  overflow: hidden;
-}
-
-.cd-progress-bar i {
-  display: block;
-  height: 100%;
-  border-radius: 999px;
-  background: linear-gradient(90deg, #8cb0ff, #5b8cff 55%, #9fe0ff);
-  transition: width 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-.cd-progress-text {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 10.5px;
-  color: var(--text-3);
-}
-
-.cd-progress-text strong {
-  font-weight: 600;
-  color: var(--text-2);
-  font-variant-numeric: tabular-nums;
-}
-
-.cd-footer {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
+.cd-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
   margin-top: auto;
-  padding-top: 10px;
-  border-top: 1px solid var(--divider);
 }
 
-.cd-footer div {
+.cd-tile {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  align-items: center;
+  gap: 4px;
   min-width: 0;
+  padding: 9px 6px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: var(--chip-bg);
+  color: var(--text-1);
+  font-family: inherit;
 }
 
-.cd-footer span {
+button.cd-tile {
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+button.cd-tile:hover {
+  background: var(--chip-bg-strong);
+  border-color: var(--divider);
+}
+
+.cd-tile span {
   font-size: 10.5px;
   color: var(--text-3);
+  white-space: nowrap;
 }
 
-.cd-footer strong {
-  font-size: 12.5px;
-  font-weight: 500;
-  color: var(--text-1);
-  white-space: nowrap;
+.cd-tile strong {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  max-width: 100%;
+  font-size: 15px;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cd-tile strong em {
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 400;
+  color: var(--text-3);
 }
 
 /* ============ 世界时钟 ============ */
@@ -765,6 +778,10 @@
   gap: 8px;
   flex: 1;
   align-content: stretch;
+}
+
+.w-world .world-grid {
+  grid-template-columns: repeat(4, 1fr);
 }
 
 .world-item {
@@ -818,6 +835,10 @@
   grid-template-columns: 1fr 1fr;
   gap: 8px;
   flex: 1;
+}
+
+.w-quick .quick-grid {
+  grid-template-columns: 1fr;
 }
 
 .quick-btn {
@@ -987,6 +1008,228 @@
   transform: translateY(-1px);
 }
 
+/* ============ 旧历 ============ */
+.almanac-widget {
+  padding: 0;
+  gap: 0;
+}
+
+.almanac-widget .widget-body {
+  gap: 0;
+}
+
+.alm-band {
+  flex: none;
+  padding: 9px 12px;
+  background: linear-gradient(135deg, #ff7a70, #f0524f);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+
+.alm-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 12px 16px;
+}
+
+.alm-day {
+  font-size: clamp(48px, 4.4vw, 68px);
+  font-weight: 300;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.alm-weeks {
+  display: flex;
+  gap: 10px;
+  font-size: 11px;
+  color: var(--text-3);
+  white-space: nowrap;
+}
+
+.alm-lunar {
+  font-size: 12.5px;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+/* ============ 图标 Dock ============ */
+.dock-widget {
+  padding: 14px 18px;
+}
+
+.dock-widget .widget-body {
+  gap: 0;
+}
+
+.dock-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 2px 2px 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.dock-row::-webkit-scrollbar {
+  display: none;
+}
+
+.dock-item {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  width: 68px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--text-2);
+  font-family: inherit;
+  font-size: 11.5px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.dock-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dock-icon,
+.dock-site {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  transition: transform 0.2s ease;
+}
+
+.dock-item:hover .dock-icon,
+.dock-item:hover .dock-site {
+  transform: translateY(-3px) scale(1.04);
+}
+
+.dock-icon {
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 10px 22px -14px rgba(0, 0, 0, 0.9);
+  font-size: 22px;
+}
+
+.dock-icon.is-star {
+  color: #ffc53d;
+}
+
+.dock-icon.is-cloud {
+  color: #3b82f6;
+}
+
+.dock-icon.is-add {
+  background: linear-gradient(140deg, #6ea2ff, #2f6bf0);
+  color: #fff;
+  font-size: 20px;
+}
+
+.dock-icon.is-folder {
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 10px;
+  background: rgba(255, 255, 255, 0.22);
+  --bm-size: 15px;
+  --bm-radius: 5px;
+}
+
+.dock-mini {
+  display: grid;
+  place-items: center;
+}
+
+.dock-mini .bm-icon {
+  box-shadow: none;
+}
+
+.dock-site {
+  --bm-size: 54px;
+  --bm-radius: 50%;
+}
+
+.dock-site .bm-icon {
+  box-shadow: 0 10px 22px -14px rgba(0, 0, 0, 0.9);
+}
+
+.dock-folder-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 10px;
+  max-width: 320px;
+  --bm-size: 22px;
+  --bm-radius: 7px;
+}
+
+.dock-folder-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 6px;
+  border-radius: 9px;
+  color: var(--text-1);
+  font-size: 12.5px;
+  text-decoration: none;
+}
+
+.dock-folder-link:hover {
+  background: var(--chip-bg-strong);
+}
+
+.dock-folder-link span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dock-manage-list {
+  display: flex;
+  flex-direction: column;
+  max-height: 46vh;
+  margin-top: 10px;
+  overflow-y: auto;
+  --bm-size: 26px;
+  --bm-radius: 8px;
+}
+
+.dock-manage-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 4px;
+  border-bottom: 1px dashed var(--divider);
+  font-size: 13px;
+  color: var(--text-1);
+  cursor: pointer;
+}
+
+.dock-manage-row:last-child {
+  border-bottom: none;
+}
+
+.dock-manage-row small {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--text-3);
+}
+
 /* ============ 动画 ============ */
 @keyframes widgetIn {
   from {
@@ -999,40 +1242,32 @@
   }
 }
 
-@keyframes cdBlink {
-  0%,
-  100% {
-    opacity: 0.3;
-  }
-  50% {
-    opacity: 0.9;
-  }
-}
-
 /* ============ 响应式 ============ */
 @media (max-width: 1180px) {
-  .w-bookmarks,
-  .w-hot {
-    grid-column: span 6;
-  }
-
-  .w-calendar,
   .w-weather,
   .w-countdown,
-  .w-world {
+  .w-almanac {
     grid-column: span 6;
-    height: auto;
-    min-height: 230px;
   }
 
-  .w-calendar {
-    min-height: 330px;
-  }
-
-  .w-quick {
+  .w-hot {
     grid-column: span 12;
-    height: auto;
-    min-height: 210px;
+    height: 300px;
+  }
+
+  .w-dock,
+  .w-world {
+    grid-column: span 12;
+  }
+
+  .w-bookmarks,
+  .w-calendar,
+  .w-quick {
+    grid-column: span 6;
+  }
+
+  .w-world .world-grid {
+    grid-template-columns: repeat(2, 1fr);
   }
 }
 
@@ -1044,23 +1279,29 @@
     margin-top: 26px;
   }
 
-  .w-bookmarks,
+  .w-weather,
   .w-hot,
+  .w-countdown,
+  .w-almanac,
+  .w-dock,
+  .w-bookmarks,
   .w-calendar,
+  .w-quick,
+  .w-world {
+    grid-column: span 1;
+  }
+
   .w-weather,
   .w-countdown,
-  .w-world,
-  .w-quick {
-    grid-column: span 1;
+  .w-almanac,
+  .w-dock,
+  .w-quick,
+  .w-world {
     height: auto;
-    min-height: 0;
   }
 
+  .w-hot,
   .w-bookmarks,
-  .w-hot {
-    height: 350px;
-  }
-
   .w-calendar {
     height: 350px;
   }
@@ -1069,12 +1310,20 @@
     padding: 16px;
   }
 
+  .almanac-widget {
+    padding: 0;
+  }
+
   .bm-grid {
     grid-template-columns: repeat(4, 1fr);
   }
 
   .weather-temp {
     font-size: 32px;
+  }
+
+  .weather-days {
+    grid-template-columns: repeat(3, 1fr);
   }
 
   .cd-value {

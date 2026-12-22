@@ -9,19 +9,10 @@ import {
   UploadOutlined,
 } from '@ant-design/icons'
 import { BOOKMARK_SHAPES, BOOKMARK_SIZES, CLOCK_COLORS, CLOCK_FONTS, SEARCH_ENGINES, SOLID_COLORS, WALLPAPERS } from '../config/defaults'
+import { WIDGETS } from '../config/widgets'
 import { useConfig } from '../store/ConfigContext'
 import { copyText, downloadConfig, makeSyncCode, parseSyncCode, readConfigFile, storageUsage } from '../utils/sync'
 import { readImageAsDataUrl } from '../utils/image'
-
-const WIDGET_META = [
-  { key: 'bookmarks', name: '网页收藏', desc: '收藏常用网站，支持自定义图标与分类管理' },
-  { key: 'hot', name: '热搜榜', desc: '微博 / 知乎 / 百度 / 抖音 热榜聚合' },
-  { key: 'calendar', name: '日历', desc: '月历视图与当日信息' },
-  { key: 'weather', name: '天气预报', desc: '实时天气与未来五天趋势' },
-  { key: 'countdown', name: '打工倒计时', desc: '下班、周末倒计时与工作进度' },
-  { key: 'world', name: '世界时钟', desc: '四座城市时区实时对照' },
-  { key: 'quick', name: '快捷操作', desc: '极简模式、壁纸与配置导入导出' },
-]
 
 export default function SettingsDrawer({ open, tab, onTabChange, onClose }) {
   const { config, patchConfig, replaceConfig, resetConfig, storageError } = useConfig()
@@ -460,7 +451,7 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose }) {
           <small>关闭后立即生效</small>
         </div>
         <div className="switch-list">
-          {WIDGET_META.map((item) => (
+          {WIDGETS.map((item) => (
             <div className="switch-row" key={item.key}>
               <div>
                 <strong>{item.name}</strong>
@@ -479,7 +470,7 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose }) {
       <div className="setting-block">
         <div className="setting-head">
           <span>工作时段</span>
-          <small>用于打工倒计时</small>
+          <small>用于下班倒计时</small>
         </div>
         <div className="time-row">
           <label>
@@ -499,6 +490,31 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose }) {
             />
           </label>
         </div>
+        <div className="time-row">
+          <label>
+            月薪
+            <input
+              type="number"
+              min="0"
+              step="500"
+              value={config.work?.monthlySalary ?? 0}
+              onChange={(event) => patchConfig({ work: { monthlySalary: Math.max(0, Number(event.target.value) || 0) } })}
+            />
+          </label>
+          <label>
+            发薪日
+            <input
+              type="number"
+              min="1"
+              max="31"
+              value={config.work?.payday ?? 10}
+              onChange={(event) =>
+                patchConfig({ work: { payday: Math.min(31, Math.max(1, Math.round(Number(event.target.value) || 1))) } })
+              }
+            />
+          </label>
+        </div>
+        <small className="setting-tip">月薪用于计算「今天赚了」（按当月工作日与每日工时折算），填 0 则不显示收入；发薪日用于计算发薪倒计时。</small>
       </div>
     </div>
   )

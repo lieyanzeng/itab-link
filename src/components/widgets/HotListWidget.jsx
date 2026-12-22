@@ -1,18 +1,16 @@
 import { useState } from 'react'
 import { Tooltip } from 'antd'
 import Widget from '../Widget'
-import { HOT_LISTS } from '../../config/defaults'
+import { HOT_LISTS, HOT_PLATFORMS } from '../../config/defaults'
 
-const PLATFORMS = [
-  { key: 'weibo', label: '微博' },
-  { key: 'zhihu', label: '知乎' },
-  { key: 'baidu', label: '百度' },
-  { key: 'douyin', label: '抖音' },
-]
+/** 标签顺序：先按 HOT_PLATFORMS 排，再追加其余平台；新增平台只需补充数据 */
+const PLATFORMS = [...HOT_PLATFORMS, ...Object.keys(HOT_LISTS).filter((key) => !HOT_PLATFORMS.includes(key))]
+  .filter((key) => HOT_LISTS[key])
+  .map((key) => ({ key, label: HOT_LISTS[key].name }))
 
 export default function HotListWidget({ delay }) {
-  const [platform, setPlatform] = useState('weibo')
-  const current = HOT_LISTS[platform]
+  const [platform, setPlatform] = useState(PLATFORMS[0].key)
+  const current = HOT_LISTS[platform] || HOT_LISTS[PLATFORMS[0].key]
 
   return (
     <Widget

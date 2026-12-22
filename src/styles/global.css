@@ -975,7 +975,8 @@ body[data-theme='light'] {
   color: var(--text-3);
 }
 
-.time-row input[type='time'] {
+.time-row input[type='time'],
+.time-row input[type='number'] {
   height: 34px;
   padding: 0 10px;
   border-radius: 10px;

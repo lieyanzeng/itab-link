@@ -1,12 +1,12 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { App, AutoComplete, Form, Input, Modal, Popconfirm, Segmented } from 'antd'
 import { CloseOutlined, EditOutlined, PlusOutlined, UploadOutlined } from '@ant-design/icons'
 import Widget from '../Widget'
+import BookmarkIcon, { EMPTY_ICON, iconSignature } from '../BookmarkIcon'
 import { useConfig } from '../../store/ConfigContext'
-import { faviconUrl, letterGradient, normalizeUrl, siteLetter } from '../../utils/format'
+import { letterGradient, normalizeUrl, siteLetter } from '../../utils/format'
 import { readImageAsDataUrl } from '../../utils/image'
-
-const EMPTY_ICON = { type: 'auto', value: '', color: '' }
+import { on } from '../../utils/events'
 
 const ICON_MODES = [
   { value: 'auto', label: '站点图标' },
@@ -21,56 +21,6 @@ const ICON_SIZE = { sm: '28px', md: '34px', lg: '40px' }
 
 const EMOJI_PRESETS = ['🚀', '📚', '💼', '🎨', '🎵', '🛒', '📮', '🧠', '⚡', '🌙', '🍀', '🔥']
 const ICON_COLORS = ['#5b8cff', '#22c55e', '#f59e0b', '#ef4444', '#a855f7', '#06b6d4', '#f472b6', '#64748b']
-
-/** 图标指纹：图标或网址变化时重挂载，重置「加载失败」状态 */
-const iconSignature = (icon = EMPTY_ICON, url = '') =>
-  `${icon.type}-${(icon.value || '').length}-${icon.color || ''}-${url}`
-
-/** 单个收藏图标：自定义图片 / Emoji / 文字，未设置或加载失败时回退站点 favicon 与首字母 */
-function BookmarkIcon({ item }) {
-  const [broken, setBroken] = useState(false)
-  const icon = item.icon || EMPTY_ICON
-  const gradient = letterGradient(item.name || item.url || '')
-
-  if (icon.type === 'emoji' && icon.value) {
-    return (
-      <span className="bm-icon" style={{ background: icon.color || 'rgba(255, 255, 255, 0.92)' }}>
-        <span className="bm-emoji">{icon.value}</span>
-      </span>
-    )
-  }
-
-  if (icon.type === 'letter' && icon.value) {
-    return (
-      <span className="bm-icon" style={{ background: icon.color || gradient }}>
-        <span className="bm-letter">{icon.value}</span>
-      </span>
-    )
-  }
-
-  const isCustomImage = icon.type === 'image' && icon.value
-  const src = isCustomImage ? icon.value : faviconUrl(item.url)
-
-  if (!broken && src) {
-    return (
-      <span className="bm-icon">
-        <img
-          src={src}
-          alt=""
-          loading="lazy"
-          className={isCustomImage ? 'is-cover' : ''}
-          onError={() => setBroken(true)}
-        />
-      </span>
-    )
-  }
-
-  return (
-    <span className="bm-icon" style={{ background: gradient }}>
-      <span className="bm-letter">{siteLetter(item.name, item.url)}</span>
-    </span>
-  )
-}
 
 export default function BookmarksWidget({ delay }) {
   const { config, update } = useConfig()
@@ -106,6 +56,9 @@ export default function BookmarksWidget({ delay }) {
     setFormSeed((seed) => seed + 1)
     setOpen(true)
   }
+
+  /** 供其他组件（如 Dock 的「添加图标」）唤起新增弹窗 */
+  useEffect(() => on('bookmark-create', openCreate), [active])
 
   const openEdit = (item) => {
     setEditing(item)

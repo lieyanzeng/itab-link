@@ -1,3 +1,5 @@
+import { WIDGETS } from './widgets'
+
 export const STORAGE_KEY = 'itab.newtab.config.v1'
 export const CONFIG_VERSION = 1
 
@@ -132,8 +134,27 @@ const BOOKMARKS = [
   { id: 'b16', name: '小红书', url: 'https://www.xiaohongshu.com', category: '娱乐' },
 ]
 
+/** 热搜榜标签顺序：未列出的平台按 HOT_LISTS 的键顺序追加 */
+export const HOT_PLATFORMS = ['weixin', 'douyin', 'weibo', 'baidu', 'zhihu']
+
 /** 热搜榜离线示例数据 */
 export const HOT_LISTS = {
+  weixin: {
+    name: '微信',
+    color: '#07c160',
+    items: [
+      { title: '多地迎来今冬首场降雪，出行提示来了', hot: '10.0万', url: 'https://weixin.sogou.com/weixin?type=2&query=今冬首场降雪' },
+      { title: '个人养老金制度扩围，参保人关注这些问题', hot: '10.0万', url: 'https://weixin.sogou.com/weixin?type=2&query=个人养老金' },
+      { title: '年度汉字揭晓：哪一个字最能代表这一年', hot: '10.0万', url: 'https://weixin.sogou.com/weixin?type=2&query=年度汉字' },
+      { title: '冬季呼吸道疾病高发，医生给出防护建议', hot: '10.0万', url: 'https://weixin.sogou.com/weixin?type=2&query=冬季呼吸道疾病' },
+      { title: '年末消费季开启，这些补贴别错过', hot: '10.0万', url: 'https://weixin.sogou.com/weixin?type=2&query=年末消费补贴' },
+      { title: '打工人年度总结：有人升职有人转行', hot: '10.0万', url: 'https://weixin.sogou.com/weixin?type=2&query=打工人年度总结' },
+      { title: '新能源汽车年检新规落地，车主看过来', hot: '10.0万', url: 'https://weixin.sogou.com/weixin?type=2&query=新能源汽车年检' },
+      { title: '寒假时间表陆续公布，家长如何规划', hot: '10.0万', url: 'https://weixin.sogou.com/weixin?type=2&query=寒假时间表' },
+      { title: '城市更新提速，老街区变身打卡地', hot: '10.0万', url: 'https://weixin.sogou.com/weixin?type=2&query=城市更新' },
+      { title: '冬季运动指南：室内也能高效燃脂', hot: '10.0万', url: 'https://weixin.sogou.com/weixin?type=2&query=冬季运动指南' },
+    ],
+  },
   weibo: {
     name: '微博',
     color: '#ff8200',
@@ -216,19 +237,12 @@ export function createDefaultConfig() {
     wallpaper: { type: 'preset', presetKey: 'aurora', image: '', dim: 30, blur: 0 },
     search: { engine: 'baidu', history: [] },
     weather: { city: '北京' },
-    work: { startTime: '09:00', offTime: '18:00' },
+    work: { startTime: '09:00', offTime: '18:00', monthlySalary: 0, payday: 10 },
     clock: { showDate: true, showWeek: true, showLunar: true, hour24: true, showSeconds: true, size: 100, font: 'system', color: '' },
     bookmarks: BOOKMARKS,
     bookmarkStyle: { shape: 'soft', size: 'md' },
-    widgets: {
-      bookmarks: true,
-      hot: true,
-      calendar: true,
-      weather: true,
-      countdown: true,
-      world: true,
-      quick: true,
-    },
+    dock: { pinned: ['b1', 'b2', 'b6', 'b4'] },
+    widgets: Object.fromEntries(WIDGETS.map((item) => [item.key, true])),
     minimal: false,
     showFooter: true,
     meta: { deviceId: `dev-${Math.random().toString(36).slice(2, 8)}`, createdAt: now.toISOString(), syncedAt: '' },
