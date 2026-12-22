@@ -650,17 +650,59 @@ body[data-theme='light'] {
   padding: 18px 20px;
 }
 
+/* 左侧竖排标签布局 */
 .settings-drawer .ant-drawer-body {
-  padding: 6px 20px 30px;
+  padding: 6px 0 30px;
+}
+
+.settings-drawer .ant-tabs {
+  height: 100%;
 }
 
 .settings-drawer .ant-tabs-nav {
-  margin-bottom: 4px;
+  min-width: 104px;
+  padding: 6px 0 12px 6px;
+  margin-bottom: 0;
+}
+
+.settings-drawer .ant-tabs-nav::before {
+  display: none;
 }
 
 .settings-drawer .ant-tabs-tab {
+  justify-content: flex-start;
   font-size: 13px;
-  padding: 10px 0;
+  padding: 9px 12px;
+  margin: 2px 0 !important;
+  border-radius: 10px;
+  transition: background 0.2s;
+}
+
+.settings-drawer .ant-tabs-tab:hover {
+  background: var(--chip-bg);
+}
+
+.settings-drawer .ant-tabs-tab.ant-tabs-tab-active {
+  background: var(--chip-bg-strong);
+}
+
+.settings-drawer .ant-tabs-ink-bar {
+  display: none;
+}
+
+.settings-drawer .ant-tabs-content-holder {
+  overflow-y: auto;
+  border-left: 1px solid var(--divider);
+}
+
+.settings-drawer .ant-tabs-content {
+  height: 100%;
+}
+
+.settings-drawer .ant-drawer-body .ant-tabs .ant-tabs-content-holder .ant-tabs-content .ant-tabs-tabpane {
+  height: 100%;
+  overflow-y: auto;
+  padding: 6px 20px 30px 20px;
 }
 
 .drawer-title {
