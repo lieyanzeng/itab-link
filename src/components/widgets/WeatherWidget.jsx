@@ -14,8 +14,8 @@ import { loadWeather } from '../../services/weather'
 function weatherPlan(size) {
   const cols = size?.cols ?? 4
   const rows = size?.rows ?? 3
-  const base = { title: true, cityBtn: true, city: true, text: true, range: true, region: true, days: 6, stack: false, narrow: false, iconSize: 24 }
-  if (cols <= 1 && rows <= 1) return { ...base, title: false, cityBtn: false, city: false, text: false, range: false, region: false, days: 0, stack: true, narrow: true }
+  const base = { title: true, cityBtn: true, city: true, text: true, range: true, region: true, days: 6, stack: false, narrow: false, iconSize: 24, skeletonRows: 3 }
+  if (cols <= 1 && rows <= 1) return { ...base, title: false, cityBtn: false, city: false, text: false, range: false, region: false, days: 0, stack: true, narrow: true, skeletonRows: 1 }
   if (cols <= 1) return { ...base, title: false, cityBtn: false, city: false, text: true, range: false, region: false, days: 0, stack: true, narrow: true }
   if (rows <= 1) return { ...base, title: false, cityBtn: false, city: false, text: true, range: false, region: false, days: 0, stack: true }
   if (cols <= 2 && rows <= 2) return { ...base, region: false, days: 0, stack: true }
@@ -98,7 +98,7 @@ export default function WeatherWidget({ delay, size }) {
     >
       {loading && !data ? (
         <div className="weather-loading">
-          <Skeleton active paragraph={{ rows: 3 }} title={false} />
+          <Skeleton active paragraph={{ rows: plan.skeletonRows }} title={false} />
         </div>
       ) : (
         <>

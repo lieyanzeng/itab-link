@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { App, Button, ConfigProvider as AntConfigProvider, Input, Modal, Popconfirm, theme } from 'antd'
+import { App, Button, ConfigProvider as AntConfigProvider, Input, Modal, theme } from 'antd'
 import { AppstoreOutlined, DeleteOutlined, EditOutlined, HomeOutlined, PlusOutlined } from '@ant-design/icons'
 import { useConfig } from '../store/ConfigContext'
 import { resolveBookmarkIconSize, resolveBookmarkRadius } from '../config/defaults'
@@ -364,37 +364,6 @@ export default function WidgetBoard({ onOpenSettings }) {
               >
                 <BookmarkIcon key={iconSignature(cell.data.icon, cell.data.url)} item={cell.data} />
                 <span className="bm-name">{cell.data.name}</span>
-                <button
-                  type="button"
-                  className="bm-act is-edit"
-                  aria-label={`编辑「${cell.data.name}」`}
-                  onClick={(event) => {
-                    event.preventDefault()
-                    event.stopPropagation()
-                    setMenu(null)
-                    openIconModal(cell)
-                  }}
-                >
-                  <EditOutlined />
-                </button>
-                <Popconfirm
-                  title={`移除「${cell.data.name}」？`}
-                  okText="移除"
-                  cancelText="取消"
-                  onConfirm={() => removeBoardIcon(cell)}
-                >
-                  <button
-                    type="button"
-                    className="bm-act is-del"
-                    aria-label="移除图标"
-                    onClick={(event) => {
-                      event.preventDefault()
-                      event.stopPropagation()
-                    }}
-                  >
-                    <DeleteOutlined />
-                  </button>
-                </Popconfirm>
               </a>
             )}
           </div>

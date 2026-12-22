@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { App, AutoComplete, Form, Popconfirm } from 'antd'
-import { CloseOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons'
+import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons'
 import Widget from '../Widget'
 import BookmarkIcon, { iconSignature } from '../BookmarkIcon'
 import IconFormDialog from '../IconFormDialog'
@@ -27,6 +28,9 @@ export default function BookmarksWidget({ delay, size }) {
   const [open, setOpen] = useState(false)
   const [editing, setEditing] = useState(null)
   const [dialogToken, setDialogToken] = useState(0)
+  /** 条目右键菜单：{ item, x, y }；null 关闭 */
+  const [menu, setMenu] = useState(null)
+  const menuRef = useRef(null)
 
   const plan = useMemo(() => bookmarkPlan(size), [size])
   const bookmarks = config.bookmarks || []
@@ -57,6 +61,41 @@ export default function BookmarksWidget({ delay, size }) {
     setDialogToken((token) => token + 1)
     setOpen(true)
   }
+
+  /** 打开条目右键菜单，位置钳制在视口内 */
+  const openItemMenu = (event, item) => {
+    const MENU_WIDTH = 160
+    const MENU_HEIGHT = 120
+    setMenu({
+      item,
+      x: Math.min(Math.max(8, event.clientX), window.innerWidth - MENU_WIDTH - 8),
+      y: Math.min(Math.max(8, event.clientY), window.innerHeight - MENU_HEIGHT - 8),
+    })
+  }
+
+  /** 菜单打开期间：点外部 / Esc / 滚动缩放即关闭；确认气泡内的点击不算外部 */
+  useEffect(() => {
+    if (!menu) return undefined
+    const handlePointerDown = (event) => {
+      if (menuRef.current?.contains(event.target)) return
+      if (event.target.closest?.('.ant-popover')) return
+      setMenu(null)
+    }
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') setMenu(null)
+    }
+    const close = () => setMenu(null)
+    window.addEventListener('pointerdown', handlePointerDown)
+    window.addEventListener('keydown', handleKeyDown)
+    window.addEventListener('resize', close)
+    window.addEventListener('scroll', close, true)
+    return () => {
+      window.removeEventListener('pointerdown', handlePointerDown)
+      window.removeEventListener('keydown', handleKeyDown)
+      window.removeEventListener('resize', close)
+      window.removeEventListener('scroll', close, true)
+    }
+  }, [menu])
 
   /** 每次打开弹窗都按当前收藏重建表单，避免 setFieldsValue 早于弹窗内容挂载 */
   const formInitialValues = editing
@@ -143,43 +182,64 @@ export default function BookmarksWidget({ delay, size }) {
         style={{ ...iconVars, gridTemplateColumns: `repeat(${plan.columns}, minmax(0, 1fr))` }}
       >
         {list.map((item) => (
-          <a className="bm-item" key={item.id} href={item.url} target="_self" rel="noreferrer">
+          <a
+            className="bm-item"
+            key={item.id}
+            href={item.url}
+            target="_self"
+            rel="noreferrer"
+            onContextMenu={(event) => {
+              event.preventDefault()
+              event.stopPropagation()
+              openItemMenu(event, item)
+            }}
+          >
             <BookmarkIcon key={iconSignature(item.icon, item.url)} item={item} />
             <span className="bm-name">{item.name}</span>
-            <button
-              type="button"
-              className="bm-act is-edit"
-              aria-label={`编辑「${item.name}」`}
-              onClick={(event) => {
-                event.preventDefault()
-                event.stopPropagation()
-                openEdit(item)
-              }}
-            >
-              <EditOutlined />
-            </button>
-            <Popconfirm
-              title={`移除「${item.name}」？`}
-              okText="移除"
-              cancelText="取消"
-              onConfirm={() => handleRemove(item.id, item.name)}
-            >
-              <button
-                type="button"
-                className="bm-act is-del"
-                aria-label="移除收藏"
-                onClick={(event) => {
-                  event.preventDefault()
-                  event.stopPropagation()
-                }}
-              >
-                <CloseOutlined />
-              </button>
-            </Popconfirm>
           </a>
         ))}
         {!list.length && <p className="bm-empty">还没有收藏，点右上角 + 添加常用网站</p>}
       </div>
+
+      {menu &&
+        createPortal(
+          <div ref={menuRef} className="widget-context-menu" style={{ left: menu.x, top: menu.y }} role="menu">
+            <div className="wcm-head">
+              <EditOutlined />
+              <span>网页收藏</span>
+            </div>
+            <button
+              type="button"
+              className="wcm-item"
+              role="menuitem"
+              onClick={() => {
+                const item = menu.item
+                setMenu(null)
+                openEdit(item)
+              }}
+            >
+              <EditOutlined />
+              <span>编辑收藏</span>
+            </button>
+            <Popconfirm
+              zIndex={1300}
+              title={`移除「${menu.item.name}」？`}
+              okText="移除"
+              cancelText="取消"
+              onConfirm={() => {
+                const item = menu.item
+                setMenu(null)
+                handleRemove(item.id, item.name)
+              }}
+            >
+              <button type="button" className="wcm-item is-danger" role="menuitem">
+                <DeleteOutlined />
+                <span>删除</span>
+              </button>
+            </Popconfirm>
+          </div>,
+          document.body,
+        )}
 
       <IconFormDialog
         open={open}

@@ -29,12 +29,13 @@ function offsetIn(zone, date = new Date()) {
 function worldPlan(size) {
   const cols = size?.cols ?? 6
   const rows = size?.rows ?? 3
-  const base = { cities: 4, meta: true, title: true, columns: 'auto' }
+  const base = { cities: 4, meta: true, title: true, columns: 'auto', city: true }
   const narrowMeta = cols <= 2
-  if (cols <= 1 && rows <= 1) return { ...base, cities: 1, meta: false, title: false, columns: 1 }
+  if (cols <= 1 && rows <= 1) return { ...base, cities: 1, meta: false, title: false, columns: 1, city: false }
   if (rows <= 1) return { ...base, cities: 1, columns: cols >= 2 ? 2 : 1, meta: !narrowMeta }
   if (cols <= 1) return { ...base, cities: 2, meta: false, title: false, columns: 1 }
   if (cols <= 2 && rows <= 2) return { ...base, cities: 2, columns: 2, meta: !narrowMeta }
+  if (rows <= 2) return { ...base, cities: 2, columns: 2, meta: !narrowMeta }
   if (cols <= 2) return { ...base, cities: 4, columns: 2, meta: !narrowMeta }
   return base
 }
@@ -66,10 +67,12 @@ export default function WorldClockWidget({ delay, size }) {
           const dayLabel = dayDiff === 1 ? '明天' : dayDiff === -1 ? '昨天' : '今天'
           return (
             <div className="world-item" key={city.zone}>
-              <div className="world-city">
-                {city.name}
-                {plan.meta && <em>{offsetIn(city.zone, now)}</em>}
-              </div>
+              {plan.city && (
+                <div className="world-city">
+                  {city.name}
+                  {plan.meta && <em>{offsetIn(city.zone, now)}</em>}
+                </div>
+              )}
               <div className="world-time">{timeIn(city.zone, now)}</div>
               {plan.meta && <div className="world-day">{dayLabel}</div>}
             </div>
