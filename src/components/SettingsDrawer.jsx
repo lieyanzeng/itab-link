@@ -1,0 +1,453 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { App, Button, Drawer, Input, Popconfirm, Segmented, Select, Slider, Switch, Tabs, Tag } from 'antd'
+import {
+  CloudSyncOutlined,
+  CopyOutlined,
+  DownloadOutlined,
+  PictureOutlined,
+  ReloadOutlined,
+  UploadOutlined,
+} from '@ant-design/icons'
+import { SEARCH_ENGINES, SOLID_COLORS, WALLPAPERS } from '../config/defaults'
+import { useConfig } from '../store/ConfigContext'
+import { copyText, downloadConfig, makeSyncCode, parseSyncCode, readConfigFile, storageUsage } from '../utils/sync'
+import { readImageAsDataUrl } from '../utils/image'
+
+const WIDGET_META = [
+  { key: 'bookmarks', name: '网页收藏', desc: '分类管理常用网站，自动抓取站点图标' },
+  { key: 'hot', name: '热搜榜', desc: '微博 / 知乎 / 百度 / 抖音 热榜聚合' },
+  { key: 'calendar', name: '日历', desc: '月历视图与当日信息' },
+  { key: 'weather', name: '天气预报', desc: '实时天气与未来五天趋势' },
+  { key: 'countdown', name: '打工倒计时', desc: '下班、周末倒计时与工作进度' },
+  { key: 'world', name: '世界时钟', desc: '四座城市时区实时对照' },
+  { key: 'quick', name: '快捷操作', desc: '极简模式、壁纸与配置导入导出' },
+]
+
+export default function SettingsDrawer({ open, tab, onTabChange, onClose }) {
+  const { config, patchConfig, replaceConfig, resetConfig, storageError } = useConfig()
+  const { message } = App.useApp()
+  const isDark = config.theme !== 'light'
+  const imageRef = useRef(null)
+  const fileRef = useRef(null)
+  const [imageUrlDraft, setImageUrlDraft] = useState('')
+  const [syncCode, setSyncCode] = useState('')
+  const [importCode, setImportCode] = useState('')
+  const [usage, setUsage] = useState('—')
+
+  useEffect(() => {
+    if (open) setUsage(storageUsage())
+  }, [open, config])
+
+  const wallpaper = config.wallpaper || {}
+  const previewStyle = useMemo(() => {
+    if (wallpaper.type === 'image' && wallpaper.image) return { backgroundImage: `url("${wallpaper.image}")` }
+    if (wallpaper.type === 'color') return { backgroundColor: wallpaper.color || '#0b0d12' }
+    const preset = WALLPAPERS.find((item) => item.key === wallpaper.presetKey) || WALLPAPERS[0]
+    return { backgroundImage: preset.css }
+  }, [wallpaper])
+
+  const handleUpload = async (event) => {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+    if (!file.type.startsWith('image/')) {
+      message.error('请选择图片文件')
+      return
+    }
+    try {
+      const dataUrl = await readImageAsDataUrl(file)
+      patchConfig({ wallpaper: { type: 'image', image: dataUrl } })
+      message.success('壁纸已更新')
+    } catch (error) {
+      message.error(error.message || '图片处理失败')
+    }
+  }
+
+  const handleImageUrl = () => {
+    const url = imageUrlDraft.trim()
+    if (!/^https?:\/\//i.test(url)) {
+      message.warning('请输入完整的图片地址（以 http 开头）')
+      return
+    }
+    patchConfig({ wallpaper: { type: 'image', image: url } })
+    setImageUrlDraft('')
+    message.success('壁纸已更新')
+  }
+
+  const handleImportFile = async (event) => {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+    try {
+      const data = await readConfigFile(file)
+      replaceConfig(data)
+      message.success('配置已导入')
+    } catch (error) {
+      message.error(error.message || '导入失败')
+    }
+  }
+
+  const handleGenerateCode = async () => {
+    const code = makeSyncCode(config)
+    setSyncCode(code)
+    try {
+      await copyText(code)
+      message.success('同步码已生成并复制')
+    } catch (error) {
+      message.info('同步码已生成，请手动复制')
+    }
+  }
+
+  const handleApplyCode = () => {
+    if (!importCode.trim()) {
+      message.warning('请先粘贴同步码')
+      return
+    }
+    try {
+      const data = parseSyncCode(importCode)
+      replaceConfig(data)
+      setImportCode('')
+      message.success('同步完成，配置已应用')
+    } catch (error) {
+      message.error(error.message || '同步码无效')
+    }
+  }
+
+  const appearance = (
+    <div className="settings-section">
+      <div className="setting-block">
+        <div className="setting-head">
+          <span>主题外观</span>
+          <small>深色适合大多数壁纸</small>
+        </div>
+        <Segmented
+          block
+          value={config.theme}
+          onChange={(value) => patchConfig({ theme: value })}
+          options={[
+            { label: '深色', value: 'dark' },
+            { label: '浅色', value: 'light' },
+          ]}
+        />
+      </div>
+
+      <div className="setting-block">
+        <div className="setting-head">
+          <span>壁纸预览</span>
+          <small>{wallpaper.type === 'image' ? '自定义图片' : wallpaper.type === 'color' ? '纯色' : '内置渐变'}</small>
+        </div>
+        <div className="wallpaper-preview" style={previewStyle} />
+      </div>
+
+      <div className="setting-block">
+        <div className="setting-head">
+          <span>壁纸来源</span>
+        </div>
+        <Segmented
+          block
+          value={wallpaper.type}
+          onChange={(value) => patchConfig({ wallpaper: { type: value } })}
+          options={[
+            { label: '渐变', value: 'preset' },
+            { label: '纯色', value: 'color' },
+            { label: '图片', value: 'image' },
+          ]}
+        />
+
+        {wallpaper.type === 'preset' && (
+          <div className="wallpaper-grid">
+            {WALLPAPERS.map((item) => (
+              <button
+                type="button"
+                key={item.key}
+                className={`wallpaper-thumb ${wallpaper.presetKey === item.key ? 'is-active' : ''}`}
+                style={{ backgroundImage: item.css }}
+                onClick={() => patchConfig({ wallpaper: { type: 'preset', presetKey: item.key } })}
+              >
+                <span>{item.name}</span>
+              </button>
+            ))}
+          </div>
+        )}
+
+        {wallpaper.type === 'color' && (
+          <div className="color-row">
+            {SOLID_COLORS.map((color) => (
+              <button
+                type="button"
+                key={color}
+                className={`color-dot ${wallpaper.color === color ? 'is-active' : ''}`}
+                style={{ background: color }}
+                aria-label={color}
+                onClick={() => patchConfig({ wallpaper: { type: 'color', color } })}
+              />
+            ))}
+            <label className="color-custom">
+              自定义
+              <input
+                type="color"
+                value={wallpaper.color || '#0b0d12'}
+                onChange={(event) => patchConfig({ wallpaper: { type: 'color', color: event.target.value } })}
+              />
+            </label>
+          </div>
+        )}
+
+        {wallpaper.type === 'image' && (
+          <div className="image-source">
+            <button type="button" className="setting-btn" onClick={() => imageRef.current?.click()}>
+              <PictureOutlined /> 上传本地图片
+            </button>
+            <div className="image-url">
+              <Input
+                placeholder="或粘贴在线图片地址"
+                value={imageUrlDraft}
+                onChange={(event) => setImageUrlDraft(event.target.value)}
+                onPressEnter={handleImageUrl}
+              />
+              <Button onClick={handleImageUrl}>应用</Button>
+            </div>
+            <small className="setting-tip">图片会压缩后保存在本地，建议尺寸 1920×1080。</small>
+            <input ref={imageRef} type="file" accept="image/*" hidden onChange={handleUpload} />
+          </div>
+        )}
+      </div>
+
+      <div className="setting-block">
+        <div className="setting-head">
+          <span>壁纸遮罩</span>
+          <small>{wallpaper.dim ?? 30}%</small>
+        </div>
+        <Slider
+          min={0}
+          max={90}
+          value={wallpaper.dim ?? 30}
+          onChange={(value) => patchConfig({ wallpaper: { dim: value } })}
+          tooltip={{ open: false }}
+        />
+        <div className="setting-head">
+          <span>壁纸模糊</span>
+          <small>{wallpaper.blur ?? 0}px</small>
+        </div>
+        <Slider
+          min={0}
+          max={24}
+          value={wallpaper.blur ?? 0}
+          onChange={(value) => patchConfig({ wallpaper: { blur: value } })}
+          tooltip={{ open: false }}
+        />
+      </div>
+    </div>
+  )
+
+  const searchSection = (
+    <div className="settings-section">
+      <div className="setting-block">
+        <div className="setting-head">
+          <span>默认搜索引擎</span>
+          <small>回车即用</small>
+        </div>
+        <Select
+          style={{ width: '100%' }}
+          value={config.search.engine}
+          onChange={(value) => patchConfig({ search: { engine: value } })}
+          options={SEARCH_ENGINES.map((item) => ({ value: item.key, label: item.name }))}
+        />
+      </div>
+
+      <div className="setting-block">
+        <div className="setting-head">
+          <span>搜索历史</span>
+          <small>{config.search.history?.length || 0} 条</small>
+        </div>
+        {config.search.history?.length ? (
+          <div className="history-tags">
+            {config.search.history.map((item) => (
+              <Tag key={item} bordered={false}>
+                {item}
+              </Tag>
+            ))}
+          </div>
+        ) : (
+          <p className="setting-tip">暂无搜索历史。</p>
+        )}
+        <Button
+          size="small"
+          icon={<ReloadOutlined />}
+          onClick={() => patchConfig({ search: { history: [] } })}
+          disabled={!config.search.history?.length}
+        >
+          清空历史
+        </Button>
+      </div>
+
+      <div className="setting-block">
+        <div className="setting-head">
+          <span>搜索提示</span>
+        </div>
+        <p className="setting-tip">
+          输入关键词后回车，将在新页面打开对应引擎的结果；直接输入网址（如 github.com）会直达目标站点。
+        </p>
+      </div>
+    </div>
+  )
+
+  const widgetsSection = (
+    <div className="settings-section">
+      <div className="setting-block">
+        <div className="setting-head">
+          <span>小组件显隐</span>
+          <small>关闭后立即生效</small>
+        </div>
+        <div className="switch-list">
+          {WIDGET_META.map((item) => (
+            <div className="switch-row" key={item.key}>
+              <div>
+                <strong>{item.name}</strong>
+                <small>{item.desc}</small>
+              </div>
+              <Switch
+                size="small"
+                checked={config.widgets?.[item.key] !== false}
+                onChange={(checked) => patchConfig({ widgets: { [item.key]: checked } })}
+              />
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="setting-block">
+        <div className="setting-head">
+          <span>工作时段</span>
+          <small>用于打工倒计时</small>
+        </div>
+        <div className="time-row">
+          <label>
+            上班
+            <input
+              type="time"
+              value={config.work?.startTime || '09:00'}
+              onChange={(event) => patchConfig({ work: { startTime: event.target.value } })}
+            />
+          </label>
+          <label>
+            下班
+            <input
+              type="time"
+              value={config.work?.offTime || '18:00'}
+              onChange={(event) => patchConfig({ work: { offTime: event.target.value } })}
+            />
+          </label>
+        </div>
+      </div>
+    </div>
+  )
+
+  const dataSection = (
+    <div className="settings-section">
+      <div className="setting-block">
+        <div className="setting-head">
+          <span>跨平台数据同步</span>
+          <small>设备 {config.meta?.deviceId || '—'}</small>
+        </div>
+        <p className="setting-tip">
+          所有配置默认保存在本机浏览器。通过「导出文件」或「同步码」即可在另一台设备 / 浏览器中恢复同一套布局、壁纸与收藏。
+        </p>
+        <div className="sync-actions">
+          <Button icon={<DownloadOutlined />} onClick={() => { downloadConfig(config); message.success('配置文件已导出') }}>
+            导出配置文件
+          </Button>
+          <Button icon={<UploadOutlined />} onClick={() => fileRef.current?.click()}>
+            导入配置文件
+          </Button>
+          <input ref={fileRef} type="file" accept="application/json" hidden onChange={handleImportFile} />
+        </div>
+      </div>
+
+      <div className="setting-block">
+        <div className="setting-head">
+          <span>生成同步码</span>
+          <small>其他设备粘贴即可还原</small>
+        </div>
+        <Button type="primary" icon={<CloudSyncOutlined />} block onClick={handleGenerateCode}>
+          生成并复制同步码
+        </Button>
+        {syncCode && (
+          <div className="code-box">
+            <Input.TextArea value={syncCode} readOnly autoSize={{ minRows: 2, maxRows: 4 }} />
+            <div className="code-actions">
+              <Button size="small" icon={<CopyOutlined />} onClick={async () => { await copyText(syncCode); message.success('已复制') }}>
+                复制
+              </Button>
+              <Button size="small" onClick={() => setSyncCode('')}>收起</Button>
+            </div>
+          </div>
+        )}
+      </div>
+
+      <div className="setting-block">
+        <div className="setting-head">
+          <span>应用同步码</span>
+        </div>
+        <Input.TextArea
+          value={importCode}
+          onChange={(event) => setImportCode(event.target.value)}
+          placeholder="粘贴 ITAB1- 开头的同步码"
+          autoSize={{ minRows: 2, maxRows: 4 }}
+        />
+        <Button type="primary" ghost block style={{ marginTop: 10 }} onClick={handleApplyCode}>
+          应用同步码
+        </Button>
+      </div>
+
+      <div className="setting-block">
+        <div className="setting-head">
+          <span>本机存储</span>
+          <small>{usage}</small>
+        </div>
+        <p className="setting-tip">
+          配置写入浏览器 localStorage，清除浏览器数据会同时清除这些设置，建议定期导出备份。
+        </p>
+        {storageError && <p className="setting-error">{storageError}</p>}
+        <Popconfirm
+          title="恢复默认设置？"
+          description="收藏、壁纸与搜索历史都会被重置"
+          okText="重置"
+          cancelText="取消"
+          onConfirm={() => { resetConfig(); message.success('已恢复默认设置') }}
+        >
+          <Button danger block>
+            恢复默认设置
+          </Button>
+        </Popconfirm>
+      </div>
+    </div>
+  )
+
+  return (
+    <Drawer
+      title={
+        <span className="drawer-title">
+          <strong>设置</strong>
+          <small>个性化你的新标签页</small>
+        </span>
+      }
+      placement="right"
+      width={420}
+      open={open}
+      onClose={onClose}
+      rootClassName={`settings-drawer ${isDark ? 'sd-dark' : 'sd-light'}`}
+    >
+      <Tabs
+        activeKey={tab}
+        onChange={onTabChange}
+        items={[
+          { key: 'wallpaper', label: '外观', children: appearance },
+          { key: 'search', label: '搜索', children: searchSection },
+          { key: 'widgets', label: '小组件', children: widgetsSection },
+          { key: 'data', label: '同步', children: dataSection },
+        ]}
+      />
+    </Drawer>
+  )
+}

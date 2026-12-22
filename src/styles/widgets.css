@@ -1,0 +1,955 @@
+/* ============ 组件栅格 ============ */
+.widget-board {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 16px;
+  width: 100%;
+  max-width: 1560px;
+  margin: clamp(26px, 4vh, 46px) auto 0;
+  padding: 0 clamp(20px, 3vw, 44px);
+}
+
+.widget-board.is-empty {
+  display: block;
+  padding: 32px;
+  border-radius: var(--radius-card);
+  border: 1px dashed var(--card-border);
+  background: var(--card-bg);
+  color: var(--text-3);
+  font-size: 13px;
+  text-align: center;
+}
+
+.w-bookmarks {
+  grid-column: span 4;
+}
+.w-hot {
+  grid-column: span 4;
+}
+.w-calendar {
+  grid-column: span 4;
+}
+.w-weather {
+  grid-column: span 3;
+}
+.w-countdown {
+  grid-column: span 3;
+}
+.w-world {
+  grid-column: span 3;
+}
+.w-quick {
+  grid-column: span 3;
+}
+
+.w-bookmarks,
+.w-hot,
+.w-calendar {
+  height: 412px;
+}
+
+.w-weather,
+.w-countdown,
+.w-world,
+.w-quick {
+  height: 242px;
+}
+
+/* ============ 卡片基础 ============ */
+.widget {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  height: 100%;
+  padding: 18px 20px;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--card-border);
+  background: var(--card-bg);
+  box-shadow: var(--card-shadow);
+  color: var(--text-1);
+  overflow: hidden;
+  backdrop-filter: blur(28px) saturate(1.45);
+  -webkit-backdrop-filter: blur(28px) saturate(1.45);
+  animation: widgetIn 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  transition: background 0.28s ease, border-color 0.28s ease, transform 0.28s ease, box-shadow 0.28s ease;
+}
+
+.widget::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(158deg, rgba(255, 255, 255, 0.16), transparent 42%);
+  pointer-events: none;
+  opacity: 0.75;
+}
+
+.widget:hover {
+  background: var(--card-bg-hover);
+  border-color: var(--card-border-hover);
+  transform: translateY(-3px);
+  box-shadow: 0 32px 70px -34px rgba(0, 0, 0, 0.9);
+}
+
+.widget-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex: none;
+}
+
+.widget-title {
+  display: inline-flex;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--text-2);
+}
+
+.widget-title::before {
+  content: '';
+  width: 3px;
+  height: 12px;
+  margin-right: 8px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #9dbcff, #4b71e8);
+}
+
+.widget-extra {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--text-3);
+}
+
+.widget-hint {
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--divider);
+  font-size: 10.5px;
+  color: var(--text-3);
+  white-space: nowrap;
+}
+
+.widget-count {
+  font-size: 11px;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.widget-add {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: 7px;
+  border: 1px solid var(--divider);
+  background: transparent;
+  color: var(--text-2);
+  font-size: 10px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.widget-add:hover {
+  color: var(--text-1);
+  border-color: rgba(122, 162, 255, 0.6);
+  background: rgba(122, 162, 255, 0.16);
+}
+
+.widget-body {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-2);
+  font-size: 11.5px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.link-btn:hover {
+  color: var(--text-1);
+  background: var(--chip-bg);
+}
+
+/* 分类胶囊 */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex: none;
+}
+
+.chip {
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: var(--chip-bg);
+  color: var(--text-2);
+  font-size: 11.5px;
+  font-family: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.chip:hover {
+  color: var(--text-1);
+  background: var(--chip-bg-strong);
+}
+
+.chip.is-active {
+  color: var(--text-1);
+  border-color: rgba(122, 162, 255, 0.45);
+  background: rgba(122, 162, 255, 0.2);
+}
+
+/* ============ 网页收藏 ============ */
+.bm-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  align-content: start;
+  gap: 4px 8px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  margin: 0 -4px;
+  padding: 2px 4px 0;
+}
+
+.bm-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 6px 4px;
+  border-radius: 14px;
+  border: 1px solid transparent;
+  text-decoration: none;
+  color: var(--text-1);
+  transition: background 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+}
+
+.bm-item:hover {
+  background: var(--chip-bg);
+  border-color: var(--divider);
+  transform: translateY(-2px);
+}
+
+.bm-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 8px 18px -12px rgba(0, 0, 0, 0.9);
+  overflow: hidden;
+}
+
+.bm-icon img {
+  display: block;
+  width: 21px;
+  height: 21px;
+  border-radius: 5px;
+  object-fit: contain;
+}
+
+.bm-letter {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.bm-name {
+  max-width: 100%;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--text-2);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bm-item:hover .bm-name {
+  color: var(--text-1);
+}
+
+.bm-del {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(10, 13, 20, 0.72);
+  color: #fff;
+  font-size: 8px;
+  cursor: pointer;
+  opacity: 0;
+  transform: scale(0.85);
+  transition: all 0.18s ease;
+}
+
+.bm-item:hover .bm-del {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.bm-del:hover {
+  background: #ff5b5b;
+}
+
+/* ============ 热搜榜 ============ */
+.hot-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0 6px 0 0;
+  list-style: none;
+  overflow-y: auto;
+}
+
+.hot-item a {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 5px 8px;
+  border-radius: 9px;
+  text-decoration: none;
+  color: var(--text-1);
+  transition: background 0.18s ease;
+}
+
+.hot-item a:hover {
+  background: var(--chip-bg);
+}
+
+.hot-rank {
+  flex: none;
+  width: 16px;
+  color: var(--text-3);
+  font-size: 11.5px;
+  font-weight: 600;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.hot-rank.rank-1 {
+  color: #ff7a7a;
+}
+.hot-rank.rank-2 {
+  color: #ffa94d;
+}
+.hot-rank.rank-3 {
+  color: #ffd43b;
+}
+
+.hot-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 12.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hot-value {
+  flex: none;
+  color: var(--text-3);
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============ 日历 ============ */
+.calendar-widget .widget-body {
+  gap: 8px;
+}
+
+.calendar-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+}
+
+.calendar-widget .ant-picker-calendar {
+  width: 100%;
+  background: transparent;
+}
+
+.calendar-widget .ant-picker-calendar .ant-picker-panel {
+  background: transparent !important;
+  border-top: 0 !important;
+  border-radius: 0 !important;
+}
+
+.calendar-widget .ant-picker-calendar .ant-picker-calendar-header {
+  padding: 0 0 6px;
+  gap: 4px;
+}
+
+.calendar-widget .ant-picker-calendar .ant-picker-calendar-mode-switch {
+  display: none !important;
+}
+
+.calendar-widget .ant-picker-calendar .ant-picker-calendar-header .ant-select .ant-select-selector {
+  padding: 0 4px !important;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.calendar-widget .ant-picker-calendar .ant-picker-calendar-header .ant-picker-calendar-year-select,
+.calendar-widget .ant-picker-calendar .ant-picker-calendar-header .ant-picker-calendar-month-select {
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.calendar-widget .ant-picker-content th {
+  padding: 4px 0;
+  color: var(--text-3);
+  font-size: 10.5px;
+  font-weight: 500;
+}
+
+.calendar-widget .ant-picker-cell {
+  padding: 1px 0;
+  color: var(--text-3);
+  font-size: 11.5px;
+  background: transparent !important;
+}
+
+.calendar-widget .ant-picker-content td,
+.calendar-widget .ant-picker-content tr {
+  background: transparent !important;
+}
+
+.calendar-widget .ant-picker-cell-in-view {
+  color: var(--text-1);
+}
+
+.calendar-widget .ant-picker-cell .ant-picker-cell-inner {
+  min-width: 26px;
+  height: 26px;
+  line-height: 26px;
+  border-radius: 8px;
+  font-size: 11.5px;
+}
+
+.calendar-widget .ant-picker-cell:hover .ant-picker-cell-inner {
+  background: var(--chip-bg-strong) !important;
+}
+
+.calendar-widget .ant-picker-cell-selected .ant-picker-cell-inner {
+  background: linear-gradient(140deg, #8cb0ff, #4b71e8) !important;
+  color: #fff !important;
+}
+
+.calendar-widget .ant-picker-cell-today .ant-picker-cell-inner::before {
+  border-color: rgba(122, 162, 255, 0.8) !important;
+  border-radius: 8px;
+}
+
+/* ============ 天气 ============ */
+.weather-widget .widget-body {
+  gap: 10px;
+}
+
+.weather-loading {
+  flex: 1;
+  padding-top: 8px;
+}
+
+.weather-now {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.weather-temp {
+  display: flex;
+  align-items: flex-start;
+  font-size: clamp(30px, 2.6vw, 40px);
+  font-weight: 300;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.weather-temp span {
+  margin-top: 3px;
+  font-size: 17px;
+  font-weight: 300;
+  color: var(--text-2);
+}
+
+.weather-meta {
+  margin-left: auto;
+  text-align: right;
+  min-width: 0;
+}
+
+.weather-text {
+  font-size: 12.5px;
+  color: var(--text-1);
+}
+
+.weather-region {
+  margin-top: 3px;
+  font-size: 10.5px;
+  color: var(--text-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.weather-stats {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 10.5px;
+  color: var(--text-3);
+}
+
+.weather-refresh {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-left: auto;
+  padding: 0;
+  border: 1px solid var(--divider);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-3);
+  font-size: 11px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.weather-refresh:hover {
+  color: var(--text-1);
+  background: var(--chip-bg);
+  transform: rotate(45deg);
+}
+
+.weather-days {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+  flex: 1;
+  align-items: stretch;
+}
+
+.weather-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 8px 2px;
+  border-radius: 12px;
+  background: var(--chip-bg);
+  border: 1px solid transparent;
+  transition: all 0.2s ease;
+}
+
+.weather-day:hover {
+  background: var(--chip-bg-strong);
+  border-color: var(--divider);
+}
+
+.day-label {
+  font-size: 10px;
+  color: var(--text-3);
+  white-space: nowrap;
+}
+
+.day-temp {
+  font-size: 10.5px;
+  color: var(--text-1);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.day-temp em {
+  font-style: normal;
+  color: var(--text-3);
+}
+
+/* ============ 打工倒计时 ============ */
+.cd-main {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.cd-label {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--text-3);
+}
+
+.cd-value {
+  display: flex;
+  align-items: baseline;
+  gap: 1px;
+  font-size: clamp(26px, 2.3vw, 34px);
+  font-weight: 300;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.cd-value em {
+  font-style: normal;
+  font-size: 0.78em;
+  color: var(--text-3);
+  animation: cdBlink 2s infinite;
+}
+
+.cd-seconds {
+  color: var(--text-2);
+}
+
+.cd-unit {
+  margin-right: 6px;
+  font-size: 0.42em !important;
+  color: var(--text-2) !important;
+  animation: none !important;
+}
+
+.cd-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cd-progress-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--chip-bg);
+  overflow: hidden;
+}
+
+.cd-progress-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #8cb0ff, #5b8cff 55%, #9fe0ff);
+  transition: width 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.cd-progress-text {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10.5px;
+  color: var(--text-3);
+}
+
+.cd-progress-text strong {
+  font-weight: 600;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.cd-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--divider);
+}
+
+.cd-footer div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.cd-footer span {
+  font-size: 10.5px;
+  color: var(--text-3);
+}
+
+.cd-footer strong {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-1);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============ 世界时钟 ============ */
+.world-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  flex: 1;
+  align-content: stretch;
+}
+
+.world-item {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 9px 11px;
+  border-radius: 13px;
+  border: 1px solid transparent;
+  background: var(--chip-bg);
+  transition: all 0.2s ease;
+}
+
+.world-item:hover {
+  background: var(--chip-bg-strong);
+  border-color: var(--divider);
+}
+
+.world-city {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 10.5px;
+  color: var(--text-3);
+}
+
+.world-city em {
+  font-style: normal;
+  font-size: 9.5px;
+  color: var(--text-3);
+  opacity: 0.8;
+}
+
+.world-time {
+  font-size: 19px;
+  font-weight: 300;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+}
+
+.world-day {
+  font-size: 9.5px;
+  color: var(--text-3);
+}
+
+/* ============ 快捷操作 ============ */
+.quick-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  flex: 1;
+}
+
+.quick-btn {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 10px;
+  border-radius: 13px;
+  border: 1px solid transparent;
+  background: var(--chip-bg);
+  color: var(--text-1);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.quick-btn:hover {
+  background: rgba(122, 162, 255, 0.16);
+  border-color: rgba(122, 162, 255, 0.32);
+  transform: translateY(-1px);
+}
+
+.quick-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: rgba(122, 162, 255, 0.18);
+  color: #a7c3ff;
+  font-size: 13px;
+}
+
+[data-theme='light'] .quick-icon {
+  color: #4b71e8;
+  background: rgba(75, 113, 232, 0.12);
+}
+
+.quick-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.quick-text strong {
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.quick-text em {
+  font-style: normal;
+  font-size: 9.5px;
+  color: var(--text-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.quick-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex: none;
+  font-size: 10px;
+  color: var(--text-3);
+  letter-spacing: 0.02em;
+}
+
+/* 收藏弹窗 */
+.bm-form .ant-form-item {
+  margin-bottom: 14px;
+}
+
+/* ============ 动画 ============ */
+@keyframes widgetIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes cdBlink {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+/* ============ 响应式 ============ */
+@media (max-width: 1180px) {
+  .w-bookmarks,
+  .w-hot {
+    grid-column: span 6;
+  }
+
+  .w-calendar,
+  .w-weather,
+  .w-countdown,
+  .w-world {
+    grid-column: span 6;
+    height: auto;
+    min-height: 230px;
+  }
+
+  .w-calendar {
+    min-height: 330px;
+  }
+
+  .w-quick {
+    grid-column: span 12;
+    height: auto;
+    min-height: 210px;
+  }
+}
+
+@media (max-width: 760px) {
+  .widget-board {
+    grid-template-columns: repeat(1, 1fr);
+    gap: 14px;
+    padding: 0 16px;
+    margin-top: 26px;
+  }
+
+  .w-bookmarks,
+  .w-hot,
+  .w-calendar,
+  .w-weather,
+  .w-countdown,
+  .w-world,
+  .w-quick {
+    grid-column: span 1;
+    height: auto;
+    min-height: 0;
+  }
+
+  .w-bookmarks,
+  .w-hot {
+    height: 350px;
+  }
+
+  .w-calendar {
+    height: 350px;
+  }
+
+  .widget {
+    padding: 16px;
+  }
+
+  .bm-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .weather-temp {
+    font-size: 32px;
+  }
+
+  .cd-value {
+    font-size: 30px;
+  }
+}
