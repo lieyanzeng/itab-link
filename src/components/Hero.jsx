@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { WEEK_TEXT, greetingOf, lunarText, pad } from '../utils/format'
+import { WEEK_TEXT, lunarText, pad } from '../utils/format'
 import { CLOCK_FONTS } from '../config/defaults'
 import { useConfig } from '../store/ConfigContext'
 import SearchBar from './SearchBar'
@@ -42,11 +42,6 @@ export default function Hero() {
 
   return (
     <section className={`hero ${color ? 'is-clock-custom' : ''}`} style={style}>
-      <div className="greeting-chip">
-        <span className="greeting-dot" />
-        <span>{greetingOf(now)}，欢迎回来</span>
-      </div>
-
       <div className="clock" aria-label="当前时间">
         {!hour24 && <span className="clock-period">{now.getHours() < 12 ? '上午' : '下午'}</span>}
         <span>{pad(hour)}</span>

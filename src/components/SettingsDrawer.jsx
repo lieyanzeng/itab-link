@@ -609,7 +609,7 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose }) {
         </span>
       }
       placement="right"
-      width={520}
+      width="min(520px, 100vw)"
       open={open}
       onClose={onClose}
       rootClassName={`settings-drawer ${isDark ? 'sd-dark' : 'sd-light'}`}

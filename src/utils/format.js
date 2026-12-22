@@ -1,17 +1,5 @@
 export const pad = (value) => String(value).padStart(2, '0')
 
-/** 根据小时返回问候语 */
-export function greetingOf(date = new Date()) {
-  const hour = date.getHours()
-  if (hour < 5) return '夜深了'
-  if (hour < 9) return '早上好'
-  if (hour < 12) return '上午好'
-  if (hour < 14) return '中午好'
-  if (hour < 18) return '下午好'
-  if (hour < 23) return '晚上好'
-  return '夜深了'
-}
-
 export const WEEK_TEXT = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六']
 
 export const WEEK_SHORT = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']

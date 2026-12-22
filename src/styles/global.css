@@ -285,31 +285,6 @@ body[data-theme='light'] {
   padding: clamp(20px, 3.6vh, 50px) 20px 0;
 }
 
-.greeting-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 15px;
-  border-radius: 999px;
-  border: 1px solid var(--card-border);
-  background: var(--chip-bg);
-  color: var(--text-2);
-  font-size: 12.5px;
-  letter-spacing: 0.02em;
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  animation: fadeIn 0.6s ease both;
-}
-
-.greeting-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 0 0 rgba(122, 162, 255, 0.6);
-  animation: pulse 2.4s infinite;
-}
-
 .clock {
   display: flex;
   align-items: baseline;
@@ -585,8 +560,7 @@ body[data-theme='light'] {
 
 /* ============ 极简模式 ============ */
 .app[data-minimal='true'] .widget-board,
-.app[data-minimal='true'] .app-footer,
-.app[data-minimal='true'] .greeting-chip {
+.app[data-minimal='true'] .app-footer {
   display: none;
 }
 
@@ -661,7 +635,7 @@ body[data-theme='light'] {
 
 .settings-drawer .ant-tabs-nav {
   min-width: 104px;
-  padding: 6px 0 12px 6px;
+  padding: 6px 12px 12px 6px;
   margin-bottom: 0;
 }
 
@@ -691,7 +665,6 @@ body[data-theme='light'] {
 }
 
 .settings-drawer .ant-tabs-content-holder {
-  overflow-y: auto;
   border-left: 1px solid var(--divider);
 }
 

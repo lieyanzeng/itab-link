@@ -6,21 +6,13 @@ import BookmarkIcon, { EMPTY_ICON, iconSignature } from '../BookmarkIcon'
 import { useConfig } from '../../store/ConfigContext'
 import { letterGradient, normalizeUrl, siteLetter } from '../../utils/format'
 import { readImageAsDataUrl } from '../../utils/image'
+import { EMOJI_PRESETS, ICON_COLORS, ICON_MODES } from '../../config/icons'
+import IconColorsRow from '../IconColorsRow'
 import { on } from '../../utils/events'
-
-const ICON_MODES = [
-  { value: 'auto', label: '站点图标' },
-  { value: 'image', label: '图片' },
-  { value: 'emoji', label: 'Emoji' },
-  { value: 'letter', label: '文字' },
-]
 
 /** 图标形状 / 尺寸 → CSS 变量，由 .bm-icon 消费 */
 const SHAPE_RADIUS = { soft: '10px', circle: '50%', square: '6px' }
 const ICON_SIZE = { sm: '28px', md: '34px', lg: '40px' }
-
-const EMOJI_PRESETS = ['🚀', '📚', '💼', '🎨', '🎵', '🛒', '📮', '🧠', '⚡', '🌙', '🍀', '🔥']
-const ICON_COLORS = ['#5b8cff', '#22c55e', '#f59e0b', '#ef4444', '#a855f7', '#06b6d4', '#f472b6', '#64748b']
 
 export default function BookmarksWidget({ delay }) {
   const { config, update } = useConfig()
@@ -160,37 +152,6 @@ export default function BookmarksWidget({ delay }) {
     update((current) => ({ ...current, bookmarks: current.bookmarks.filter((item) => item.id !== id) }))
     message.success(`已移除「${name}」`)
   }
-
-  /** 图标底色选择：autoStyle 为「自动」项的底色 */
-  const renderColors = (autoStyle, autoLabel) => (
-    <div className="color-row">
-      <button
-        type="button"
-        className={`color-dot ${icon.color ? '' : 'is-active'}`}
-        style={{ background: autoStyle }}
-        aria-label={autoLabel}
-        onClick={() => setIcon((prev) => ({ ...prev, color: '' }))}
-      />
-      {ICON_COLORS.map((color) => (
-        <button
-          type="button"
-          key={color}
-          className={`color-dot ${icon.color === color ? 'is-active' : ''}`}
-          style={{ background: color }}
-          aria-label={color}
-          onClick={() => setIcon((prev) => ({ ...prev, color }))}
-        />
-      ))}
-      <label className="color-custom">
-        自定义
-        <input
-          type="color"
-          value={icon.color || '#5b8cff'}
-          onChange={(event) => setIcon((prev) => ({ ...prev, color: event.target.value }))}
-        />
-      </label>
-    </div>
-  )
 
   return (
     <Widget
@@ -344,7 +305,12 @@ export default function BookmarksWidget({ delay }) {
                     </button>
                   ))}
                 </div>
-                {renderColors('rgba(255, 255, 255, 0.92)', '默认底色')}
+                <IconColorsRow
+                  value={icon.color}
+                  autoStyle="rgba(255, 255, 255, 0.92)"
+                  autoLabel="默认底色"
+                  onChange={(color) => setIcon((prev) => ({ ...prev, color }))}
+                />
               </div>
             )}
 
@@ -356,7 +322,12 @@ export default function BookmarksWidget({ delay }) {
                   placeholder="图标文字，例如「掘」"
                   onChange={(event) => setIcon((prev) => ({ ...prev, type: 'letter', value: event.target.value }))}
                 />
-                {renderColors(letterGradient(nameValue || urlValue), '自动配色')}
+                <IconColorsRow
+                  value={icon.color}
+                  autoStyle={letterGradient(nameValue || urlValue)}
+                  autoLabel="自动配色"
+                  onChange={(color) => setIcon((prev) => ({ ...prev, color }))}
+                />
               </div>
             )}
           </div>
