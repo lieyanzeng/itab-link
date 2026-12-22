@@ -1,18 +1,18 @@
 # 扫描摘要
 
 - 根目录: `D:\project\person\itab-link`
-- 生成时间: 2026-12-22T06:37:36.597Z
+- 生成时间: 2026-12-22T09:38:43.984Z
 - 工程类型: **Node / JavaScript 工程**
-- 文件总数: 40
+- 文件总数: 46
 
 ## 语言分布
 
 | 语言 | 文件数 | 代码行 |
 | --- | ---: | ---: |
-| JavaScript | 30 | 3664 |
-| CSS | 2 | 3193 |
-| JSON | 3 | 3024 |
-| Markdown | 3 | 218 |
+| JavaScript | 36 | 4997 |
+| CSS | 2 | 4277 |
+| JSON | 3 | 3056 |
+| Markdown | 3 | 264 |
 | HTML | 1 | 17 |
 | (无扩展名) | 1 | 0 |
 
@@ -33,13 +33,13 @@
 
 ## 代码风格指纹
 
-- 缩进: 2-space (占比 0.59)
-- 引号: 单引号 (占比 0.67)
+- 缩进: 2-space (占比 0.64)
+- 引号: 单引号 (占比 0.73)
 - 分号: never-or-rarely
 - 换行: LF
-- 行宽: p50=31 p90=76 max=175
+- 行宽: p50=31 p90=75 max=186
 - 文件命名: PascalCase (占比 0.66)
-- 变量命名: camelCase (占比 0.85)
+- 变量命名: camelCase (占比 0.86)
 
 ## 工程化信号
 
@@ -77,15 +77,20 @@ src/
     widgets/
     Background.jsx
     BookmarkIcon.jsx
+    DateDetailModal.jsx
     Hero.jsx
+    IconColorsRow.jsx
+    IconFormDialog.jsx
     SearchBar.jsx
     SettingsDrawer.jsx
+    ThemeSwitch.jsx
     TopBar.jsx
     WeatherIcon.jsx
     Widget.jsx
     WidgetBoard.jsx
   config/
     defaults.js
+    icons.js
     widgets.js
   services/
     almanac.js
@@ -100,6 +105,7 @@ src/
     format.js
     image.js
     sync.js
+    widgetSize.js
   App.jsx
   main.jsx
 index.html
