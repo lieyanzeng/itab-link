@@ -3,7 +3,9 @@ import { createPortal } from 'react-dom'
 import { App, Button, ConfigProvider as AntConfigProvider, Input, Modal, Popconfirm, theme } from 'antd'
 import { AppstoreOutlined, DeleteOutlined, EditOutlined, HomeOutlined, PlusOutlined } from '@ant-design/icons'
 import { useConfig } from '../store/ConfigContext'
-import { LEGACY_WIDGET_SIZES, WIDGETS, WIDGET_SIZES } from '../config/widgets'
+import { resolveBookmarkIconSize } from '../config/defaults'
+import { WIDGETS, WIDGET_SIZES } from '../config/widgets'
+import { resolveWidgetSize } from '../utils/widgetSize'
 import BookmarkIcon, { iconSignature } from './BookmarkIcon'
 import IconFormDialog from './IconFormDialog'
 import BookmarksWidget from './widgets/BookmarksWidget'
@@ -42,16 +44,13 @@ const LIGHT_MODAL_THEME = {
 /** 当前尺寸：优先右键选择的像素预设，否则用注册表默认布局；兼容旧配置的 2 / 4 */
 function resolveSize(item, sizes) {
   const raw = sizes?.[item.key] || item.layout
-  const preset = WIDGET_SIZES.find((size) => size.key === raw)
-  if (preset) return { key: preset.key, width: preset.width, height: preset.height, cols: null }
-  const legacy = LEGACY_WIDGET_SIZES[raw]
-  if (legacy) return { key: legacy.key, width: legacy.width, height: legacy.height, cols: legacy.cols }
-  return { key: '', width: null, height: item.size.height, cols: item.size.cols }
+  return resolveWidgetSize(raw, { cols: item.size.cols, height: item.size.height })
 }
 
 export default function WidgetBoard({ onOpenSettings }) {
   const { config, update, patchConfig } = useConfig()
   const { message } = App.useApp()
+  const iconSize = resolveBookmarkIconSize(config.bookmarkStyle)
   const [dragKey, setDragKey] = useState('')
   const [overKey, setOverKey] = useState('')
   const [menu, setMenu] = useState(null)
@@ -74,7 +73,7 @@ export default function WidgetBoard({ onOpenSettings }) {
       data,
       className: 'w-board-icon',
       layout: '1x1',
-      size: { cols: 1, height: 80 },
+      size: { cols: 1, height: 90 },
     }))
     const known = [...widgetCells, ...iconCells]
     const saved = (config.layout?.order || []).filter((key) => known.some((item) => item.key === key))
@@ -349,9 +348,16 @@ export default function WidgetBoard({ onOpenSettings }) {
           >
             {badge && <span className="widget-icon-badge">{badge}</span>}
             {cell.kind === 'widget' ? (
-              <Component delay={index * 60} onOpenSettings={onOpenSettings} />
+              <Component delay={index * 60} size={size} onOpenSettings={onOpenSettings} />
             ) : (
-              <a className="board-icon-card" href={cell.data.url} target="_self" rel="noreferrer" draggable={false}>
+              <a
+                className="board-icon-card"
+                href={cell.data.url}
+                target="_self"
+                rel="noreferrer"
+                draggable={false}
+                style={{ '--bm-size': `${iconSize}px` }}
+              >
                 <BookmarkIcon key={iconSignature(cell.data.icon, cell.data.url)} item={cell.data} />
                 <span className="bm-name">{cell.data.name}</span>
                 <button

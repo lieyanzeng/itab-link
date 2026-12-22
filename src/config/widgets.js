@@ -14,6 +14,8 @@ const CELL_HEIGHT = 80
 const CELL_GAP = 20
 
 const spanSize = (cols, rows) => ({
+  cols,
+  rows,
   width: cols * CELL_WIDTH + (cols - 1) * CELL_GAP,
   height: rows * CELL_HEIGHT + (rows - 1) * CELL_GAP,
 })
@@ -32,8 +34,8 @@ export const WIDGET_SIZES = [
 
 /** 兼容旧配置里保存的尺寸 key：2 等价于 4x2，4 为通栏 1 行 */
 export const LEGACY_WIDGET_SIZES = {
-  '2': { key: '4x2', ...spanSize(4, 2) },
-  '4': { key: '', cols: 12, height: ROW_HEIGHT },
+  '2': { key: '4x2', tier: 'md', ...spanSize(4, 2) },
+  '4': { key: '', cols: 12, rows: 1, tier: 'lg', width: null, height: ROW_HEIGHT },
 }
 
 /** layout 为初始化时的默认布局（对应 WIDGET_SIZES 的 key）；size 为未匹配到布局预设时的栅格兜底 */

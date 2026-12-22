@@ -91,11 +91,15 @@ export const BOOKMARK_SHAPES = [
   { value: 'square', label: '方形' },
 ]
 
-export const BOOKMARK_SIZES = [
-  { value: 'sm', label: '紧凑' },
-  { value: 'md', label: '标准' },
-  { value: 'lg', label: '大' },
-]
+/** 收藏图标尺寸可调范围（px）：设置滑杆与运行时钳制共用 */
+export const BOOKMARK_ICON_SIZE = { min: 30, max: 50, default: 48 }
+
+/** 读取收藏图标尺寸：非法值回退默认 48，并钳制在 30~50 */
+export function resolveBookmarkIconSize(style) {
+  const value = Number(style?.iconSize)
+  if (!Number.isFinite(value)) return BOOKMARK_ICON_SIZE.default
+  return Math.min(BOOKMARK_ICON_SIZE.max, Math.max(BOOKMARK_ICON_SIZE.min, Math.round(value)))
+}
 
 /** 时钟字体选项 */
 export const CLOCK_FONTS = [
@@ -248,7 +252,7 @@ export function createDefaultConfig() {
     },
     clock: { showDate: true, showWeek: true, showLunar: true, hour24: true, showSeconds: true, size: 100, font: 'system', color: '' },
     bookmarks: BOOKMARKS,
-    bookmarkStyle: { shape: 'soft', size: 'md' },
+    bookmarkStyle: { shape: 'soft', iconSize: BOOKMARK_ICON_SIZE.default },
     dock: { pinned: ['b1', 'b2', 'b6', 'b4'] },
     boardIcons: [],
     layout: {

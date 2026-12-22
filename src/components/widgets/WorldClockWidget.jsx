@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import Widget from '../Widget'
 import { WORLD_CITIES } from '../../config/defaults'
 
@@ -25,7 +25,20 @@ function offsetIn(zone, date = new Date()) {
   return parts.find((part) => part.type === 'timeZoneName')?.value?.replace('GMT', 'UTC') || ''
 }
 
-export default function WorldClockWidget({ delay }) {
+/** 布局 → 内容计划：窄卡减少城市数量并隐藏时区偏移 */
+function worldPlan(size) {
+  const cols = size?.cols ?? 6
+  const rows = size?.rows ?? 3
+  const base = { cities: 4, meta: true }
+  if (cols <= 1 && rows <= 1) return { ...base, cities: 1, meta: false }
+  if (rows <= 1) return { ...base, cities: 1 }
+  if (cols <= 1) return { ...base, cities: 2, meta: false }
+  if (cols <= 2 && rows <= 2) return { ...base, cities: 2 }
+  if (cols <= 2) return { ...base, cities: 4 }
+  return base
+}
+
+export default function WorldClockWidget({ delay, size }) {
   const [now, setNow] = useState(() => new Date())
 
   useEffect(() => {
@@ -34,11 +47,18 @@ export default function WorldClockWidget({ delay }) {
   }, [])
 
   const today = dayIn(Intl.DateTimeFormat().resolvedOptions().timeZone, now)
+  const plan = useMemo(() => worldPlan(size), [size])
+  const cities = WORLD_CITIES.slice(0, plan.cities)
 
   return (
-    <Widget className="world-widget" title="世界时钟" delay={delay} extra={<span className="widget-hint">实时</span>}>
+    <Widget
+      className={`world-widget ${plan.cities <= 2 ? 'is-narrow' : ''}`}
+      title="世界时钟"
+      delay={delay}
+      extra={<span className="widget-hint">实时</span>}
+    >
       <div className="world-grid">
-        {WORLD_CITIES.map((city) => {
+        {cities.map((city) => {
           const cityDay = dayIn(city.zone, now)
           const dayDiff = Math.round((new Date(cityDay) - new Date(today)) / 86400000)
           const dayLabel = dayDiff === 1 ? '明天' : dayDiff === -1 ? '昨天' : '今天'
@@ -46,10 +66,10 @@ export default function WorldClockWidget({ delay }) {
             <div className="world-item" key={city.zone}>
               <div className="world-city">
                 {city.name}
-                <em>{offsetIn(city.zone, now)}</em>
+                {plan.meta && <em>{offsetIn(city.zone, now)}</em>}
               </div>
               <div className="world-time">{timeIn(city.zone, now)}</div>
-              <div className="world-day">{dayLabel}</div>
+              {plan.meta && <div className="world-day">{dayLabel}</div>}
             </div>
           )
         })}

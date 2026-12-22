@@ -6,7 +6,25 @@ import WeatherIcon from '../WeatherIcon'
 import { useConfig } from '../../store/ConfigContext'
 import { loadWeather } from '../../services/weather'
 
-export default function WeatherWidget({ delay }) {
+/**
+ * 布局 → 内容计划：
+ * 1x1 只留图标与温度，1x2 / 2x1 补上天气描述，2x2 补最高最低温，
+ * 2x3 / 4x2 补三天预报（窄卡纵向排），4x3 / 6x3 展示完整六天预报。
+ */
+function weatherPlan(size) {
+  const cols = size?.cols ?? 4
+  const rows = size?.rows ?? 3
+  const base = { title: true, cityBtn: true, city: true, text: true, range: true, region: true, days: 6, stack: false, narrow: false }
+  if (cols <= 1 && rows <= 1) return { ...base, title: false, cityBtn: false, city: false, text: false, range: false, region: false, days: 0, stack: true, narrow: true }
+  if (cols <= 1) return { ...base, title: false, cityBtn: false, city: false, text: true, range: false, region: false, days: 0, stack: true, narrow: true }
+  if (rows <= 1) return { ...base, title: false, cityBtn: false, city: false, text: true, range: false, region: false, days: 0, stack: true }
+  if (cols <= 2 && rows <= 2) return { ...base, region: false, days: 0, stack: true }
+  if (cols <= 2) return { ...base, region: false, days: 3, stack: true }
+  if (rows <= 2) return { ...base, days: 3 }
+  return base
+}
+
+export default function WeatherWidget({ delay, size }) {
   const { config, update } = useConfig()
   const { message } = App.useApp()
   const city = config.weather?.city || '北京'
@@ -15,6 +33,7 @@ export default function WeatherWidget({ delay }) {
   const [cityOpen, setCityOpen] = useState(false)
   const [cityDraft, setCityDraft] = useState(city)
   const [reloadKey, setReloadKey] = useState(0)
+  const plan = useMemo(() => weatherPlan(size), [size])
 
   useEffect(() => {
     let alive = true
@@ -55,14 +74,16 @@ export default function WeatherWidget({ delay }) {
 
   return (
     <Widget
-      className="weather-widget"
-      title="天气"
+      className={`weather-widget ${plan.narrow ? 'is-narrow' : ''}`}
+      title={plan.title ? '天气' : ''}
       delay={delay}
       extra={
         <>
-          <button type="button" className="link-btn" onClick={() => { setCityDraft(city); setCityOpen(true) }}>
-            <EnvironmentOutlined /> {city}
-          </button>
+          {plan.cityBtn && (
+            <button type="button" className="link-btn" onClick={() => { setCityDraft(city); setCityOpen(true) }}>
+              <EnvironmentOutlined /> {city}
+            </button>
+          )}
           <button
             type="button"
             className="weather-refresh"
@@ -82,35 +103,43 @@ export default function WeatherWidget({ delay }) {
         <>
           <div className="weather-now">
             <div className="weather-head">
-              <div className="weather-city">{data?.city || city}</div>
+              {plan.city && <div className="weather-city">{data?.city || city}</div>}
               <div className="weather-temp">
                 {data?.temp ?? '--'}
                 <span>°</span>
               </div>
             </div>
-            <div className="weather-meta">
-              <div className="weather-text">
-                {data?.text}
-                <WeatherIcon type={data?.icon || 'partly'} size={20} />
+            {(plan.text || plan.range || plan.region) && (
+              <div className="weather-meta">
+                {plan.text && (
+                  <div className="weather-text">
+                    {data?.text}
+                    <WeatherIcon type={data?.icon || 'partly'} size={20} />
+                  </div>
+                )}
+                {plan.range && (
+                  <div className="weather-range">
+                    最低 {today?.min ?? '--'}° 最高 {today?.max ?? '--'}°
+                  </div>
+                )}
+                {plan.region && <div className="weather-region">{regionText}</div>}
               </div>
-              <div className="weather-range">
-                最低 {today?.min ?? '--'}° 最高 {today?.max ?? '--'}°
-              </div>
-              <div className="weather-region">{regionText}</div>
-            </div>
+            )}
           </div>
 
-          <div className="weather-days">
-            {forecast.map((day) => (
-              <div className="weather-day" key={day.label}>
-                <span className="day-label">{day.label}</span>
-                <WeatherIcon type={day.icon} size={24} />
-                <span className="day-temp">
-                  {day.min}-{day.max}
-                </span>
-              </div>
-            ))}
-          </div>
+          {plan.days > 0 && (
+            <div className={`weather-days ${plan.stack ? 'is-stack' : ''}`}>
+              {forecast.slice(0, plan.days).map((day) => (
+                <div className="weather-day" key={day.label}>
+                  <span className="day-label">{day.label}</span>
+                  <WeatherIcon type={day.icon} size={24} />
+                  <span className="day-temp">
+                    {day.min}-{day.max}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
         </>
       )}
 

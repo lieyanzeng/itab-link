@@ -5,13 +5,25 @@ import Widget from '../Widget'
 import BookmarkIcon, { iconSignature } from '../BookmarkIcon'
 import IconFormDialog from '../IconFormDialog'
 import { useConfig } from '../../store/ConfigContext'
+import { resolveBookmarkIconSize } from '../../config/defaults'
 import { on } from '../../utils/events'
 
-/** 图标形状 / 尺寸 → CSS 变量，由 .bm-icon 消费 */
+/** 图标形状 → CSS 变量，由 .bm-icon 消费；尺寸走 resolveBookmarkIconSize（30~50px） */
 const SHAPE_RADIUS = { soft: '10px', circle: '50%', square: '6px' }
-const ICON_SIZE = { sm: '28px', md: '34px', lg: '40px' }
 
-export default function BookmarksWidget({ delay }) {
+/** 布局 → 内容计划：窄卡减少图标列数并隐藏分类胶囊 */
+function bookmarkPlan(size) {
+  const cols = size?.cols ?? 4
+  const rows = size?.rows ?? 3
+  const base = { columns: 4, chips: true }
+  if (cols <= 1 && rows <= 1) return { ...base, columns: 1, chips: false }
+  if (cols <= 1) return { ...base, columns: 2, chips: false }
+  if (rows <= 1) return { ...base, columns: 3, chips: false }
+  if (cols <= 2) return { ...base, columns: 3 }
+  return base
+}
+
+export default function BookmarksWidget({ delay, size }) {
   const { config, update } = useConfig()
   const { message } = App.useApp()
   const [category, setCategory] = useState('全部')
@@ -19,11 +31,12 @@ export default function BookmarksWidget({ delay }) {
   const [editing, setEditing] = useState(null)
   const [dialogToken, setDialogToken] = useState(0)
 
+  const plan = useMemo(() => bookmarkPlan(size), [size])
   const bookmarks = config.bookmarks || []
   const bookmarkStyle = config.bookmarkStyle || {}
   const iconVars = {
     '--bm-radius': SHAPE_RADIUS[bookmarkStyle.shape] || SHAPE_RADIUS.soft,
-    '--bm-size': ICON_SIZE[bookmarkStyle.size] || ICON_SIZE.md,
+    '--bm-size': `${resolveBookmarkIconSize(bookmarkStyle)}px`,
   }
 
   const categories = useMemo(
@@ -110,20 +123,25 @@ export default function BookmarksWidget({ delay }) {
         </>
       }
     >
-      <div className="chips">
-        {categories.map((item) => (
-          <button
-            type="button"
-            key={item}
-            className={`chip ${active === item ? 'is-active' : ''}`}
-            onClick={() => setCategory(item)}
-          >
-            {item}
-          </button>
-        ))}
-      </div>
+      {plan.chips && (
+        <div className="chips">
+          {categories.map((item) => (
+            <button
+              type="button"
+              key={item}
+              className={`chip ${active === item ? 'is-active' : ''}`}
+              onClick={() => setCategory(item)}
+            >
+              {item}
+            </button>
+          ))}
+        </div>
+      )}
 
-      <div className="bm-grid" style={iconVars}>
+      <div
+        className="bm-grid"
+        style={{ ...iconVars, gridTemplateColumns: `repeat(${plan.columns}, minmax(0, 1fr))` }}
+      >
         {list.map((item) => (
           <a className="bm-item" key={item.id} href={item.url} target="_self" rel="noreferrer">
             <BookmarkIcon key={iconSignature(item.icon, item.url)} item={item} />
@@ -169,7 +187,7 @@ export default function BookmarksWidget({ delay }) {
         resetToken={dialogToken}
         initialValues={formInitialValues}
         initialIcon={editing?.icon || null}
-        previewStyle={{ ...iconVars, '--bm-size': '46px' }}
+        previewStyle={{ ...iconVars }}
         extraFields={
           <Form.Item name="category" label="分类">
             <AutoComplete

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Tooltip } from 'antd'
 import Widget from '../Widget'
 import { HOT_LISTS, HOT_PLATFORMS } from '../../config/defaults'
@@ -8,43 +8,70 @@ const PLATFORMS = [...HOT_PLATFORMS, ...Object.keys(HOT_LISTS).filter((key) => !
   .filter((key) => HOT_LISTS[key])
   .map((key) => ({ key, label: HOT_LISTS[key].name }))
 
-export default function HotListWidget({ delay }) {
+/**
+ * 布局 → 内容计划：
+ * 极小与矮卡片隐藏平台切换胶囊（改在标题栏显示当前平台），
+ * 条目数随卡片高度递增，单列窄卡隐藏热度数值。
+ */
+function hotPlan(size) {
+  const cols = size?.cols ?? 6
+  const rows = size?.rows ?? 3
+  const base = { title: true, chips: true, items: 10, value: true }
+  if (cols <= 1 && rows <= 1) return { ...base, title: false, chips: false, items: 1, value: false }
+  if (cols <= 1) return { ...base, title: false, chips: false, items: 4, value: false }
+  if (rows <= 1) return { ...base, title: false, chips: false, items: 3 }
+  if (cols <= 2 && rows <= 2) return { ...base, items: 6 }
+  if (cols <= 2) return base
+  if (rows <= 2) return { ...base, items: 8 }
+  return base
+}
+
+export default function HotListWidget({ delay, size }) {
   const [platform, setPlatform] = useState(PLATFORMS[0].key)
   const current = HOT_LISTS[platform] || HOT_LISTS[PLATFORMS[0].key]
+  const plan = useMemo(() => hotPlan(size), [size])
 
   return (
     <Widget
       className="hot-widget"
-      title="热搜榜"
+      title={plan.title ? '热搜榜' : ''}
       delay={delay}
       extra={
-        <Tooltip title="当前为内置示例数据，接入后端接口后可展示实时榜单">
-          <span className="widget-hint">示例数据</span>
-        </Tooltip>
+        plan.chips ? (
+          <Tooltip title="当前为内置示例数据，接入后端接口后可展示实时榜单">
+            <span className="widget-hint">示例数据</span>
+          </Tooltip>
+        ) : (
+          <span className="widget-hint">{current.name}</span>
+        )
       }
     >
-      <div className="chips">
-        {PLATFORMS.map((item) => (
-          <button
-            type="button"
-            key={item.key}
-            className={`chip ${platform === item.key ? 'is-active' : ''}`}
-            onClick={() => setPlatform(item.key)}
-          >
-            {item.label}
-          </button>
-        ))}
-      </div>
+      {plan.chips && (
+        <div className="chips">
+          {PLATFORMS.map((item) => (
+            <button
+              type="button"
+              key={item.key}
+              className={`chip ${platform === item.key ? 'is-active' : ''}`}
+              onClick={() => setPlatform(item.key)}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+      )}
 
       <ol className="hot-list">
-        {current.items.map((item, index) => (
+        {current.items.slice(0, plan.items).map((item, index) => (
           <li key={item.title} className="hot-item">
             <a href={item.url} target="_self" rel="noreferrer">
               <span className={`hot-rank rank-${index + 1}`}>{index + 1}</span>
               <span className="hot-title">{item.title}</span>
-              <span className="hot-value" style={{ color: index === 0 ? current.color : undefined }}>
-                {item.hot}
-              </span>
+              {plan.value && (
+                <span className="hot-value" style={{ color: index === 0 ? current.color : undefined }}>
+                  {item.hot}
+                </span>
+              )}
             </a>
           </li>
         ))}

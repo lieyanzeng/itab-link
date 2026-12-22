@@ -75,6 +75,26 @@ const SHOW_OPTIONS = [
   { key: 'income', label: '今天收入' },
 ]
 
+/**
+ * 布局 → 内容计划：
+ * 1x1 只留时:分，1x2 补一张信息卡，2x1 补秒，2x2 补两张信息卡，
+ * 2x3 起补齐四张信息卡（窄卡排两列），4x2 / 4x3 / 6x3 为完整形态。
+ */
+function countdownPlan(size) {
+  const cols = size?.cols ?? 4
+  const rows = size?.rows ?? 3
+  const base = { tiles: 4, seconds: true, days: true, tileCols: 4, narrow: false }
+  if (cols <= 1 && rows <= 1) return { ...base, tiles: 0, seconds: false, days: false, tileCols: 1, narrow: true }
+  if (rows <= 1) return { ...base, tiles: 0, tileCols: 1 }
+  if (cols <= 1) return { ...base, tiles: 1, seconds: false, tileCols: 1, narrow: true }
+  if (cols <= 2 && rows <= 2) return { ...base, tiles: 2, tileCols: 2 }
+  if (cols <= 2) return { ...base, tileCols: 2 }
+  return base
+}
+
+/** 配置弹窗里的预览卡固定按大号形态渲染 */
+const PREVIEW_PLAN = { tiles: 4, seconds: true, days: true, tileCols: 4, narrow: false }
+
 /** 预览区左右箭头 / 圆点切换的背景配色 */
 const PREVIEW_PRESETS = [
   { key: 'theme', label: '跟随主题', color: '' },
@@ -211,7 +231,7 @@ function buildCardStyle(settings) {
   return style
 }
 
-function CountdownContent({ model, show }) {
+function CountdownContent({ model, show, plan }) {
   const tiles = []
   if (show.payday) tiles.push({ key: 'payday', label: '发薪', value: model.payDays, unit: '天' })
   if (show.friday) tiles.push({ key: 'friday', label: '距离周五', value: model.fridayDays, unit: '天' })
@@ -225,31 +245,42 @@ function CountdownContent({ model, show }) {
     })
   }
 
+  /** 按布局裁剪：信息卡取前 N 张，窄卡把「天数」并进标题行 */
+  const visible = tiles.slice(0, plan.tiles)
+  const showDays = plan.days && model.days > 0
+
   return (
     <>
       <div className="cd-main">
-        <div className="cd-label">{model.label}</div>
+        <div className="cd-label">
+          {model.label}
+          {plan.narrow && showDays ? ` ${model.days}天` : ''}
+        </div>
         <div className="cd-value">
-          {model.days > 0 && (
+          {showDays && !plan.narrow && (
             <>
               <span>{model.days}</span>
               <em className="cd-unit">天</em>
             </>
           )}
-          <span>{pad(model.hours)}</span>
+          <span>{plan.narrow ? model.hours : pad(model.hours)}</span>
           <em>:</em>
           <span>{pad(model.minutes)}</span>
-          <em className="cd-colon-sec">:</em>
-          <span className="cd-seconds">{pad(model.seconds)}</span>
+          {plan.seconds && (
+            <>
+              <em className="cd-colon-sec">:</em>
+              <span className="cd-seconds">{pad(model.seconds)}</span>
+            </>
+          )}
         </div>
       </div>
 
-      {tiles.length > 0 && (
+      {visible.length > 0 && (
         <div
           className="cd-tiles"
-          style={{ gridTemplateColumns: `repeat(${tiles.length}, minmax(0, 1fr))` }}
+          style={{ gridTemplateColumns: `repeat(${plan.tileCols}, minmax(0, 1fr))` }}
         >
-          {tiles.map((tile) => (
+          {visible.map((tile) => (
             <div className="cd-tile" key={tile.key}>
               <span>{tile.label}</span>
               <strong>
@@ -264,7 +295,7 @@ function CountdownContent({ model, show }) {
   )
 }
 
-export default function CountdownWidget({ delay }) {
+export default function CountdownWidget({ delay, size }) {
   const { config, patchConfig } = useConfig()
   const { message } = App.useApp()
   const [now, setNow] = useState(() => dayjs())
@@ -285,6 +316,7 @@ export default function CountdownWidget({ delay }) {
     setImageDraft(background.image || '')
   }, [open, config.countdown?.background?.type, config.countdown?.background?.image])
 
+  const plan = useMemo(() => countdownPlan(size), [size])
   const settings = useMemo(() => readSettings(config), [config])
   const model = useMemo(() => computeModel(now, settings), [now, settings])
   const cardStyle = useMemo(() => buildCardStyle(settings), [settings])
@@ -370,7 +402,7 @@ export default function CountdownWidget({ delay }) {
         style={cardStyle}
         onClick={() => setOpen(true)}
       >
-        <CountdownContent model={model} show={settings.show} />
+        <CountdownContent model={model} show={settings.show} plan={plan} />
       </Widget>
 
       <Modal
@@ -404,7 +436,7 @@ export default function CountdownWidget({ delay }) {
             </button>
             <div className="widget countdown-widget cd-preview-card" style={cardStyle}>
               <div className="widget-body">
-                <CountdownContent model={model} show={settings.show} />
+                <CountdownContent model={model} show={settings.show} plan={PREVIEW_PLAN} />
               </div>
             </div>
             <button
