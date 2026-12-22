@@ -448,7 +448,7 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose }) {
       <div className="setting-block">
         <div className="setting-head">
           <span>小组件显隐</span>
-          <small>关闭后立即生效</small>
+          <small>关闭后立即生效 · 拖拽排序 · 右键改布局/图标/删除</small>
         </div>
         <div className="switch-list">
           {WIDGETS.map((item) => (

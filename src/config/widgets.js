@@ -1,16 +1,37 @@
 /**
- * 小组件注册表：面板渲染顺序、设置里的名称与说明、默认显隐都从这里读取。
- * 新增组件只需 ① 新建组件文件 ② 在此登记 ③ 在 WidgetBoard 的 NODES 里挂载 ④ 在 widgets.css 加占位样式。
+ * 小组件注册表：面板渲染顺序、设置里的名称与说明、默认显隐、默认尺寸都从这里读取。
+ * 新增组件只需 ① 新建组件文件 ② 在此登记 ③ 在 WidgetBoard 的 NODES 里挂载组件。
  * 本文件只放纯数据，不引用组件，避免与 defaults.js 形成循环依赖。
  */
+
+/** 行高单位与栅格间距：1 行 = 242px，2 行 = 242 × 2 + 16 */
+export const ROW_HEIGHT = 242
+export const ROW_GAP = 16
+
+/** 右键菜单可选的布局尺寸：4 列网格，cols 为 12 列栅格下的跨度 */
+export const WIDGET_SIZES = [
+  { key: '1x1', label: '1x1', cols: 3, rows: 1 },
+  { key: '2x1', label: '2x1', cols: 6, rows: 1 },
+  { key: '1x2', label: '1x2', cols: 3, rows: 2 },
+  { key: '2x2', label: '2x2', cols: 6, rows: 2 },
+  { key: '4x2', label: '4x2', cols: 12, rows: 2 },
+]
+
+/** 兼容旧配置里保存的尺寸 key：2 等价于 4x2，4 为通栏 1 行 */
+export const LEGACY_WIDGET_SIZES = {
+  '2': { key: '4x2', cols: 12, rows: 2 },
+  '4': { key: '', cols: 12, rows: 1 },
+}
+
+/** size.cols 为 12 列栅格跨度，size.height 为默认高度（数字像素或 'auto'） */
 export const WIDGETS = [
-  { key: 'weather', name: '天气预报', desc: '实时天气、最高最低温与未来六天趋势', className: 'w-weather' },
-  { key: 'hot', name: '热搜榜', desc: '微信 / 抖音 / 微博 / 百度 / 知乎 热榜聚合', className: 'w-hot' },
-  { key: 'countdown', name: '下班倒计时', desc: '下班倒计时、发薪日、节气与今日收入', className: 'w-countdown' },
-  { key: 'almanac', name: '旧历', desc: '公历日期、周次与农历日期', className: 'w-almanac' },
-  { key: 'dock', name: '图标 Dock', desc: '书签管理、分类文件夹、云端与固定站点', className: 'w-dock' },
-  { key: 'bookmarks', name: '网页收藏', desc: '收藏常用网站，支持自定义图标与分类管理', className: 'w-bookmarks' },
-  { key: 'calendar', name: '日历', desc: '月历视图与当日信息', className: 'w-calendar' },
-  { key: 'quick', name: '快捷操作', desc: '极简模式、壁纸与配置导入导出', className: 'w-quick' },
-  { key: 'world', name: '世界时钟', desc: '四座城市时区实时对照', className: 'w-world' },
+  { key: 'weather', name: '天气预报', desc: '实时天气、最高最低温与未来六天趋势', className: 'w-weather', size: { cols: 3, height: 242 } },
+  { key: 'hot', name: '热搜榜', desc: '微信 / 抖音 / 微博 / 百度 / 知乎 热榜聚合', className: 'w-hot', size: { cols: 4, height: 242 } },
+  { key: 'countdown', name: '下班倒计时', desc: '下班倒计时、发薪日、节气与今日收入', className: 'w-countdown', size: { cols: 3, height: 242 } },
+  { key: 'almanac', name: '旧历', desc: '公历日期、周次与农历日期', className: 'w-almanac', size: { cols: 2, height: 242 } },
+  { key: 'dock', name: '图标 Dock', desc: '书签管理、分类文件夹、云端与固定站点', className: 'w-dock', size: { cols: 12, height: 'auto' } },
+  { key: 'bookmarks', name: '网页收藏', desc: '收藏常用网站，支持自定义图标与分类管理', className: 'w-bookmarks', size: { cols: 4, height: 412 } },
+  { key: 'calendar', name: '日历', desc: '月历视图与当日信息', className: 'w-calendar', size: { cols: 4, height: 412 } },
+  { key: 'quick', name: '快捷操作', desc: '极简模式、壁纸与配置导入导出', className: 'w-quick', size: { cols: 4, height: 412 } },
+  { key: 'world', name: '世界时钟', desc: '四座城市时区实时对照', className: 'w-world', size: { cols: 12, height: 'auto' } },
 ]

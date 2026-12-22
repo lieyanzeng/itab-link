@@ -1,11 +1,87 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import dayjs from 'dayjs'
+import { App, Modal } from 'antd'
+import {
+  ClockCircleOutlined,
+  CloseOutlined,
+  MinusOutlined,
+  PlusOutlined,
+  QuestionCircleOutlined,
+  UploadOutlined,
+} from '@ant-design/icons'
 import Widget from '../Widget'
 import { useConfig } from '../../store/ConfigContext'
 import { nextSolarTerm } from '../../services/almanac'
 import { pad } from '../../utils/format'
+import { readImageAsDataUrl } from '../../utils/image'
 
 const MONEY = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 })
+
+const WEEK_OPTIONS = [
+  { value: 1, label: '周一' },
+  { value: 2, label: '周二' },
+  { value: 3, label: '周三' },
+  { value: 4, label: '周四' },
+  { value: 5, label: '周五' },
+  { value: 6, label: '周六' },
+  { value: 0, label: '周日' },
+]
+
+const WEEK_LABELS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
+const DEFAULT_WORKDAYS = [1, 2, 3, 4, 5]
+
+const BG_COLORS = [
+  '',
+  '#ffffff',
+  '#ffd166',
+  '#ff5c5c',
+  '#4a2c2a',
+  '#1f5f3f',
+  '#3b82f6',
+  '#8b5a2b',
+  '#f5e6d3',
+  '#2f2a25',
+  '#c0392b',
+  '#2563eb',
+  '#16a34a',
+  '#0f766e',
+]
+
+const TEXT_COLORS = ['', '#ffffff', '#111827', '#2563eb', '#7c3aed', '#ec4899', '#ef4444', '#f59e0b', '#64748b', '#22c55e', '#38bdf8']
+
+const FONT_OPTIONS = [
+  {
+    value: 'system',
+    label: '系统默认',
+    stack:
+      '-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif',
+  },
+  {
+    value: 'harmony',
+    label: 'HarmonyOS',
+    stack: '"HarmonyOS Sans SC", "HarmonyOS Sans", "HarmonyOS", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif',
+  },
+  { value: 'sans', label: '无衬线', stack: 'Helvetica, Arial, "PingFang SC", "Microsoft YaHei", sans-serif' },
+  { value: 'serif', label: '衬线', stack: 'Georgia, "Songti SC", SimSun, serif' },
+  { value: 'mono', label: '等宽', stack: '"DIN Alternate", "SFMono-Regular", Consolas, "Courier New", monospace' },
+  { value: 'kai', label: '楷体', stack: '"Kaiti SC", KaiTi, STKaiti, serif' },
+]
+
+const SHOW_OPTIONS = [
+  { key: 'payday', label: '发薪日' },
+  { key: 'friday', label: '距离周五' },
+  { key: 'solarTerm', label: '下一个节气' },
+  { key: 'income', label: '今天收入' },
+]
+
+/** 预览区左右箭头 / 圆点切换的背景配色 */
+const PREVIEW_PRESETS = [
+  { key: 'theme', label: '跟随主题', color: '' },
+  { key: 'ocean', label: '深海蓝', color: '#1f4e79' },
+  { key: 'sunset', label: '日落橙', color: '#b45309' },
+  { key: 'forest', label: '森林绿', color: '#166534' },
+  { key: 'night', label: '夜空紫', color: '#312e81' },
+]
 
 function splitTime(text) {
   const [hour, minute] = String(text || '09:00').split(':').map(Number)
@@ -14,128 +90,584 @@ function splitTime(text) {
 
 const workdayCache = new Map()
 
-/** 某月的工作日（周一至周五）天数 */
-function workdaysIn(month) {
-  const key = month.format('YYYY-MM')
+/** 某月的工作日天数，按用户选中的工作日计算 */
+function workdaysIn(month, workdays) {
+  const key = `${month.format('YYYY-MM')}-${workdays.join(',')}`
   if (!workdayCache.has(key)) {
     let total = 0
     for (let day = 1; day <= month.daysInMonth(); day += 1) {
-      const weekday = month.date(day).day()
-      if (weekday !== 0 && weekday !== 6) total += 1
+      if (workdays.includes(month.date(day).day())) total += 1
     }
     workdayCache.set(key, total)
   }
   return workdayCache.get(key)
 }
 
-export default function CountdownWidget({ delay, onOpenSettings }) {
-  const { config } = useConfig()
+/** 读取配置并补齐旧配置缺失的字段 */
+function readSettings(config) {
+  const cd = config.countdown || {}
+  const work = config.work || {}
+  return {
+    workdays: Array.isArray(cd.workdays) && cd.workdays.length ? cd.workdays.map(Number) : DEFAULT_WORKDAYS,
+    background: { type: 'color', color: '', image: '', ...(cd.background || {}) },
+    textColor: cd.textColor || '',
+    font: cd.font || 'system',
+    show: { payday: true, friday: true, solarTerm: true, income: true, ...(cd.show || {}) },
+    dailyIncome: Math.max(0, Number(cd.dailyIncome) || 0),
+    startTime: work.startTime || '09:00',
+    offTime: work.offTime || '18:00',
+    payday: Math.min(31, Math.max(1, Math.round(Number(work.payday) || 10))),
+    monthlySalary: Math.max(0, Number(work.monthlySalary) || 0),
+  }
+}
+
+/** 找到 from 之后（含 from）最近的一个工作日 */
+function nextWorkday(from, workdays) {
+  for (let i = 0; i <= 7; i += 1) {
+    const day = from.add(i, 'day')
+    if (workdays.includes(day.day())) return day
+  }
+  return from
+}
+
+function computeModel(now, settings) {
+  const { workdays, startTime, offTime, payday, dailyIncome, monthlySalary } = settings
+  const startClock = splitTime(startTime)
+  const offClock = splitTime(offTime)
+  const todayStart = now.startOf('day').hour(startClock.hour).minute(startClock.minute).second(0)
+  const todayOff = now.startOf('day').hour(offClock.hour).minute(offClock.minute).second(0)
+  const isWorkday = workdays.includes(now.day())
+
+  let label = '下班还有'
+  let target = todayOff
+
+  if (!isWorkday) {
+    const next = nextWorkday(now.startOf('day').add(1, 'day'), workdays)
+    label = `距离${WEEK_LABELS[next.day()]}上班`
+    target = next.hour(startClock.hour).minute(startClock.minute).second(0)
+  } else if (now.isBefore(todayStart)) {
+    label = '距离上班'
+    target = todayStart
+  } else if (now.isAfter(todayOff)) {
+    const next = nextWorkday(now.startOf('day').add(1, 'day'), workdays)
+    label = '距离下次上班'
+    target = next.hour(startClock.hour).minute(startClock.minute).second(0)
+  }
+
+  const diff = Math.max(0, target.diff(now, 'second'))
+
+  /** 发薪日：今天未过则取本月，已过则取下月；小月自动收尾 */
+  const payMonth = now.date() <= payday ? now.startOf('month') : now.add(1, 'month').startOf('month')
+  const nextPay = payMonth.date(Math.min(payday, payMonth.daysInMonth())).startOf('day')
+
+  /** 距离周五：今天就是周五则为 0 天 */
+  const fridayDays = (5 - now.day() + 7) % 7
+
+  /** 今日收入：优先用「每天的收入」，否则按月薪折算 */
+  let income = null
+  if (dailyIncome > 0 || monthlySalary > 0) {
+    const dailyMs = Math.max(1, todayOff.valueOf() - todayStart.valueOf())
+    const workedMs = isWorkday ? Math.min(Math.max(0, now.valueOf() - todayStart.valueOf()), dailyMs) : 0
+    const fraction = workedMs / dailyMs
+    income = dailyIncome > 0 ? dailyIncome * fraction : (monthlySalary / Math.max(1, workdaysIn(now, workdays))) * fraction
+  }
+
+  return {
+    label,
+    days: Math.floor(diff / 86400),
+    hours: Math.floor((diff % 86400) / 3600),
+    minutes: Math.floor((diff % 3600) / 60),
+    seconds: diff % 60,
+    payDays: nextPay.diff(now.startOf('day'), 'day'),
+    fridayDays,
+    term: nextSolarTerm(now.toDate()),
+    income,
+  }
+}
+
+function buildCardStyle(settings) {
+  const { background, textColor, font } = settings
+  const fontStack = FONT_OPTIONS.find((item) => item.value === font)?.stack || FONT_OPTIONS[0].stack
+  const style = { fontFamily: fontStack }
+
+  if (background.type === 'image' && background.image) {
+    const url = String(background.image).replace(/"/g, '%22')
+    style.backgroundImage = `linear-gradient(rgba(8, 15, 28, 0.28), rgba(8, 15, 28, 0.28)), url("${url}")`
+    style.backgroundSize = 'cover'
+    style.backgroundPosition = 'center'
+    style.backgroundColor = '#16324f'
+  } else if (background.color) {
+    style.background = background.color
+  }
+
+  if (textColor) style['--cd-text'] = textColor
+  return style
+}
+
+function CountdownContent({ model, show }) {
+  const tiles = []
+  if (show.payday) tiles.push({ key: 'payday', label: '发薪', value: model.payDays, unit: '天' })
+  if (show.friday) tiles.push({ key: 'friday', label: '距离周五', value: model.fridayDays, unit: '天' })
+  if (show.solarTerm) tiles.push({ key: 'solarTerm', label: model.term.name, value: model.term.days, unit: '天' })
+  if (show.income) {
+    tiles.push({
+      key: 'income',
+      label: '今天赚了',
+      value: model.income === null ? '未设置' : MONEY.format(model.income),
+      unit: model.income === null ? '' : '¥',
+    })
+  }
+
+  return (
+    <>
+      <div className="cd-main">
+        <div className="cd-label">{model.label}</div>
+        <div className="cd-value">
+          {model.days > 0 && (
+            <>
+              <span>{model.days}</span>
+              <em className="cd-unit">天</em>
+            </>
+          )}
+          <span>{pad(model.hours)}</span>
+          <em>:</em>
+          <span>{pad(model.minutes)}</span>
+          <em className="cd-colon-sec">:</em>
+          <span className="cd-seconds">{pad(model.seconds)}</span>
+        </div>
+      </div>
+
+      {tiles.length > 0 && (
+        <div
+          className="cd-tiles"
+          style={{ gridTemplateColumns: `repeat(${tiles.length}, minmax(0, 1fr))` }}
+        >
+          {tiles.map((tile) => (
+            <div className="cd-tile" key={tile.key}>
+              <span>{tile.label}</span>
+              <strong>
+                {tile.value}
+                {tile.unit && <em>{tile.unit}</em>}
+              </strong>
+            </div>
+          ))}
+        </div>
+      )}
+    </>
+  )
+}
+
+export default function CountdownWidget({ delay }) {
+  const { config, patchConfig } = useConfig()
+  const { message } = App.useApp()
   const [now, setNow] = useState(() => dayjs())
+  const [open, setOpen] = useState(false)
+  const [bgTab, setBgTab] = useState('color')
+  const [imageDraft, setImageDraft] = useState('')
+  const fileRef = useRef(null)
 
   useEffect(() => {
     const timer = setInterval(() => setNow(dayjs()), 1000)
     return () => clearInterval(timer)
   }, [])
 
-  const model = useMemo(() => {
-    const startClock = splitTime(config.work?.startTime)
-    const offClock = splitTime(config.work?.offTime)
-    const isWeekend = now.day() === 0 || now.day() === 6
-    const todayStart = now.startOf('day').hour(startClock.hour).minute(startClock.minute).second(0)
-    const todayOff = now.startOf('day').hour(offClock.hour).minute(offClock.minute).second(0)
+  useEffect(() => {
+    if (!open) return
+    const background = config.countdown?.background || {}
+    setBgTab(background.type === 'image' ? 'image' : 'color')
+    setImageDraft(background.image || '')
+  }, [open, config.countdown?.background?.type, config.countdown?.background?.image])
 
-    let label = '下班还有'
-    let target = todayOff
-    if (isWeekend) {
-      label = '距离周一上班'
-      target = now
-        .add(now.day() === 6 ? 2 : 1, 'day')
-        .startOf('day')
-        .hour(startClock.hour)
-        .minute(startClock.minute)
-        .second(0)
-    } else if (now.isAfter(todayOff)) {
-      label = '距离明天上班'
-      target = now.add(1, 'day').startOf('day').hour(startClock.hour).minute(startClock.minute).second(0)
+  const settings = useMemo(() => readSettings(config), [config])
+  const model = useMemo(() => computeModel(now, settings), [now, settings])
+  const cardStyle = useMemo(() => buildCardStyle(settings), [settings])
+
+  const toggleWorkday = (value) => {
+    const exists = settings.workdays.includes(value)
+    if (exists && settings.workdays.length === 1) {
+      message.warning('至少保留一个工作日')
+      return
     }
+    const next = exists
+      ? settings.workdays.filter((item) => item !== value)
+      : [...settings.workdays, value]
+    next.sort((a, b) => WEEK_OPTIONS.findIndex((item) => item.value === a) - WEEK_OPTIONS.findIndex((item) => item.value === b))
+    patchConfig({ countdown: { workdays: next } })
+  }
 
-    /** 发薪日：今天未过则取本月，已过则取下月；小月自动收尾 */
-    const payday = Math.min(31, Math.max(1, Math.round(Number(config.work?.payday) || 10)))
-    const payMonth = now.date() <= payday ? now.startOf('month') : now.add(1, 'month').startOf('month')
-    const nextPay = payMonth.date(Math.min(payday, payMonth.daysInMonth())).startOf('day')
+  const setWorkdayPreset = () => {
+    patchConfig({ countdown: { workdays: DEFAULT_WORKDAYS } })
+  }
 
-    /** 今日收入：月薪 ÷ 当月工作日 ÷ 每日工时 × 今日已工作时长 */
-    const salary = Number(config.work?.monthlySalary) || 0
-    let income = null
-    if (salary > 0) {
-      const dailyMs = Math.max(1, todayOff.valueOf() - todayStart.valueOf())
-      const workedMs = isWeekend ? 0 : Math.min(Math.max(0, now.valueOf() - todayStart.valueOf()), dailyMs)
-      income = (salary / workdaysIn(now)) * (workedMs / dailyMs)
+  const toggleShow = (key) => {
+    patchConfig({ countdown: { show: { [key]: !settings.show[key] } } })
+  }
+
+  const applyBackground = (patch) => {
+    patchConfig({ countdown: { background: patch } })
+  }
+
+  const handleImageUrl = () => {
+    const url = imageDraft.trim()
+    if (!/^https?:\/\//i.test(url)) {
+      message.warning('请输入完整的图片地址（以 http 开头）')
+      return
     }
+    applyBackground({ type: 'image', image: url })
+    message.success('背景图片已更新')
+  }
 
-    return {
-      label,
-      target,
-      payDays: nextPay.diff(now.startOf('day'), 'day'),
-      term: nextSolarTerm(now.toDate()),
-      income,
+  const handleUpload = async (event) => {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+    if (!file.type.startsWith('image/')) {
+      message.error('请选择图片文件')
+      return
     }
-  }, [now, config.work])
+    try {
+      const dataUrl = await readImageAsDataUrl(file, { maxWidth: 960, quality: 0.86 })
+      applyBackground({ type: 'image', image: dataUrl })
+      setImageDraft(dataUrl)
+      message.success('背景图片已更新')
+    } catch (error) {
+      message.error(error.message || '图片处理失败')
+    }
+  }
 
-  const diff = Math.max(0, model.target.diff(now, 'second'))
-  const days = Math.floor(diff / 86400)
-  const hours = Math.floor((diff % 86400) / 3600)
-  const minutes = Math.floor((diff % 3600) / 60)
-  const seconds = diff % 60
+  const changeDailyIncome = (next) => {
+    patchConfig({ countdown: { dailyIncome: Math.max(0, Math.round(next)) } })
+  }
+
+  const applyPreset = (preset) => {
+    applyBackground({ type: 'color', color: preset.color })
+  }
+
+  const presetIndex = PREVIEW_PRESETS.findIndex(
+    (preset) => settings.background.type !== 'image' && preset.color === settings.background.color,
+  )
+  const cyclePreset = (step) => {
+    const base = presetIndex >= 0 ? presetIndex : 0
+    const next = (base + step + PREVIEW_PRESETS.length) % PREVIEW_PRESETS.length
+    applyPreset(PREVIEW_PRESETS[next])
+  }
+
+  const isWorkdayPreset =
+    settings.workdays.length === DEFAULT_WORKDAYS.length &&
+    DEFAULT_WORKDAYS.every((value) => settings.workdays.includes(value))
 
   return (
-    <Widget className="countdown-widget" delay={delay}>
-      <div className="cd-main">
-        <div className="cd-label">{model.label}</div>
-        <div className="cd-value">
-          {days > 0 && (
-            <>
-              <span>{days}</span>
-              <em className="cd-unit">天</em>
-            </>
-          )}
-          <span>{pad(hours)}</span>
-          <em>:</em>
-          <span>{pad(minutes)}</span>
-          <em className="cd-colon-sec">:</em>
-          <span className="cd-seconds">{pad(seconds)}</span>
-        </div>
-      </div>
+    <>
+      <Widget
+        className="countdown-widget is-clickable"
+        delay={delay}
+        style={cardStyle}
+        onClick={() => setOpen(true)}
+      >
+        <CountdownContent model={model} show={settings.show} />
+      </Widget>
 
-      <div className="cd-tiles">
-        <div className="cd-tile">
-          <span>发薪</span>
-          <strong>
-            {model.payDays}
-            <em>天</em>
-          </strong>
+      <Modal
+        open={open}
+        onCancel={() => setOpen(false)}
+        footer={null}
+        title={null}
+        closable={false}
+        centered
+        width={1040}
+        rootClassName="cd-config-modal"
+        styles={{ body: { padding: 0 } }}
+      >
+        <div className="cd-config">
+          <button type="button" className="cd-config-close" onClick={() => setOpen(false)} aria-label="关闭">
+            <CloseOutlined />
+          </button>
+
+          <div className="cd-config-preview">
+            <div className="cd-preview-title">实时预览</div>
+            <div className="cd-preview-stage">
+              <button
+                type="button"
+                className="cd-preview-arrow"
+                onClick={() => cyclePreset(-1)}
+                aria-label="上一个背景"
+              >
+                ‹
+              </button>
+              <div className="widget countdown-widget cd-preview-card" style={cardStyle}>
+                <div className="widget-body">
+                  <CountdownContent model={model} show={settings.show} />
+                </div>
+              </div>
+              <button
+                type="button"
+                className="cd-preview-arrow"
+                onClick={() => cyclePreset(1)}
+                aria-label="下一个背景"
+              >
+                ›
+              </button>
+            </div>
+            <div className="cd-preview-dots">
+              {PREVIEW_PRESETS.map((preset, index) => (
+                <button
+                  type="button"
+                  key={preset.key}
+                  className={`cd-preview-dot ${index === presetIndex ? 'is-active' : ''}`}
+                  onClick={() => applyPreset(preset)}
+                  aria-label={preset.label}
+                  title={preset.label}
+                />
+              ))}
+            </div>
+          </div>
+
+          <div className="cd-config-panel">
+            <div className="cd-config-row">
+              <span className="cd-config-label">工作日</span>
+              <div className="cd-chips">
+                {WEEK_OPTIONS.map((item) => (
+                  <button
+                    type="button"
+                    key={item.value}
+                    className={`cd-chip ${settings.workdays.includes(item.value) ? 'is-active' : ''}`}
+                    onClick={() => toggleWorkday(item.value)}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  className={`cd-chip ${isWorkdayPreset ? 'is-active' : ''}`}
+                  onClick={setWorkdayPreset}
+                >
+                  工作日
+                </button>
+              </div>
+            </div>
+
+            <div className="cd-config-row">
+              <span className="cd-config-label">工作时间</span>
+              <div className="cd-time-box">
+                <ClockCircleOutlined />
+                <input
+                  type="time"
+                  value={settings.startTime}
+                  onChange={(event) => patchConfig({ work: { startTime: event.target.value } })}
+                  aria-label="上班时间"
+                />
+                <span>至</span>
+                <input
+                  type="time"
+                  value={settings.offTime}
+                  onChange={(event) => patchConfig({ work: { offTime: event.target.value } })}
+                  aria-label="下班时间"
+                />
+              </div>
+            </div>
+
+            <div className="cd-config-block">
+              <div className="cd-config-block-head">
+                <span className="cd-config-label">背景</span>
+                <div className="cd-bg-tabs">
+                  <button
+                    type="button"
+                    className={bgTab === 'color' ? 'is-active' : ''}
+                    onClick={() => setBgTab('color')}
+                  >
+                    颜色
+                  </button>
+                  <button
+                    type="button"
+                    className={bgTab === 'image' ? 'is-active' : ''}
+                    onClick={() => setBgTab('image')}
+                  >
+                    图片
+                  </button>
+                </div>
+              </div>
+
+              {bgTab === 'color' ? (
+                <div className="cd-swatches">
+                  {BG_COLORS.map((color) => {
+                    const active = settings.background.type !== 'image' && settings.background.color === color
+                    return (
+                      <button
+                        type="button"
+                        key={color || 'default'}
+                        className={`cd-swatch ${active ? 'is-active' : ''}`}
+                        style={{
+                          background: color || 'linear-gradient(135deg, #1f2937 0%, #1f2937 48%, #f8fafc 52%, #f8fafc 100%)',
+                        }}
+                        onClick={() => applyBackground({ type: 'color', color })}
+                        aria-label={color || '跟随主题'}
+                        title={color || '跟随主题'}
+                      />
+                    )
+                  })}
+                  <label className="cd-swatch cd-swatch-custom" title="自定义颜色">
+                    <input
+                      type="color"
+                      value={settings.background.color || '#1f3a5f'}
+                      onChange={(event) => applyBackground({ type: 'color', color: event.target.value })}
+                    />
+                  </label>
+                </div>
+              ) : (
+                <div className="cd-image-config">
+                  <div className="cd-image-row">
+                    <input
+                      className="cd-text-input"
+                      value={imageDraft}
+                      onChange={(event) => setImageDraft(event.target.value)}
+                      onKeyDown={(event) => {
+                        if (event.key === 'Enter') handleImageUrl()
+                      }}
+                      placeholder="粘贴在线图片地址（https://...）"
+                    />
+                    <button type="button" className="cd-small-btn" onClick={handleImageUrl}>
+                      应用
+                    </button>
+                  </div>
+                  <div className="cd-image-actions">
+                    <button type="button" className="cd-small-btn" onClick={() => fileRef.current?.click()}>
+                      <UploadOutlined /> 上传本地图片
+                    </button>
+                    {settings.background.image && (
+                      <button
+                        type="button"
+                        className="cd-link-btn"
+                        onClick={() => {
+                          applyBackground({ type: 'color', image: '' })
+                          setImageDraft('')
+                        }}
+                      >
+                        清除图片
+                      </button>
+                    )}
+                    <input ref={fileRef} type="file" accept="image/*" hidden onChange={handleUpload} />
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="cd-config-row">
+              <span className="cd-config-label">字体颜色</span>
+              <div className="cd-swatches">
+                {TEXT_COLORS.map((color) => (
+                  <button
+                    type="button"
+                    key={color || 'default'}
+                    className={`cd-swatch ${settings.textColor === color ? 'is-active' : ''}`}
+                    style={{
+                      background: color || 'linear-gradient(135deg, #111827 0%, #111827 48%, #ffffff 52%, #ffffff 100%)',
+                    }}
+                    onClick={() => patchConfig({ countdown: { textColor: color } })}
+                    aria-label={color || '跟随主题'}
+                    title={color || '跟随主题'}
+                  />
+                ))}
+                <label className="cd-swatch cd-swatch-custom" title="自定义字体颜色">
+                  <input
+                    type="color"
+                    value={settings.textColor || '#ffffff'}
+                    onChange={(event) => patchConfig({ countdown: { textColor: event.target.value } })}
+                  />
+                </label>
+              </div>
+            </div>
+
+            <div className="cd-config-row">
+              <span className="cd-config-label">字体</span>
+              <select
+                className="cd-select"
+                value={settings.font}
+                onChange={(event) => patchConfig({ countdown: { font: event.target.value } })}
+                aria-label="字体"
+              >
+                {FONT_OPTIONS.map((item) => (
+                  <option key={item.value} value={item.value}>
+                    {item.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="cd-config-row cd-config-row-wrap">
+              <span className="cd-config-label">
+                显示更多
+                <QuestionCircleOutlined
+                  className="cd-help-icon"
+                  title="选择要在倒计时下方显示的数据卡片"
+                />
+              </span>
+              <div className="cd-toggles">
+                {SHOW_OPTIONS.map((item) => (
+                  <button
+                    type="button"
+                    key={item.key}
+                    className={`cd-toggle ${settings.show[item.key] ? 'is-active' : ''}`}
+                    onClick={() => toggleShow(item.key)}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="cd-config-row">
+              <span className="cd-config-label">发薪日</span>
+              <div className="cd-inline">
+                <span>每月</span>
+                <select
+                  className="cd-select cd-select-sm"
+                  value={settings.payday}
+                  onChange={(event) => patchConfig({ work: { payday: Number(event.target.value) } })}
+                  aria-label="发薪日"
+                >
+                  {Array.from({ length: 31 }, (_, index) => index + 1).map((day) => (
+                    <option key={day} value={day}>
+                      {day}
+                    </option>
+                  ))}
+                </select>
+                <span>日</span>
+              </div>
+            </div>
+
+            <div className="cd-config-row">
+              <span className="cd-config-label">每天的收入</span>
+              <div className="cd-stepper">
+                <button
+                  type="button"
+                  onClick={() => changeDailyIncome(settings.dailyIncome - 1)}
+                  aria-label="减少每天收入"
+                >
+                  <MinusOutlined />
+                </button>
+                <input
+                  type="number"
+                  min="0"
+                  value={settings.dailyIncome}
+                  onChange={(event) => changeDailyIncome(Number(event.target.value) || 0)}
+                  aria-label="每天的收入"
+                />
+                <button
+                  type="button"
+                  onClick={() => changeDailyIncome(settings.dailyIncome + 1)}
+                  aria-label="增加每天收入"
+                >
+                  <PlusOutlined />
+                </button>
+              </div>
+            </div>
+
+            <button type="button" className="cd-done-btn" onClick={() => setOpen(false)}>
+              完成
+            </button>
+          </div>
         </div>
-        <div className="cd-tile">
-          <span>{model.term.name}</span>
-          <strong>
-            {model.term.days}
-            <em>天</em>
-          </strong>
-        </div>
-        <button type="button" className="cd-tile" onClick={() => onOpenSettings?.('widgets')} title="在设置中填写月薪">
-          <span>今天赚了</span>
-          <strong>
-            {model.income === null ? (
-              '未设置'
-            ) : (
-              <>
-                {MONEY.format(model.income)}
-                <em>¥</em>
-              </>
-            )}
-          </strong>
-        </button>
-      </div>
-    </Widget>
+      </Modal>
+    </>
   )
 }
