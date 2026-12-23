@@ -9,6 +9,7 @@ import Hero from './components/Hero'
 import WidgetBoard from './components/WidgetBoard'
 import SettingsDrawer from './components/SettingsDrawer'
 import { useConfig } from './store/ConfigContext'
+import { applyAccentPalette, normalizeThemeColor, resolveIsDark, useSystemDark } from './utils/theme'
 
 dayjs.locale('zh-cn')
 
@@ -16,18 +17,26 @@ export default function App() {
   const { config, update } = useConfig()
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [settingsTab, setSettingsTab] = useState('wallpaper')
+  const systemDark = useSystemDark()
 
   const openSettings = useCallback((tab = 'wallpaper') => {
     setSettingsTab(tab)
     setSettingsOpen(true)
   }, [])
 
-  const isDark = config.theme !== 'light'
+  // 跟随系统开关打开时，深浅色由系统偏好决定；否则以 config.theme 为准
+  const isDark = resolveIsDark(config.theme, config.followSystem, systemDark)
+  const themeColor = normalizeThemeColor(config.themeColor)
 
   // 让 Drawer、Modal 等 Portal 节点也能读取到主题变量
   useEffect(() => {
     document.body.dataset.theme = isDark ? 'dark' : 'light'
   }, [isDark])
+
+  // 主题色写到根元素：页面与 Portal 节点统一继承 --accent 系列变量
+  useEffect(() => {
+    applyAccentPalette(themeColor, isDark)
+  }, [themeColor, isDark])
 
   return (
     <AntConfigProvider
@@ -35,7 +44,7 @@ export default function App() {
       theme={{
         algorithm: isDark ? theme.darkAlgorithm : theme.defaultAlgorithm,
         token: {
-          colorPrimary: '#5b8cff',
+          colorPrimary: themeColor,
           borderRadius: 12,
           fontFamily:
             '-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif',
@@ -47,7 +56,7 @@ export default function App() {
       }}
     >
       <AntApp>
-        <div className="app" data-theme={config.theme} data-minimal={config.minimal ? 'true' : 'false'}>
+        <div className="app" data-theme={isDark ? 'dark' : 'light'} data-minimal={config.minimal ? 'true' : 'false'}>
           <Background />
           <div className="app-inner">
             <TopBar onOpenSettings={openSettings} />

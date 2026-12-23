@@ -126,6 +126,10 @@ export const CLOCK_FONTS = [
 /** 时钟预设颜色 */
 export const CLOCK_COLORS = ['#f7f9fc', '#111827', '#7aa2ff', '#ffd166', '#ff8fab', '#7ee0c0']
 
+/** 主题色预设（与设置面板主题色圆点一一对应，首个为默认值） */
+export const THEME_COLORS = ['#1681ff', '#fbbe23', '#fc4548', '#2ecc71', '#33c5c5', '#9b59b6', '#f1c40f', '#e67e22', '#e74c3c']
+export const DEFAULT_THEME_COLOR = THEME_COLORS[0]
+
 /** 默认书签 */
 const BOOKMARKS = [
   { id: 'b1', name: '百度', url: 'https://www.baidu.com', category: '常用' },
@@ -246,6 +250,8 @@ export function createDefaultConfig() {
   return {
     version: CONFIG_VERSION,
     theme: 'dark',
+    followSystem: false,
+    themeColor: DEFAULT_THEME_COLOR,
     wallpaper: { type: 'preset', presetKey: 'aurora', image: '', dim: 30, blur: 0 },
     search: { engine: 'baidu', history: [] },
     weather: { city: '北京' },

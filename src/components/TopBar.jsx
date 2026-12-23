@@ -1,10 +1,12 @@
 import { Tooltip } from 'antd'
 import { BgColorsOutlined, CompressOutlined, MoonOutlined, SettingOutlined, SunOutlined } from '@ant-design/icons'
 import { useConfig } from '../store/ConfigContext'
+import { resolveIsDark, useSystemDark } from '../utils/theme'
 
 export default function TopBar({ onOpenSettings }) {
   const { config, update } = useConfig()
-  const isDark = config.theme !== 'light'
+  const systemDark = useSystemDark()
+  const isDark = resolveIsDark(config.theme, config.followSystem, systemDark)
 
   return (
     <header className="topbar">
@@ -26,7 +28,8 @@ export default function TopBar({ onOpenSettings }) {
           <button
             type="button"
             className="icon-btn"
-            onClick={() => update({ theme: isDark ? 'light' : 'dark' })}
+            // 手动切换视为指定主题，同时关闭「跟随系统」，与设置抽屉里的外观选项保持一致
+            onClick={() => update({ theme: isDark ? 'light' : 'dark', followSystem: false })}
             aria-label="切换主题"
           >
             {isDark ? <SunOutlined /> : <MoonOutlined />}

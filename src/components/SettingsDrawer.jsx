@@ -11,7 +11,7 @@ import {
   ReloadOutlined,
   UploadOutlined,
 } from '@ant-design/icons'
-import { BOOKMARK_SHAPES, BOOKMARK_ICON_SIZE, CLOCK_COLORS, CLOCK_FONTS, SEARCH_ENGINES, SOLID_COLORS, WALLPAPERS, resolveBookmarkIconSize } from '../config/defaults'
+import { BOOKMARK_SHAPES, BOOKMARK_ICON_SIZE, CLOCK_COLORS, CLOCK_FONTS, SEARCH_ENGINES, SOLID_COLORS, THEME_COLORS, WALLPAPERS, resolveBookmarkIconSize } from '../config/defaults'
 import { WIDGETS } from '../config/widgets'
 import { useConfig } from '../store/ConfigContext'
 import {
@@ -26,11 +26,31 @@ import {
   storageUsage,
 } from '../utils/sync'
 import { readImageAsDataUrl, resolveWallpaperImageUrl } from '../utils/image'
+import { normalizeThemeColor, resolveIsDark, useSystemDark } from '../utils/theme'
+
+/** 外观卡片里的迷你预览：时间 + 搜索条 + 两排收藏图标，纯装饰不参与交互 */
+function AppearancePreview({ variant }) {
+  return (
+    <span className={`appearance-preview is-${variant}`} aria-hidden="true">
+      <span className="appearance-clock">11:32</span>
+      <span className="appearance-bar" />
+      <span className="appearance-grid">
+        {Array.from({ length: 12 }).map((_, index) => (
+          <i key={index} />
+        ))}
+      </span>
+    </span>
+  )
+}
 
 export default function SettingsDrawer({ open, tab, onTabChange, onClose }) {
   const { config, patchConfig, replaceConfig, resetConfig, storageError } = useConfig()
   const { message } = App.useApp()
-  const isDark = config.theme !== 'light'
+  const systemDark = useSystemDark()
+  const isDark = resolveIsDark(config.theme, config.followSystem, systemDark)
+  const themeColor = normalizeThemeColor(config.themeColor)
+  const activeTheme = isDark ? 'dark' : 'light'
+  const isPresetColor = THEME_COLORS.includes(themeColor)
   const imageRef = useRef(null)
   const fileRef = useRef(null)
   const [imageUrlDraft, setImageUrlDraft] = useState('')
@@ -180,20 +200,72 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose }) {
 
   const appearance = (
     <div className="settings-section">
+      <div className="setting-block appearance-block">
+        <div className="setting-head">
+          <span>外观</span>
+        </div>
+        <div className="appearance-options" role="group" aria-label="外观深浅色">
+          {[
+            { value: 'light', label: '浅色' },
+            { value: 'dark', label: '深色' },
+          ].map((item) => (
+            <button
+              type="button"
+              key={item.value}
+              className={`appearance-option ${activeTheme === item.value ? 'is-active' : ''}`}
+              aria-pressed={activeTheme === item.value}
+              // 手动点选卡片即指定深浅色，同时关闭「跟随系统」
+              onClick={() => patchConfig({ theme: item.value, followSystem: false })}
+            >
+              <AppearancePreview variant={item.value} />
+              <span className="appearance-label">{item.label}</span>
+            </button>
+          ))}
+        </div>
+        <div className="appearance-follow">
+          <span>跟随系统</span>
+          <Switch
+            size="small"
+            checked={Boolean(config.followSystem)}
+            onChange={(checked) => patchConfig({ followSystem: checked })}
+          />
+        </div>
+      </div>
+
       <div className="setting-block">
         <div className="setting-head">
-          <span>主题外观</span>
-          <small>深色适合大多数壁纸</small>
+          <span>主题色</span>
+          <small>{themeColor.toUpperCase()}</small>
         </div>
-        <Segmented
-          block
-          value={config.theme}
-          onChange={(value) => patchConfig({ theme: value })}
-          options={[
-            { label: '深色', value: 'dark' },
-            { label: '浅色', value: 'light' },
-          ]}
-        />
+        <div className="theme-colors" role="group" aria-label="主题色">
+          {THEME_COLORS.map((color) => {
+            const active = themeColor === color
+            return (
+              <button
+                type="button"
+                key={color}
+                className={`theme-color-dot ${active ? 'is-active' : ''}`}
+                style={{ '--dot-color': color }}
+                aria-label={`主题色 ${color}`}
+                aria-pressed={active}
+                onClick={() => patchConfig({ themeColor: color })}
+              />
+            )
+          })}
+          <label
+            className={`theme-color-custom ${isPresetColor ? '' : 'is-active'}`}
+            style={{ '--dot-color': themeColor }}
+            title="自定义主题色"
+          >
+            <span className="theme-color-ring" aria-hidden="true" />
+            <input
+              type="color"
+              value={themeColor}
+              aria-label="自定义主题色"
+              onChange={(event) => patchConfig({ themeColor: event.target.value })}
+            />
+          </label>
+        </div>
       </div>
 
       <div className="setting-block">
