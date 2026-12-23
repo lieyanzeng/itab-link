@@ -26,6 +26,7 @@ export default function Hero() {
     size = 100,
     font = 'system',
     color = '',
+    bold = false,
   } = clock
 
   const dateParts = []
@@ -41,7 +42,7 @@ export default function Hero() {
   const hour = hour24 ? now.getHours() : now.getHours() % 12 || 12
 
   return (
-    <section className={`hero ${color ? 'is-clock-custom' : ''}`} style={style}>
+    <section className={`hero ${color ? 'is-clock-custom' : ''} ${bold ? 'is-clock-bold' : ''}`} style={style}>
       <div className="clock" aria-label="当前时间">
         {!hour24 && <span className="clock-period">{now.getHours() < 12 ? '上午' : '下午'}</span>}
         <span>{pad(hour)}</span>

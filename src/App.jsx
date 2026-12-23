@@ -63,7 +63,7 @@ export default function App() {
             <TopBar onOpenSettings={openSettings} />
             <Hero />
             <div className="board-area">
-              <GroupBar />
+              <GroupBar onOpenSettings={openSettings} />
               <WidgetBoard onOpenSettings={openSettings} />
             </div>
             {config.showFooter !== false && (

@@ -264,7 +264,7 @@ export function createDefaultConfig() {
       show: { payday: true, friday: true, solarTerm: true, income: true },
       dailyIncome: 0,
     },
-    clock: { showDate: true, showWeek: true, showLunar: true, hour24: true, showSeconds: true, size: 100, font: 'system', color: '' },
+    clock: { showDate: true, showWeek: true, showLunar: true, hour24: true, showSeconds: true, size: 100, font: 'system', color: '', bold: false },
     bookmarks: BOOKMARKS,
     bookmarkStyle: { shape: 'soft', iconSize: BOOKMARK_ICON_SIZE.default },
     dock: { pinned: ['b1', 'b2', 'b6', 'b4'] },

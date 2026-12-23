@@ -552,6 +552,26 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose }) {
 
       <div className="setting-block">
         <div className="setting-head">
+          <span>时间加粗</span>
+          <small>作用于时间数字</small>
+        </div>
+        <div className="switch-list">
+          <div className="switch-row">
+            <div>
+              <strong>加粗显示</strong>
+              <small>关闭后恢复细体</small>
+            </div>
+            <Switch
+              size="small"
+              checked={Boolean(clock.bold)}
+              onChange={(checked) => patchConfig({ clock: { bold: checked } })}
+            />
+          </div>
+        </div>
+      </div>
+
+      <div className="setting-block">
+        <div className="setting-head">
           <span>时间字体</span>
           <small>作用于时间与日期</small>
         </div>

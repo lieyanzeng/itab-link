@@ -320,6 +320,17 @@ body[data-theme='light'] {
   color: var(--text-2);
 }
 
+/* 加粗模式：数字与冒号加粗，秒数与上下午文字同步提高字重 */
+.hero.is-clock-bold .clock,
+.hero.is-clock-bold .clock-colon {
+  font-weight: 700;
+}
+
+.hero.is-clock-bold .clock-seconds,
+.hero.is-clock-bold .clock-period {
+  font-weight: 600;
+}
+
 .clock-sub {
   margin-top: 12px;
   font-family: var(--clock-font, inherit);
