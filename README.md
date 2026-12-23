@@ -1,0 +1,134 @@
+# iTab · 新标签页（itab-newtab）
+
+纯前端的**小组件式新标签页 / 起始页**，可作普通网页运行，也可打包为 **Chrome MV3 扩展**接管浏览器新标签页。无后端、无账号、无路由，所有配置只保存在浏览器 localStorage，支持 JSON 导出导入、同步码与 WebDAV 云备份。
+
+基于 React 18 + Vite 5 + antd 5 构建。
+
+## 功能特性
+
+### 搜索直达
+- 内置 7 个搜索引擎：百度、Bing、Google、知乎、B 站、GitHub、淘宝，顶部一键切换
+- 支持**自定义搜索引擎**：用 `%s` 作为关键词占位符（如 `https://www.bing.com/search?q=%s`），可增删改、校验、设为默认
+- 离线联想词 / 搜索历史
+
+### 小组件看板（10 个小组件）
+天气、热搜榜、倒计时（下班 / 节日 / 纪念日等）、旧历（农历 / 节气 / 宜忌）、图标 Dock、网页收藏、日历、备忘录、快捷操作、世界时钟。
+
+- 拖拽排序、右键改尺寸（8 种尺寸档位，含通栏一行）、显示 / 隐藏
+- 每个小组件包在统一卡片外壳中，按尺寸自动裁剪展示内容
+- 面板可放置自定义图标卡片（网址 / 文字 / Emoji / 上传图标）
+
+### 多分组看板
+- 屏幕右侧边缘悬浮**分组栏**：新增、重命名、换图标、删除分组（至少保留 1 个），新增时可复制当前分组布局
+- 每个分组独立保存自己的小组件布局、图标卡片与显隐设置
+- 在看板上滚动鼠标滚轮即可切换分组
+
+### 外观与个性化
+- 深色 / 浅色主题，支持**跟随系统**；9 种预设**主题色** + 自定义取色，CSS 与 antd 控件同步生效
+- 壁纸：内置渐变、纯色、自定义图片上传（自动压缩到 1920px 宽），支持遮罩与模糊；粘贴 Bing 缩略图链接自动改用高清图
+- 时钟字体 / 颜色 / 字号 / 加粗、日期组成等详细开关
+- 收藏图标形状（圆角 / 圆形 / 方形）与大小（30–50px）可调
+- 极简模式、页脚开关、响应式布局
+
+### 添加图标中心
+- 「添加图标」弹窗三页：小组件（重新添加隐藏的小组件）、网址导航（内置分类推荐站点一键添加）、自定义图标
+
+### 数据备份与迁移
+- 导出 / 导入 JSON 配置文件
+- 生成 `ITAB1-` 同步码，复制到另一台设备即可恢复
+- WebDAV 云备份 / 恢复（需支持 CORS 的 WebDAV 服务，如 Alist 等；坚果云等无 CORS 头的服务无法纯浏览器直连）
+- 旧版本配置（顶层 `boardIcons` / `layout` / `widgets`）会自动迁移进默认「主页」分组
+
+### Chrome 扩展
+- Manifest V3，`chrome_url_overrides.newtab` 接管新标签页
+- 点击扩展图标可随时打开 iTab 新标签页
+- 一键打包并自动校验 manifest、资源文件、图标尺寸、相对路径与 `eval` 禁用
+
+## 技术栈
+
+| 技术 | 说明 |
+| --- | --- |
+| React 18 | 函数组件 + Hooks，无路由 / 无第三方状态库 |
+| antd 5 + @ant-design/icons | 表单、弹窗、抽屉、时间选择等 UI 控件与主题接线 |
+| dayjs | 日期格式化与计算（zh-cn） |
+| Vite 5 | 开发服务器与构建（`base: './'`，兼容扩展环境） |
+| 原生浏览器 API | `fetch`、`matchMedia`、`Intl`、Canvas、CustomEvent 等 |
+| Node 标准库 | `scripts/` 打包与图标生成脚本，无第三方依赖 |
+
+## 快速开始
+
+环境要求：Node.js 18+、npm（开发环境实测 Node 22）。
+
+```powershell
+npm install
+npm run dev       # 开发服务器 http://localhost:5178
+npm run build     # 生产构建，产物在 dist/
+npm run preview   # 预览构建产物 http://localhost:4173
+npm run build:ext # 构建 + 校验 + 打包 Chrome 扩展 → release/itab-newtab-chrome-v{version}.zip
+```
+
+其他脚本：
+
+```powershell
+node scripts/pack-extension.mjs --skip-build   # 跳过构建，仅校验 dist 并打包
+node scripts/build-icons.mjs                   # 重新生成 public/icons/icon{16,32,48,128}.png
+```
+
+### 脚本一览
+
+| 命令 | 作用 |
+| --- | --- |
+| `npm run dev` | 启动 Vite 开发服务器（端口 5178，`host: 0.0.0.0`） |
+| `npm run build` | 生产构建到 `dist/` |
+| `npm run preview` | 预览 `dist/`（端口 4173） |
+| `npm run build:ext` | 执行构建、扩展校验并生成发布 zip，版本号取自 `package.json` |
+
+## 安装为 Chrome 扩展
+
+1. 执行 `npm run build` 或 `npm run build:ext`，得到 `dist/` 目录（或解压 `release/` 下的 zip）。
+2. 打开 `chrome://extensions`（Edge 为 `edge://extensions`），开启右上角「开发者模式」。
+3. 点击「加载已解压的扩展程序」，选择 `dist/` 目录（或解压后的目录）。
+4. 新建标签页即进入 iTab；也可点击工具栏中的扩展图标打开。
+
+> `public/manifest.json` 声明了 `http://*/*` 与 `https://*/*` 的主机权限，用于天气请求、站点 favicon 与 WebDAV 备份。修改 `package.json` 的 `version` 时需同步 `public/manifest.json` 的 `version`，打包脚本会校验两者一致。
+
+## 项目结构
+
+```
+itab-link/
+├─ public/                 # 扩展静态资源：manifest.json、background.js、icons/
+├─ scripts/                # build-icons.mjs（生成图标）、pack-extension.mjs（扩展校验与打包）
+├─ release/                # 扩展打包产物（zip）
+├─ src/
+│  ├─ components/          # 页面与共享组件（SettingsDrawer、WidgetBoard、GroupBar、AddIconDialog 等）
+│  │  └─ widgets/          # 10 个小组件（Weather / HotList / Countdown / Almanac / Dock / Bookmarks / Calendar / Memo / QuickActions / WorldClock）
+│  ├─ config/              # defaults.js 默认配置、widgets.js 小组件注册表与尺寸预设、icons.js、sites.js 推荐站点目录
+│  ├─ services/            # weather.js（Open-Meteo 天气）、almanac.js（农历 / 节气 / 黄历纯计算）
+│  ├─ store/               # ConfigContext.jsx 全局配置 Context（加载 / 迁移 / 持久化）
+│  ├─ styles/              # global.css、widgets.css
+│  ├─ utils/               # sync（导入导出 / 同步码 / WebDAV）、groups（分组）、theme（主题色 / 跟随系统）、searchEngines、widgetSize、format、image、events
+│  ├─ App.jsx              # 页面骨架、主题与主题色接线
+│  └─ main.jsx             # 入口
+├─ index.html
+├─ vite.config.js
+└─ package.json
+```
+
+## 数据存储与隐私
+
+- 所有配置（布局、小组件设置、书签、壁纸、备忘录、分组等）保存在当前浏览器的 localStorage，键名 `itab.newtab.config.v1`，不会上传到任何服务器。
+- 外部请求仅发生在：天气（Open-Meteo，公共免费接口，无密钥）、站点图标（Google s2 favicon）、以及你主动配置的 WebDAV 服务。
+- 热搜榜为内置示例数据，可离线展示。
+- JSON 导出与同步码会自动剥离壁纸条目与 WebDAV 密码；云端备份文件保留在你自己配置的 WebDAV 目录（`itab/itab-config.json`）。
+- 大图（壁纸、自定义图标、倒计时背景）以 dataURL 形式存于 localStorage，接近容量上限时会提示「本地存储空间不足」，建议压缩图片或导出备份。
+
+## 开发说明
+
+- 本项目目前**没有** ESLint / Prettier 配置与自动化测试；改动后请至少执行 `npm run build` 并手动回归主要功能。
+- 代码风格约定：2 空格缩进、单引号、无分号、LF 换行；注释与 UI 文案使用中文；组件文件 PascalCase 且默认导出 `export default function Xxx`。
+- 新增小组件需同时登记三处：`src/components/widgets/XxxWidget.jsx`（套 `Widget` 外壳并实现 `xxxPlan(size)`）、`src/config/widgets.js` 的 `WIDGETS`、`src/components/WidgetBoard.jsx` 的 `NODES`。
+- 架构约定、复用模式与风险清单见本地工作记忆 `.workbuddy/memory/PROJECT_ARCHITECTURE.md`（`.workbuddy/` 不入库，仅在本机生效）。
+
+## 开源协议
+
+暂无 License 文件。
