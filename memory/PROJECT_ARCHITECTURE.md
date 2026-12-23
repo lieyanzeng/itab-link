@@ -1,3 +1,5 @@
+> ⚠️ 历史版本（2026-12-22）：最新架构记忆已迁移至 `D:\project\person\itab-link\.workbuddy\memory\PROJECT_ARCHITECTURE.md`，本文件仅保留作历史参考，行号/行数可能与当前代码不一致。
+>
 > 项目: itab-newtab（iTab · 小组件式新标签页）
 > 生成时间: 2026-12-22
 > 上次校验: 2026-12-22（第三次校验，覆盖 6bfc742 之后 10 个功能提交；规模与行数按新扫描刷新）

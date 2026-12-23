@@ -1,5 +1,7 @@
 # MEMORY
 
+> ⚠️ 历史索引（2026-12-22）：最新架构记忆见 `.workbuddy/memory/MEMORY.md` 与 `.workbuddy/memory/PROJECT_ARCHITECTURE.md`，本文件仅保留作历史参考。
+
 ## itab-newtab（iTab · 新标签页）
 
 - 架构记忆: D:\project\person\itab-link\memory\PROJECT_ARCHITECTURE.md
