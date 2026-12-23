@@ -1274,6 +1274,7 @@ body[data-theme='light'] .dp-chip {
 .world-item {
   display: flex;
   flex-direction: column;
+  justify-content: center;
   gap: 1px;
   padding: 9px 11px;
   border-radius: 13px;
@@ -3793,13 +3794,14 @@ body[data-theme='dark'] .cd-config .cd-time-box .ant-picker.cd-time-range .ant-p
   font-size: 15px;
 }
 
-/* 单列窄卡：压缩内边距，纵向塞下三座城市 */
+/* 单列窄卡：压缩内边距并居中，纵向塞下三座城市 */
 .world-widget.is-cols-1 .world-item {
-  padding: 4px 8px;
+  align-items: center;
+  padding: 4px 2px;
 }
 
 .world-widget.is-cols-1 .world-time {
-  font-size: 16px;
+  font-size: 14px;
 }
 
 /* 矮宽卡：四座城市两行排布，收紧内边距避免第二行溢出 */
@@ -3920,14 +3922,20 @@ body[data-theme='dark'] .cd-config .cd-time-box .ant-picker.cd-time-range .ant-p
   line-height: 1.2;
 }
 
-/* 2x3 窄列高卡：四个带说明按钮收紧上下内边距 */
+/* 2x3 窄列高卡：四个仅标题按钮收紧上下内边距 */
 .widget.is-2x3 .quick-btn {
-  padding: 4px 9px;
+  padding: 8px 9px;
 }
 
 /* 4x2 矮宽卡：两行两列按钮收紧内边距 */
 .widget.is-4x2 .quick-btn {
   padding: 6px 9px;
+}
+
+/* 4x3 / 6x3 宽卡：两行按钮等分剩余高度，避免底部大片留白 */
+.widget.is-4x3 .quick-grid,
+.widget.is-6x3 .quick-grid {
+  grid-auto-rows: 1fr;
 }
 
 

@@ -23,7 +23,7 @@ function quickPlan(size) {
     return { ...base, title: false, hint: false, foot: false, buttons: 3, columns: 3, desc: false, text: false }
   }
   if (cols <= 2 && rows <= 2) return { ...base, hint: false, foot: false, columns: 2, desc: false }
-  if (cols <= 2) return { ...base, hint: false, foot: false, columns: 1, desc: true }
+  if (cols <= 2) return { ...base, hint: false, foot: false, columns: 1, desc: false }
   if (rows <= 2) return { ...base, foot: false, columns: 2 }
   return base
 }

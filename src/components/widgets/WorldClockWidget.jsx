@@ -29,9 +29,9 @@ function offsetIn(zone, date = new Date()) {
 function worldPlan(size) {
   const cols = size?.cols ?? 6
   const rows = size?.rows ?? 3
-  const base = { cities: 4, city: true, offset: true, day: true, title: true, hint: true, columns: 4 }
+  const base = { cities: 4, city: true, offset: true, day: true, title: true, hint: true, columns: 2 }
   /** 旧配置的「通栏一行」（cols 12 / rows 1）实际高度充足，四座城市排成一行 */
-  if (rows <= 1 && cols >= 5) return base
+  if (rows <= 1 && cols >= 5) return { ...base, columns: 4 }
   if (cols <= 1 && rows <= 1) {
     return { ...base, cities: 1, city: false, offset: false, day: false, title: false, hint: false, columns: 1 }
   }
@@ -46,7 +46,6 @@ function worldPlan(size) {
   }
   if (cols <= 2) return { ...base, cities: 4, offset: false, day: true, columns: 2 }
   if (rows <= 2) return { ...base, cities: 4, offset: false, day: false, columns: 2 }
-  if (cols <= 4) return { ...base, cities: 4, columns: 2 }
   return base
 }
 

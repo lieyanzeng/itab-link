@@ -32,7 +32,7 @@ function bookmarkPlan(size) {
     return { ...base, count: false, chips: false, columns: 2, items: 6, names: true, iconSize: 36 }
   }
   if (rows <= 2) {
-    return { ...base, columns: 5, items: 5, names: true, iconSize: 36, chipLimit: 5 }
+    return { ...base, columns: 4, items: 4, names: true, iconSize: 36, chipLimit: 5 }
   }
   if (cols <= 4) return { ...base, columns: 4, items: 8 }
   return { ...base, columns: 6, items: 12 }
