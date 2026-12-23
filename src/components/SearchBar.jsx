@@ -12,6 +12,7 @@ function SearchBar({ onOpenSettings }) {
   const { config, patchConfig } = useConfig()
   const [value, setValue] = useState('')
   const [focused, setFocused] = useState(false)
+  const [engineOpen, setEngineOpen] = useState(false)
   const [activeIndex, setActiveIndex] = useState(-1)
   const inputRef = useRef(null)
 
@@ -96,9 +97,15 @@ function SearchBar({ onOpenSettings }) {
     <div className="search-wrap">
       <div className={`search-box ${focused ? 'is-focused' : ''}`}>
         <Dropdown
+          open={engineOpen}
+          onOpenChange={setEngineOpen}
           menu={{
             items: menuItems,
-            onClick: ({ key }) => (key === ENGINE_MANAGE_KEY ? onOpenSettings?.('search') : switchEngine(key)),
+            onClick: ({ key }) => {
+              setEngineOpen(false)
+              if (key === ENGINE_MANAGE_KEY) onOpenSettings?.('search')
+              else switchEngine(key)
+            },
             selectedKeys: [engine.key],
           }}
           trigger={['click']}

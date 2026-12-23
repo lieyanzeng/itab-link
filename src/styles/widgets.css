@@ -3895,7 +3895,8 @@ body[data-theme='dark'] .cd-config .cd-time-box .ant-picker.cd-time-range .ant-p
 /* 搜索框：胶囊样式，深浅色共用卡片变量 */
 .memo-widget .memo-search.ant-input-affix-wrapper,
 .memo-modal .memo-search.ant-input-affix-wrapper {
-  flex: 1;
+  flex: none;
+  width: 100%;
   min-width: 0;
   height: 26px;
   padding: 0 8px;
@@ -3906,6 +3907,13 @@ body[data-theme='dark'] .cd-config .cd-time-box .ant-picker.cd-time-range .ant-p
   color: var(--text-1);
   font-size: 11px;
   transition: border-color 0.18s ease, background 0.18s ease;
+}
+
+/* 侧栏里搜索框与新建按钮同一行：搜索框占据剩余宽度 */
+.memo-widget .memo-side-head .memo-search.ant-input-affix-wrapper,
+.memo-modal .memo-side-head .memo-search.ant-input-affix-wrapper {
+  flex: 1 1 auto;
+  width: auto;
 }
 
 .memo-widget .memo-search.ant-input-affix-wrapper:hover,
@@ -4228,9 +4236,15 @@ body[data-theme='dark'] .cd-config .cd-time-box .ant-picker.cd-time-range .ant-p
   overflow: hidden;
   border: 1px solid var(--card-border);
   border-radius: 20px;
-  background: var(--panel-bg);
+  /* 弹窗挂在 body 下，--panel-bg 带透明度会透出底页，这里用实色背景 */
+  background: #171b24;
   box-shadow: 0 34px 80px -28px rgba(0, 0, 0, 0.55);
   color: var(--text-1);
+}
+
+body[data-theme='light'] .memo-modal .ant-modal-content {
+  background: #ffffff;
+  border-color: rgba(17, 24, 39, 0.08);
 }
 
 .memo-modal .ant-modal-header {
