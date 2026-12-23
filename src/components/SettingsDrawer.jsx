@@ -655,7 +655,7 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose }) {
           <span>搜索提示</span>
         </div>
         <p className="setting-tip">
-          输入关键词后回车，将在新页面打开对应引擎的结果；直接输入网址（如 github.com）会直达目标站点。
+          输入关键词后回车，将跳转到对应引擎的搜索结果页；直接输入网址（如 github.com）会直达目标站点。
         </p>
       </div>
     </div>
