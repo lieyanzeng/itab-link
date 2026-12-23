@@ -8,19 +8,22 @@ import { emit } from '../../utils/events'
 
 /**
  * 布局 → 内容计划：
- * 极小卡只留「添加图标」，小卡补上书签管理，窄卡再补分类文件夹与固定站点，
- * 宽卡展示全部；窄卡同时隐藏图标下的名称。
+ * 极小卡只留「添加图标」；窄卡隐藏名称并压缩图标，用无名称宫格提高容量；
+ * 宽高卡保留名称，按可容纳的行列数裁剪文件夹与固定站点。
  */
 function dockPlan(size) {
   const cols = size?.cols ?? 6
   const rows = size?.rows ?? 3
   const base = { names: true, manage: true, folders: 99, cloud: true, pinned: 99, addFirst: false }
+  /** 旧配置的「通栏一行」（cols 12 / rows 1）实际高度充足，按宽卡展示全部 */
+  if (rows <= 1 && cols >= 5) return base
   if (cols <= 1 && rows <= 1) return { ...base, names: false, manage: false, folders: 0, cloud: false, pinned: 0, addFirst: true }
+  if (cols <= 1) return { ...base, names: false, folders: 1, cloud: false, pinned: 0, addFirst: true }
   if (rows <= 1) return { ...base, names: false, folders: 0, cloud: false, pinned: 0, addFirst: true }
-  if (cols <= 1) return { ...base, names: false, folders: 0, cloud: false, pinned: 0, addFirst: true }
-  if (cols <= 2 && rows <= 2) return { ...base, manage: false, folders: 2, cloud: false, pinned: 0, addFirst: true }
-  if (cols <= 2) return { ...base, folders: 2, pinned: 2 }
-  if (rows <= 2) return { ...base, folders: 3, pinned: 3 }
+  if (cols <= 2 && rows <= 2) return { ...base, names: false, folders: 2, pinned: 1 }
+  if (cols <= 2) return { ...base, names: false, folders: 3, pinned: 2 }
+  if (rows <= 2) return { ...base, names: false, pinned: 3 }
+  if (cols <= 4) return { ...base, folders: 2, pinned: 1 }
   return base
 }
 

@@ -9,18 +9,33 @@ import { useConfig } from '../../store/ConfigContext'
 import { resolveBookmarkIconSize, resolveBookmarkRadius } from '../../config/defaults'
 import { on } from '../../utils/events'
 
-/** 布局 → 内容计划：窄卡减少图标列数并隐藏分类胶囊 */
+/** 布局 → 内容计划：按卡片可容纳的行列数决定标题、分类、图标列数与条目上限 */
 function bookmarkPlan(size) {
   const cols = size?.cols ?? 4
   const rows = size?.rows ?? 3
-  const base = { columns: 4, chips: true, title: true, count: true, items: 99 }
-  if (cols <= 1 && rows <= 1) return { ...base, columns: 1, chips: false, title: false, count: false, items: 2 }
-  if (cols <= 1) return { ...base, columns: 2, chips: false, title: false, count: false, items: 4 }
-  if (rows <= 1) return { ...base, columns: 3, chips: false, items: 6 }
-  if (cols <= 2 && rows <= 2) return { ...base, columns: 3, items: 9, chipLimit: 4 }
-  if (cols <= 2) return { ...base, columns: 3, items: 12, chipLimit: 4 }
-  if (rows <= 2) return { ...base, items: 12, chipLimit: 5 }
-  return base
+  const base = { title: true, count: true, add: true, chips: true, columns: 4, items: 8, names: true, iconSize: null, chipLimit: 99 }
+  /** 旧配置的「通栏一行」（cols 12 / rows 1）实际高度充足，按宽卡通栏图标墙展示 */
+  if (rows <= 1 && cols >= 5) return { ...base, columns: 6, items: 12 }
+  if (cols <= 1 && rows <= 1) {
+    return { ...base, title: false, count: false, add: false, chips: false, columns: 1, items: 1, names: false, iconSize: 34 }
+  }
+  if (cols <= 1) {
+    return { ...base, title: false, count: false, add: false, chips: false, columns: 1, items: 3, names: false, iconSize: 34 }
+  }
+  if (rows <= 1) {
+    return { ...base, title: false, count: false, add: false, chips: false, columns: 3, items: 3, names: false, iconSize: 36 }
+  }
+  if (cols <= 2 && rows <= 2) {
+    return { ...base, count: false, chips: false, columns: 3, items: 6, names: false, iconSize: 32 }
+  }
+  if (cols <= 2) {
+    return { ...base, count: false, chips: false, columns: 2, items: 6, names: true, iconSize: 36 }
+  }
+  if (rows <= 2) {
+    return { ...base, columns: 5, items: 5, names: true, iconSize: 36, chipLimit: 5 }
+  }
+  if (cols <= 4) return { ...base, columns: 4, items: 8 }
+  return { ...base, columns: 6, items: 12 }
 }
 
 export default function BookmarksWidget({ delay, size }) {
@@ -39,7 +54,7 @@ export default function BookmarksWidget({ delay, size }) {
   const bookmarkStyle = config.bookmarkStyle || {}
   const iconVars = {
     '--bm-radius': resolveBookmarkRadius(bookmarkStyle),
-    '--bm-size': `${resolveBookmarkIconSize(bookmarkStyle)}px`,
+    '--bm-size': `${plan.iconSize ?? resolveBookmarkIconSize(bookmarkStyle)}px`,
   }
 
   const categories = useMemo(
@@ -152,16 +167,20 @@ export default function BookmarksWidget({ delay, size }) {
       delay={delay}
       size={size}
       extra={
-        <>
-          {plan.count && (
-            <span className="widget-count">
-              {list.length} / {bookmarks.length}
-            </span>
-          )}
-          <button type="button" className="widget-add" onClick={openCreate} aria-label="添加收藏">
-            <PlusOutlined />
-          </button>
-        </>
+        plan.count || plan.add ? (
+          <>
+            {plan.count && (
+              <span className="widget-count">
+                {list.length} / {bookmarks.length}
+              </span>
+            )}
+            {plan.add && (
+              <button type="button" className="widget-add" onClick={openCreate} aria-label="添加收藏">
+                <PlusOutlined />
+              </button>
+            )}
+          </>
+        ) : null
       }
     >
       {plan.chips && (
@@ -197,7 +216,7 @@ export default function BookmarksWidget({ delay, size }) {
             }}
           >
             <BookmarkIcon key={iconSignature(item.icon, item.url)} item={item} />
-            <span className="bm-name">{item.name}</span>
+            {plan.names && <span className="bm-name">{item.name}</span>}
           </a>
         ))}
         {!list.length && <p className="bm-empty">还没有收藏，点右上角 + 添加常用网站</p>}

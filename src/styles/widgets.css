@@ -148,6 +148,7 @@
   font-size: 11px;
   color: var(--text-3);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .widget-add {
@@ -3772,10 +3773,15 @@ body[data-theme='dark'] .cd-config .cd-time-box .ant-picker.cd-time-range .ant-p
 /* ---- 世界时钟 ---- */
 .world-widget.is-cols-1 .world-grid {
   grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
 }
 
 .world-widget.is-cols-2 .world-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.world-widget.is-cols-4 .world-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
 /* 窄卡时区信息让位给时间 */
@@ -3787,16 +3793,35 @@ body[data-theme='dark'] .cd-config .cd-time-box .ant-picker.cd-time-range .ant-p
   font-size: 15px;
 }
 
-/* 单列窄卡：只留时间 */
+/* 单列窄卡：压缩内边距，纵向塞下三座城市 */
 .world-widget.is-cols-1 .world-item {
-  padding: 6px 8px;
+  padding: 4px 8px;
 }
 
 .world-widget.is-cols-1 .world-time {
   font-size: 16px;
 }
 
+/* 矮宽卡：四座城市两行排布，收紧内边距避免第二行溢出 */
+.widget.is-4x2 .world-item {
+  padding: 6px 8px;
+}
+
+/* 通栏宽卡：四座城市并排一行，字号略收避免挤压 */
+.world-widget.is-cols-4 .world-item {
+  padding: 8px 10px;
+}
+
+.world-widget.is-cols-4 .world-time {
+  font-size: 18px;
+}
+
 /* ---- 图标 Dock：窄卡只留图标并缩小 ---- */
+.dock-widget.is-narrow .dock-row {
+  padding-left: 0;
+  padding-right: 0;
+}
+
 .dock-widget.is-narrow .dock-item {
   width: 44px;
 }
@@ -3814,6 +3839,25 @@ body[data-theme='dark'] .cd-config .cd-time-box .ant-picker.cd-time-range .ant-p
 /* ---- 网页收藏 ---- */
 .widget.is-xs .bm-name {
   font-size: 10.5px;
+}
+
+/* 紧凑布局：缩小图标格内边距，保证小图标与名称不溢出 */
+.widget.is-1x1 .bm-item,
+.widget.is-2x1 .bm-item,
+.widget.is-1x2 .bm-item {
+  padding: 2px;
+}
+
+.widget.is-2x2 .bm-item,
+.widget.is-2x3 .bm-item {
+  padding: 4px 2px;
+}
+
+/* 宽卡两行图标墙：收紧条目内边距，让两行 48px 图标完整落在卡片内 */
+.widget.is-4x3 .bm-item,
+.widget.is-6x3 .bm-item {
+  gap: 4px;
+  padding: 4px 6px 2px;
 }
 
 /* ---- 快捷操作 ---- */
@@ -3838,18 +3882,52 @@ body[data-theme='dark'] .cd-config .cd-time-box .ant-picker.cd-time-range .ant-p
   font-size: 11px;
 }
 
-.widget.is-xs .quick-text em {
-  display: none;
+/* 单行/单格极窄卡：按钮垂直居中，避免顶部悬空 */
+.widget.is-1x1 .quick-grid,
+.widget.is-2x1 .quick-grid,
+.widget.is-1x2 .quick-grid {
+  align-content: center;
 }
 
-.widget.is-1x1 .quick-text {
-  display: none;
+.widget.is-1x2 .quick-grid {
+  gap: 4px;
 }
 
-/* 窄列高卡：四个按钮收紧间距 */
-.widget.is-2x3 .quick-btn,
 .widget.is-1x2 .quick-btn {
-  padding: 7px 9px;
+  gap: 0;
+  padding: 4px;
+}
+
+/* 2x2：两列宫格，图标在上、标题居中（说明文字由 plan 隐藏） */
+.widget.is-2x2 .quick-btn {
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 4px;
+  text-align: center;
+}
+
+.widget.is-2x2 .quick-icon {
+  width: 24px;
+  height: 24px;
+  font-size: 11px;
+}
+
+.widget.is-2x2 .quick-text {
+  align-items: center;
+}
+
+.widget.is-2x2 .quick-text strong {
+  line-height: 1.2;
+}
+
+/* 2x3 窄列高卡：四个带说明按钮收紧上下内边距 */
+.widget.is-2x3 .quick-btn {
+  padding: 4px 9px;
+}
+
+/* 4x2 矮宽卡：两行两列按钮收紧内边距 */
+.widget.is-4x2 .quick-btn {
+  padding: 6px 9px;
 }
 
 

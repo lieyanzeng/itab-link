@@ -6,16 +6,25 @@ import Widget from '../Widget'
 import { useConfig } from '../../store/ConfigContext'
 import { downloadConfig, readConfigFile } from '../../utils/sync'
 
-/** 布局 → 内容计划：窄卡只留最常用的操作，并隐藏底部设备信息 */
+/** 布局 → 内容计划：按卡片可容纳的行列数决定标题、按钮数量、列数与说明文字 */
 function quickPlan(size) {
   const cols = size?.cols ?? 4
   const rows = size?.rows ?? 3
-  const base = { buttons: 4, foot: true, title: true }
-  if (cols <= 1 && rows <= 1) return { ...base, buttons: 1, foot: false, title: false }
-  if (cols <= 1) return { ...base, buttons: 2, foot: false, title: false }
-  if (rows <= 1) return { ...base, buttons: 2, foot: false, title: false }
-  if (cols <= 2 && rows <= 2) return { ...base, buttons: 2, title: false, foot: false }
-  if (cols <= 2) return { ...base, title: false, foot: false }
+  const base = { title: true, hint: true, foot: true, buttons: 4, columns: 2, desc: true, text: true }
+  /** 旧配置的「通栏一行」（cols 12 / rows 1）实际高度充足，四个按钮排成一行 */
+  if (rows <= 1 && cols >= 5) return { ...base, columns: 4, desc: false, foot: false }
+  if (cols <= 1 && rows <= 1) {
+    return { ...base, title: false, hint: false, foot: false, buttons: 1, columns: 1, desc: false, text: false }
+  }
+  if (cols <= 1) {
+    return { ...base, title: false, hint: false, foot: false, buttons: 4, columns: 1, desc: false, text: false }
+  }
+  if (rows <= 1) {
+    return { ...base, title: false, hint: false, foot: false, buttons: 3, columns: 3, desc: false, text: false }
+  }
+  if (cols <= 2 && rows <= 2) return { ...base, hint: false, foot: false, columns: 2, desc: false }
+  if (cols <= 2) return { ...base, hint: false, foot: false, columns: 1, desc: true }
+  if (rows <= 2) return { ...base, foot: false, columns: 2 }
   return base
 }
 
@@ -81,16 +90,28 @@ export default function QuickActionsWidget({ delay, size, onOpenSettings }) {
       title={plan.title ? '快捷操作' : ''}
       delay={delay}
       size={size}
-      extra={<span className="widget-hint">本地优先</span>}
+      extra={plan.hint ? <span className="widget-hint">本地优先</span> : null}
     >
-      <div className="quick-grid">
+      <div
+        className="quick-grid"
+        style={{ gridTemplateColumns: `repeat(${plan.columns}, minmax(0, 1fr))` }}
+      >
         {actions.slice(0, plan.buttons).map((action) => (
-          <button type="button" key={action.key} className="quick-btn" onClick={action.onClick}>
+          <button
+            type="button"
+            key={action.key}
+            className="quick-btn"
+            title={action.title}
+            aria-label={action.title}
+            onClick={action.onClick}
+          >
             <span className="quick-icon">{action.icon}</span>
-            <span className="quick-text">
-              <strong>{action.title}</strong>
-              <em>{action.desc}</em>
-            </span>
+            {plan.text && (
+              <span className="quick-text">
+                <strong>{action.title}</strong>
+                {plan.desc && <em>{action.desc}</em>}
+              </span>
+            )}
           </button>
         ))}
       </div>
