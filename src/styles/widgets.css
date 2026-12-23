@@ -3554,6 +3554,32 @@ body[data-theme='dark'] .cd-config .cd-time-box .ant-picker.cd-time-range .ant-p
   font-size: 11.5px;
 }
 
+/* 1x2：收紧单列榜单条目，5 条标题完整展示 */
+.widget.is-1x2 .hot-item a {
+  padding: 3px 4px;
+}
+
+/* 2x2：收紧条目高度以容纳 4 条榜单 */
+.widget.is-2x2 .hot-item a {
+  padding: 3px 8px;
+}
+
+/* 2x3：收紧条目高度以容纳 7 条榜单 */
+.widget.is-2x3 .hot-item a {
+  padding: 4px 8px;
+}
+
+/* 4x2：单行平台胶囊 + 三条紧凑榜单 */
+.widget.is-4x2 .hot-item a {
+  padding: 2px 8px;
+}
+
+/* 4x3 / 6x3：收紧条目，完整展示 6 条榜单 */
+.widget.is-4x3 .hot-item a,
+.widget.is-6x3 .hot-item a {
+  padding: 3px 8px;
+}
+
 /* ---- 下班倒计时 ---- */
 .widget.is-xs .cd-value {
   font-size: 20px;
@@ -3755,6 +3781,76 @@ body[data-theme='dark'] .cd-config .cd-time-box .ant-picker.cd-time-range .ant-p
   width: 100%;
   font-size: 9.5px;
   text-align: center;
+}
+
+/* 1x1 今日视图：仅保留日期数字 */
+.widget.is-1x1 .cal-today {
+  gap: 0;
+}
+
+.widget.is-1x1 .cal-today-day {
+  font-size: 30px;
+}
+
+/* 2x1 今日视图：日期数字 + 年月星期 + 农历横向排布 */
+.widget.is-2x1 .cal-today {
+  flex-direction: row;
+  gap: 6px;
+}
+
+.widget.is-2x1 .cal-today-day {
+  font-size: 34px;
+}
+
+.widget.is-2x1 .cal-today-meta {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  font-size: 10px;
+  line-height: 1.3;
+}
+
+.widget.is-2x1 .cal-today-sub {
+  font-size: 10px;
+}
+
+/* 1x2 纵向周视图：压缩行高与列宽，完整展示七天 */
+.widget.is-1x2 .cal-week-list {
+  gap: 2px;
+}
+
+.widget.is-1x2 .cal-week-row {
+  gap: 3px;
+  padding: 1px 2px;
+}
+
+.widget.is-1x2 .cal-week-name {
+  width: auto;
+  font-size: 9.5px;
+}
+
+.widget.is-1x2 .cal-week-day {
+  width: auto;
+  font-size: 11.5px;
+}
+
+/* 2x2 纵向周视图：收紧行高，七天完整展示 */
+.widget.is-2x2 .cal-week-list {
+  gap: 0;
+}
+
+.widget.is-2x2 .cal-week-row {
+  padding: 1px 6px;
+}
+
+.widget.is-2x2 .cal-week-name {
+  width: 22px;
+  font-size: 10px;
+}
+
+.widget.is-2x2 .cal-week-day {
+  width: 20px;
+  font-size: 12px;
 }
 
 /* ---- 旧历 ---- */

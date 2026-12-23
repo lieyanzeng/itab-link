@@ -10,19 +10,29 @@ const PLATFORMS = [...HOT_PLATFORMS, ...Object.keys(HOT_LISTS).filter((key) => !
 
 /**
  * 布局 → 内容计划：
- * 极小与矮卡片隐藏平台切换胶囊（改在标题栏显示当前平台），
- * 条目数随卡片高度递增，单列窄卡隐藏热度数值。
+ * 极小卡只留标题；窄卡隐藏平台切换胶囊与热度并收紧排名；
+ * 矮卡隐藏热度并限制条目数，平台切换胶囊仅在宽卡保留。
  */
 function hotPlan(size) {
   const cols = size?.cols ?? 6
   const rows = size?.rows ?? 3
-  const base = { title: true, chips: true, items: 10, value: true }
-  if (cols <= 1 && rows <= 1) return { ...base, title: false, chips: false, items: 1, value: false }
-  if (cols <= 1) return { ...base, title: false, chips: false, items: 4, value: false }
-  if (rows <= 1) return { ...base, title: false, chips: false, items: 2 }
-  if (cols <= 2 && rows <= 2) return { ...base, items: 6, value: false }
-  if (cols <= 2) return { ...base, value: false }
-  if (rows <= 2) return { ...base, items: 8 }
+  const base = { title: true, chips: true, hint: true, items: 6, value: true, rank: true }
+  /** 旧配置的「通栏一行」（cols 12 / rows 1）高度仅够四行榜单 */
+  if (rows <= 1 && cols >= 5) return { ...base, items: 4 }
+  if (cols <= 1 && rows <= 1) {
+    return { ...base, title: false, chips: false, hint: true, items: 1, value: false, rank: false }
+  }
+  if (cols <= 1) {
+    return { ...base, title: false, chips: false, hint: true, items: 5, value: false, rank: false }
+  }
+  if (rows <= 1) {
+    return { ...base, title: false, chips: false, hint: false, items: 2, value: true, rank: true }
+  }
+  if (cols <= 2 && rows <= 2) {
+    return { ...base, chips: false, hint: true, items: 4, value: false, rank: true }
+  }
+  if (cols <= 2) return { ...base, chips: false, hint: true, items: 7, value: false, rank: true }
+  if (rows <= 2) return { ...base, chips: true, hint: true, items: 3, value: false, rank: true }
   return base
 }
 
@@ -42,9 +52,9 @@ export default function HotListWidget({ delay, size }) {
           <Tooltip title="当前为内置示例数据，接入后端接口后可展示实时榜单">
             <span className="widget-hint">示例数据</span>
           </Tooltip>
-        ) : (
+        ) : plan.hint ? (
           <span className="widget-hint">{current.name}</span>
-        )
+        ) : null
       }
     >
       {plan.chips && (
@@ -66,7 +76,7 @@ export default function HotListWidget({ delay, size }) {
         {current.items.slice(0, plan.items).map((item, index) => (
           <li key={item.title} className="hot-item">
             <a href={item.url} target="_self" rel="noreferrer">
-              <span className={`hot-rank rank-${index + 1}`}>{index + 1}</span>
+              {plan.rank && <span className={`hot-rank rank-${index + 1}`}>{index + 1}</span>}
               <span className="hot-title">{item.title}</span>
               {plan.value && (
                 <span className="hot-value" style={{ color: index === 0 ? current.color : undefined }}>

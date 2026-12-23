@@ -14,8 +14,8 @@ function bookmarkPlan(size) {
   const cols = size?.cols ?? 4
   const rows = size?.rows ?? 3
   const base = { title: true, count: true, add: true, chips: true, columns: 4, items: 8, names: true, iconSize: null, chipLimit: 99 }
-  /** 旧配置的「通栏一行」（cols 12 / rows 1）实际高度充足，按宽卡通栏图标墙展示 */
-  if (rows <= 1 && cols >= 5) return { ...base, columns: 6, items: 12 }
+  /** 旧配置的「通栏一行」（cols 12 / rows 1）实际高度仅够一行，横向铺开 8 个图标 */
+  if (rows <= 1 && cols >= 5) return { ...base, columns: 8, items: 8 }
   if (cols <= 1 && rows <= 1) {
     return { ...base, title: false, count: false, add: false, chips: false, columns: 1, items: 1, names: false, iconSize: 34 }
   }

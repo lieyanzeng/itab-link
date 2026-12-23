@@ -9,15 +9,19 @@ import { WEEK_SHORT, WEEK_TEXT } from '../../utils/format'
 /**
  * 布局 → 视图：
  * 4x3 / 6x3 放得下月历；4x2 改为横向周视图；
- * 1x2 / 2x2 / 2x3 用纵向周视图；1x1 / 2x1 只留「今天」。
+ * 1x2 / 2x2 / 2x3 用纵向周视图；1x1 / 2x1 只留「今天」，
+ * 极窄卡仅显示日期数字，矮宽卡补上年月、星期与农历。
  */
 function calendarPlan(size) {
   const cols = size?.cols ?? 4
   const rows = size?.rows ?? 3
   if (cols >= 3 && rows >= 3) return { view: 'month', title: true }
-  if (rows <= 1) return { view: 'today', title: false, sub: true }
-  if (cols <= 1) return { view: 'week', orient: 'list', title: false, sub: false }
+  /** 旧配置的「通栏一行」（cols 12 / rows 1）高度充足，保留完整的今日信息 */
+  if (rows <= 1 && cols >= 5) return { view: 'today', title: false, meta: true, sub: true }
+  if (cols <= 1 && rows <= 1) return { view: 'today', title: false, meta: false, sub: false }
+  if (rows <= 1) return { view: 'today', title: false, meta: true, sub: true }
   if (cols >= 4) return { view: 'week', orient: 'strip', title: true, sub: true }
+  if (cols <= 1) return { view: 'week', orient: 'list', title: false, sub: false }
   return { view: 'week', orient: 'list', title: false, sub: true }
 }
 
@@ -63,11 +67,13 @@ export default function CalendarWidget({ delay, size }) {
       {plan.view === 'today' && (
         <button type="button" className="cal-today" onClick={() => openDetail(value)}>
           <span className="cal-today-day">{value.format('DD')}</span>
-          <span className="cal-today-meta">
-            <em>{value.format('YYYY.MM')}</em>
-            <em>{WEEK_TEXT[value.day()]}</em>
-          </span>
-          <span className={`cal-today-sub is-${todayLabel.kind}`}>{todayLabel.text || '农历'}</span>
+          {plan.meta && (
+            <span className="cal-today-meta">
+              <em>{value.format('YYYY.MM')}</em>
+              <em>{WEEK_TEXT[value.day()]}</em>
+            </span>
+          )}
+          {plan.sub && <span className={`cal-today-sub is-${todayLabel.kind}`}>{todayLabel.text || '农历'}</span>}
         </button>
       )}
 
