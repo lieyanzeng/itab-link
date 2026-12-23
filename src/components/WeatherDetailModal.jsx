@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Modal } from 'antd'
 import {
+  AimOutlined,
   CalendarOutlined,
   ClockCircleOutlined,
   CloseOutlined,
@@ -97,7 +98,7 @@ function ModeGlyph({ type, size = 22 }) {
  * 天气详情弹窗：参考天气 App 的蓝底毛玻璃卡片。
  * 纯展示弹窗（搜索城市为单行输入），固定蓝白配色，不受页面深浅主题影响。
  */
-export default function WeatherDetailModal({ open, data, loading, city, onClose, onSearchCity, onRefresh }) {
+export default function WeatherDetailModal({ open, data, loading, locating, city, onClose, onSearchCity, onLocate, onRefresh }) {
   const [modeKey, setModeKey] = useState('weather')
   const [draft, setDraft] = useState('')
   const [maximized, setMaximized] = useState(false)
@@ -188,7 +189,17 @@ export default function WeatherDetailModal({ open, data, loading, city, onClose,
                 placeholder="输入城市、乡镇"
                 aria-label="搜索城市"
               />
-              <button type="submit" aria-label="切换城市">
+              <button
+                type="button"
+                className={`wd-locate${locating ? ' is-busy' : ''}`}
+                onClick={onLocate}
+                disabled={locating}
+                aria-label="定位当前城市"
+                title="定位当前城市"
+              >
+                <AimOutlined spin={locating} />
+              </button>
+              <button type="submit" aria-label="搜索城市" title="搜索城市">
                 <SearchOutlined />
               </button>
             </form>

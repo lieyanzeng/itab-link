@@ -289,7 +289,7 @@ export function createDefaultConfig() {
     themeColor: DEFAULT_THEME_COLOR,
     wallpaper: { type: 'preset', presetKey: 'aurora', image: '', dim: 30, blur: 0 },
     search: { engine: 'baidu', history: [], customEngines: [] },
-    weather: { city: '北京' },
+    weather: { city: '北京', region: '', latitude: null, longitude: null },
     work: { startTime: '09:00', offTime: '18:00', monthlySalary: 0, payday: 10 },
     countdown: {
       workdays: [1, 2, 3, 4, 5],

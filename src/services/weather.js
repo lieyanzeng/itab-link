@@ -100,6 +100,59 @@ async function fetchJson(url, timeout = 6000) {
   }
 }
 
+/** 浏览器定位错误转成可直接展示的中文提示 */
+function geolocationMessage(error) {
+  if (error?.code === 1) return '定位权限被拒绝，请在浏览器地址栏允许位置权限'
+  if (error?.code === 2) return '暂时无法获取当前位置，请检查系统定位服务'
+  if (error?.code === 3) return '定位超时，请稍后重试'
+  return error?.message || '定位失败，请稍后重试'
+}
+
+/** 从 BigDataCloud 逆地理编码结果中取城市名与省份：优先城市，其次区县、省份 */
+function parseReversePlace(data) {
+  if (!data) return null
+  const city = String(data.city || '').trim()
+  const locality = String(data.locality || '').trim()
+  const subdivision = String(data.principalSubdivision || '').trim()
+  const name = city || locality || subdivision || String(data.countryName || '').trim()
+  if (!name) return null
+  return { city: name, region: subdivision && subdivision !== name ? subdivision : '' }
+}
+
+/**
+ * 自动定位当前城市：Geolocation 取经纬度 → 逆地理编码解析城市名。
+ * 逆地理编码失败时仍返回经纬度并以「当前位置」兜底，供天气按坐标直接查询。
+ */
+export async function locateCity() {
+  if (typeof navigator === 'undefined' || !navigator.geolocation) {
+    throw new Error('当前浏览器不支持定位')
+  }
+  const position = await new Promise((resolve, reject) => {
+    navigator.geolocation.getCurrentPosition(
+      resolve,
+      (error) => reject(new Error(geolocationMessage(error))),
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 5 * 60 * 1000 },
+    )
+  })
+  const { latitude, longitude } = position.coords
+  let place = null
+  try {
+    const reversed = await fetchJson(
+      `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=zh`,
+      4500,
+    )
+    place = parseReversePlace(reversed)
+  } catch (error) {
+    console.warn('[iTab] 逆地理编码不可用，使用当前位置坐标', error.message)
+  }
+  return {
+    city: place?.city || '当前位置',
+    region: place?.region || '',
+    latitude,
+    longitude,
+  }
+}
+
 function mapDays(daily) {
   return daily.time.slice(0, 7).map((iso, index) => {
     const date = new Date(`${iso}T00:00:00`)
@@ -145,13 +198,22 @@ function mapHourly(hourly, currentTime) {
   })
 }
 
-/** 在线天气（Open-Meteo，无需密钥） */
-export async function fetchLiveWeather(city) {
-  const geo = await fetchJson(
-    `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=zh&format=json`,
-  )
-  const place = geo?.results?.[0]
-  if (!place) throw new Error('未找到该城市')
+/** 在线天气（Open-Meteo，无需密钥）；传入经纬度时跳过城市检索，直接按坐标查询 */
+export async function fetchLiveWeather(city, location) {
+  const latitude = Number(location?.latitude)
+  const longitude = Number(location?.longitude)
+  const hasCoords = Number.isFinite(latitude) && Number.isFinite(longitude)
+
+  let place
+  if (hasCoords) {
+    place = { latitude, longitude, name: city, admin1: location?.region || '' }
+  } else {
+    const geo = await fetchJson(
+      `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=zh&format=json`,
+    )
+    place = geo?.results?.[0]
+    if (!place) throw new Error('未找到该城市')
+  }
 
   const weatherUrl =
     `https://api.open-meteo.com/v1/forecast?latitude=${place.latitude}&longitude=${place.longitude}` +
@@ -273,9 +335,9 @@ export function mockWeather(city) {
   }
 }
 
-export async function loadWeather(city) {
+export async function loadWeather(city, location = null) {
   try {
-    return await fetchLiveWeather(city)
+    return await fetchLiveWeather(city, location)
   } catch (error) {
     console.warn('[iTab] 在线天气不可用，使用演示数据', error.message)
     return mockWeather(city)

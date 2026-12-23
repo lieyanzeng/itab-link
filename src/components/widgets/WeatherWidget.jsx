@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
 import { App, Input, Modal, Skeleton } from 'antd'
-import { EnvironmentOutlined, ReloadOutlined } from '@ant-design/icons'
+import { AimOutlined, EnvironmentOutlined, ReloadOutlined } from '@ant-design/icons'
 import Widget from '../Widget'
 import WeatherIcon from '../WeatherIcon'
 import WeatherDetailModal from '../WeatherDetailModal'
 import { useConfig } from '../../store/ConfigContext'
-import { loadWeather } from '../../services/weather'
+import { loadWeather, locateCity } from '../../services/weather'
 
 /**
  * 布局 → 内容计划：
@@ -26,21 +26,30 @@ function weatherPlan(size) {
 }
 
 export default function WeatherWidget({ delay, size }) {
-  const { config, update } = useConfig()
+  const { config, patchConfig } = useConfig()
   const { message } = App.useApp()
-  const city = config.weather?.city || '北京'
+  const weather = config.weather || {}
+  const city = weather.city || '北京'
+  const latitude = typeof weather.latitude === 'number' ? weather.latitude : null
+  const longitude = typeof weather.longitude === 'number' ? weather.longitude : null
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [locating, setLocating] = useState(false)
   const [cityOpen, setCityOpen] = useState(false)
   const [cityDraft, setCityDraft] = useState(city)
   const [detailOpen, setDetailOpen] = useState(false)
   const [reloadKey, setReloadKey] = useState(0)
   const plan = useMemo(() => weatherPlan(size), [size])
+  /** 自动定位后保存的经纬度：优先按坐标直接查询，手动切换城市后清空 */
+  const location = useMemo(
+    () => (latitude !== null && longitude !== null ? { latitude, longitude, region: weather.region || '' } : null),
+    [latitude, longitude, weather.region],
+  )
 
   useEffect(() => {
     let alive = true
     setLoading(true)
-    loadWeather(city)
+    loadWeather(city, location)
       .then((result) => {
         if (alive) setData(result)
       })
@@ -53,7 +62,7 @@ export default function WeatherWidget({ delay, size }) {
     return () => {
       alive = false
     }
-  }, [city, reloadKey, message])
+  }, [city, location, reloadKey, message])
 
   const regionText = useMemo(() => {
     if (!data) return ''
@@ -64,13 +73,18 @@ export default function WeatherWidget({ delay, size }) {
   const today = data?.days?.[0]
   const forecast = useMemo(() => (data?.days || []).slice(1, 7), [data])
 
+  /** 手动切换城市：清空自动定位保存的经纬度与省份，改走城市名查询 */
+  const setCity = (name) => {
+    patchConfig({ weather: { city: name, region: '', latitude: null, longitude: null } })
+  }
+
   const handleCity = () => {
     const next = cityDraft.trim()
     if (!next) {
       message.warning('请输入城市名称')
       return
     }
-    update({ weather: { city: next } })
+    setCity(next)
     setCityOpen(false)
   }
 
@@ -81,7 +95,29 @@ export default function WeatherWidget({ delay, size }) {
       message.warning('请输入城市名称')
       return
     }
-    update({ weather: { city: name } })
+    setCity(name)
+  }
+
+  /** 自动定位当前城市：成功后保存城市名、省份与经纬度，天气按坐标直接刷新 */
+  const handleLocate = async () => {
+    if (locating) return
+    setLocating(true)
+    try {
+      const place = await locateCity()
+      patchConfig({
+        weather: {
+          city: place.city,
+          region: place.region,
+          latitude: place.latitude,
+          longitude: place.longitude,
+        },
+      })
+      message.success(place.city === '当前位置' ? '已切换到当前位置天气' : `已定位到 ${place.city}`)
+    } catch (error) {
+      message.warning(error.message || '定位失败，请稍后重试')
+    } finally {
+      setLocating(false)
+    }
   }
 
   return (
@@ -107,6 +143,19 @@ export default function WeatherWidget({ delay, size }) {
                 <EnvironmentOutlined /> {city}
               </button>
             )}
+            <button
+              type="button"
+              className={`weather-refresh weather-locate${locating ? ' is-busy' : ''}`}
+              onClick={(event) => {
+                event.stopPropagation()
+                handleLocate()
+              }}
+              aria-label="定位当前城市"
+              title="定位当前城市"
+              disabled={locating}
+            >
+              <AimOutlined spin={locating} />
+            </button>
             <button
               type="button"
               className="weather-refresh"
@@ -174,9 +223,11 @@ export default function WeatherWidget({ delay, size }) {
         open={detailOpen}
         data={data}
         loading={loading}
+        locating={locating}
         city={city}
         onClose={() => setDetailOpen(false)}
         onSearchCity={handleSearchCity}
+        onLocate={handleLocate}
         onRefresh={() => setReloadKey((key) => key + 1)}
       />
 
@@ -197,7 +248,7 @@ export default function WeatherWidget({ delay, size }) {
           placeholder="输入城市名称，例如：杭州"
           autoFocus
         />
-        <p className="modal-tip">天气数据来自 Open-Meteo，网络不可用时自动切换为演示数据。</p>
+        <p className="modal-tip">点击定位按钮可自动定位当前城市；天气数据来自 Open-Meteo，网络不可用时自动切换为演示数据。</p>
       </Modal>
     </>
   )

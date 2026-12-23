@@ -1626,6 +1626,21 @@ body[data-theme='light'] .dp-chip {
   transform: rotate(45deg);
 }
 
+/* 定位按钮：不跟随刷新按钮旋转，定位中保持高亮 */
+.weather-locate:hover {
+  transform: none;
+}
+
+.weather-locate.is-busy {
+  border-color: rgba(var(--accent-rgb), 0.6);
+  color: var(--accent);
+}
+
+.weather-refresh:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+
 .weather-days {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
@@ -1767,7 +1782,7 @@ body[data-theme='light'] .dp-chip {
 .wd-search {
   display: inline-flex;
   align-items: center;
-  width: 190px;
+  width: 208px;
   height: 32px;
   padding: 0 3px 0 12px;
   border: 1px solid rgba(255, 255, 255, 0.22);
@@ -1815,6 +1830,20 @@ body[data-theme='light'] .dp-chip {
 
 .wd-search button:hover {
   background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+
+.wd-search button:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+.wd-search button:disabled:hover {
+  background: transparent;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.wd-locate.is-busy {
   color: #fff;
 }
 
