@@ -35,6 +35,25 @@ const NODES = {
 const WIDGET_ICON_PRESETS = ['⭐', '🌤️', '🔥', '📅', '⏰', '📚', '🧩', '🚀', '🎨', '💼', '🎵', '⚡']
 const MENU_WIDTH = 232
 const MENU_HEIGHT = 340
+/** 滚轮切组：两次切换的最小间隔，避免惯性滚动连续跳过多个分组 */
+const WHEEL_SWITCH_COOLDOWN = 600
+/** 滚轮停下的判定时长：连续滚动手势（含触控板惯性）期间只切换一次 */
+const WHEEL_GESTURE_IDLE = 180
+
+/** 事件目标到看板之间若有还能沿滚动方向继续滚动的子容器，则交给子容器处理 */
+function hasInnerScroll(target, boundary, deltaY) {
+  let node = target instanceof Element ? target : null
+  while (node && node !== boundary) {
+    const style = window.getComputedStyle(node)
+    const scrollable = (style.overflowY === 'auto' || style.overflowY === 'scroll') && node.scrollHeight > node.clientHeight + 1
+    if (scrollable) {
+      if (deltaY < 0 && node.scrollTop > 0) return true
+      if (deltaY > 0 && node.scrollTop + node.clientHeight < node.scrollHeight - 1) return true
+    }
+    node = node.parentElement
+  }
+  return false
+}
 
 /** 小组件角标弹窗固定浅色，避免深色页面主题影响 antd 表单控件 */
 const LIGHT_MODAL_THEME = {
@@ -64,6 +83,10 @@ export default function WidgetBoard({ onOpenSettings }) {
   const [slideDir, setSlideDir] = useState('')
   const prevGroupIndexRef = useRef(groupIndex)
   const initialSlideRef = useRef(true)
+  /** 滚轮切组时记录的方向，用于首尾循环切换也保持正确的滑动动画 */
+  const wheelSlideRef = useRef(null)
+  /** 滚轮切组状态：是否处于一次连续滚动手势中、上次切换时间、手势结束定时器 */
+  const wheelStateRef = useRef({ locked: false, lastAt: 0, timer: 0 })
   const [dragKey, setDragKey] = useState('')
   const [overKey, setOverKey] = useState('')
   const [menu, setMenu] = useState(null)
@@ -115,8 +138,60 @@ export default function WidgetBoard({ onOpenSettings }) {
     const prevIndex = prevGroupIndexRef.current
     prevGroupIndexRef.current = groupIndex
     if (prevIndex === groupIndex || prevIndex < 0 || groupIndex < 0) return
-    setSlideDir(groupIndex > prevIndex ? 'up' : 'down')
+    const forced = wheelSlideRef.current
+    wheelSlideRef.current = null
+    const forcedDir = forced && Date.now() - forced.at < 500 ? forced.dir : ''
+    setSlideDir(forcedDir || (groupIndex > prevIndex ? 'up' : 'down'))
   }, [groupIndex])
+
+  useEffect(() => () => window.clearTimeout(wheelStateRef.current.timer), [])
+
+  /**
+   * 滚轮到达看板顶部仍向上滚 → 上一个分组；到达底部仍向下滚 → 下一个分组。
+   * 首尾循环；一次连续手势只切换一次，子容器还能滚动时先滚子容器。
+   */
+  const handleBoardWheel = (event) => {
+    if (event.ctrlKey) return
+    const { deltaX, deltaY } = event
+    if (!deltaY || Math.abs(deltaY) <= Math.abs(deltaX)) return
+    const board = event.currentTarget
+    const state = wheelStateRef.current
+
+    // 一次滚动手势尚未结束：继续刷新静默计时但不重复切换
+    if (state.locked) {
+      window.clearTimeout(state.timer)
+      state.timer = window.setTimeout(() => {
+        state.locked = false
+      }, WHEEL_GESTURE_IDLE)
+      return
+    }
+
+    if (hasInnerScroll(event.target, board, deltaY)) return
+
+    const atTop = board.scrollTop <= 0
+    const atBottom = board.scrollTop + board.clientHeight >= board.scrollHeight - 1
+    if (deltaY < 0 ? !atTop : !atBottom) return
+
+    const now = Date.now()
+    if (now - state.lastAt < WHEEL_SWITCH_COOLDOWN) return
+
+    const groups = config.groups || []
+    if (groups.length < 2 || groupIndex < 0) return
+    const step = deltaY < 0 ? -1 : 1
+    const nextIndex = (groupIndex + step + groups.length) % groups.length
+    const nextGroup = groups[nextIndex]
+    if (!nextGroup || nextGroup.id === groupId) return
+
+    state.locked = true
+    state.lastAt = now
+    window.clearTimeout(state.timer)
+    state.timer = window.setTimeout(() => {
+      state.locked = false
+    }, WHEEL_GESTURE_IDLE)
+    // 向上滚动 = 切到上一个分组（看板向下滑入）；向下滚动 = 切到下一个分组（看板向上滑入）
+    wheelSlideRef.current = { dir: step < 0 ? 'down' : 'up', at: now }
+    update({ activeGroupId: nextGroup.id })
+  }
 
   const handleBoardAnimEnd = (event) => {
     if (event.target !== event.currentTarget) return
@@ -339,7 +414,7 @@ export default function WidgetBoard({ onOpenSettings }) {
 
   if (!visible.length) {
     return (
-      <div key={groupId} className={boardClass} onAnimationEnd={handleBoardAnimEnd}>
+      <div key={groupId} className={boardClass} onAnimationEnd={handleBoardAnimEnd} onWheel={handleBoardWheel}>
         <p>
           {activeGroup?.name ? `「${activeGroup.name}」` : ''}还没有小组件或图标，可先添加一个图标，或到「设置 → 小组件」重新开启。
         </p>
@@ -353,7 +428,7 @@ export default function WidgetBoard({ onOpenSettings }) {
   }
 
   return (
-    <div key={groupId} className={boardClass} onAnimationEnd={handleBoardAnimEnd}>
+    <div key={groupId} className={boardClass} onAnimationEnd={handleBoardAnimEnd} onWheel={handleBoardWheel}>
       {visible.map((cell, index) => {
         const Component = cell.kind === 'widget' ? NODES[cell.key] : null
         const badge = cell.kind === 'widget' ? groupLayout?.icons?.[cell.key] : null
