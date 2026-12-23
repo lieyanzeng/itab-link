@@ -5,3 +5,4 @@ dist
 .trae-html-share-packages
 *.log
 .DS_Store
+.workbuddy/
