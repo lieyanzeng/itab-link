@@ -1,11 +1,15 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { App, Input, Modal, Skeleton } from 'antd'
 import { AimOutlined, EnvironmentOutlined, ReloadOutlined } from '@ant-design/icons'
 import Widget from '../Widget'
 import WeatherIcon from '../WeatherIcon'
 import WeatherDetailModal from '../WeatherDetailModal'
 import { useConfig } from '../../store/ConfigContext'
-import { loadWeather, locateCity } from '../../services/weather'
+import { loadWeather, loadWeatherSummary, locateCity, searchPlaces } from '../../services/weather'
+
+const DEFAULT_CITY = { id: 'city-default', city: '北京', region: '', latitude: null, longitude: null, located: false }
+const LEGACY_ACTIVE_ID = 'city-active'
+const LOCATION_ID = 'my-location'
 
 /**
  * 布局 → 内容计划：
@@ -25,13 +29,134 @@ function weatherPlan(size) {
   return base
 }
 
+function asCoord(value) {
+  return typeof value === 'number' && Number.isFinite(value) ? value : null
+}
+
+function coordsFrom(source) {
+  const latitude = asCoord(source?.latitude)
+  const longitude = asCoord(source?.longitude)
+  return latitude !== null && longitude !== null ? { latitude, longitude } : { latitude: null, longitude: null }
+}
+
+function cleanCityEntry(raw, fallbackId) {
+  if (!raw || typeof raw !== 'object') return null
+  const city = String(raw.city || raw.name || '').trim()
+  if (!city) return null
+  const coords = coordsFrom(raw)
+  return {
+    id: String(raw.id || fallbackId),
+    city,
+    region: String(raw.region || '').trim(),
+    ...coords,
+    located: Boolean(raw.located),
+  }
+}
+
+function activeCityFromWeather(weather) {
+  const city = String(weather?.city || '').trim() || DEFAULT_CITY.city
+  const coords = coordsFrom(weather)
+  return {
+    id: String(weather?.cityId || LEGACY_ACTIVE_ID),
+    city,
+    region: String(weather?.region || '').trim(),
+    ...coords,
+    located: false,
+  }
+}
+
+function exactCityMatch(a, b) {
+  return (
+    a.city === b.city &&
+    (a.region || '') === (b.region || '') &&
+    asCoord(a.latitude) === asCoord(b.latitude) &&
+    asCoord(a.longitude) === asCoord(b.longitude)
+  )
+}
+
+/** 判断两个城市是否相同：名称一致且省份/坐标不冲突（用于添加城市去重） */
+function isSamePlace(a, b) {
+  if (!a || !b) return false
+  const nameA = String(a.city || a.name || '').trim()
+  const nameB = String(b.city || b.name || '').trim()
+  if (!nameA || nameA !== nameB) return false
+  const regA = String(a.region || '').trim()
+  const regB = String(b.region || '').trim()
+  if (regA && regB && regA !== regB && !regA.includes(regB) && !regB.includes(regA)) return false
+  const latA = asCoord(a.latitude)
+  const lngA = asCoord(a.longitude)
+  const latB = asCoord(b.latitude)
+  const lngB = asCoord(b.longitude)
+  if (latA !== null && lngA !== null && latB !== null && lngB !== null) {
+    return Math.abs(latA - latB) < 0.05 && Math.abs(lngA - lngB) < 0.05
+  }
+  return true
+}
+
+/**
+ * 把天气配置规整成城市列表：兼容旧配置（只有 city / region / 经纬度，没有城市列表），
+ * 自动把当前城市补进列表，并把「我的位置」排在最前。
+ */
+function normalizeCities(weather) {
+  const active = activeCityFromWeather(weather)
+  const list = []
+  const seen = new Set()
+  if (Array.isArray(weather?.cities)) {
+    weather.cities.forEach((raw, index) => {
+      const entry = cleanCityEntry(raw, `city-${index}`)
+      if (!entry || seen.has(entry.id)) return
+      seen.add(entry.id)
+      list.push(entry)
+    })
+  }
+  if (!list.length) list.push({ ...active })
+  let matched = list.find((item) => item.id === active.id && exactCityMatch(item, active))
+  if (!matched) matched = list.find((item) => exactCityMatch(item, active))
+  if (!matched) {
+    const id = !seen.has(active.id) ? active.id : `city-${Date.now().toString(36)}`
+    matched = { ...active, id }
+    list.push(matched)
+  }
+  const ordered = [...list.filter((item) => item.located), ...list.filter((item) => !item.located)]
+  return { cities: ordered, activeId: matched.id }
+}
+
+function cityEntryFromPlace(place, { located = false, id } = {}) {
+  const coords = coordsFrom(place)
+  return {
+    id: id || `city-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+    city: String(place?.city || place?.name || '').trim(),
+    region: String(place?.region || '').trim(),
+    ...coords,
+    located,
+  }
+}
+
+function summarizeWeather(result) {
+  if (!result) return null
+  return {
+    live: result.live,
+    city: result.city,
+    temp: result.temp,
+    text: result.text,
+    icon: result.icon,
+    isDay: result.isDay,
+    max: result.days?.[0]?.max,
+    min: result.days?.[0]?.min,
+  }
+}
+
 export default function WeatherWidget({ delay, size }) {
   const { config, patchConfig } = useConfig()
   const { message } = App.useApp()
   const weather = config.weather || {}
-  const city = weather.city || '北京'
-  const latitude = typeof weather.latitude === 'number' ? weather.latitude : null
-  const longitude = typeof weather.longitude === 'number' ? weather.longitude : null
+  const { cities, activeId } = useMemo(() => normalizeCities(weather), [weather])
+  const activeCity = useMemo(() => cities.find((item) => item.id === activeId) || cities[0], [cities, activeId])
+  const city = activeCity.city
+  const region = activeCity.region || ''
+  const latitude = activeCity.latitude
+  const longitude = activeCity.longitude
+
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
   const [locating, setLocating] = useState(false)
@@ -39,19 +164,43 @@ export default function WeatherWidget({ delay, size }) {
   const [cityDraft, setCityDraft] = useState(city)
   const [detailOpen, setDetailOpen] = useState(false)
   const [reloadKey, setReloadKey] = useState(0)
+  const [summaries, setSummaries] = useState({})
   const plan = useMemo(() => weatherPlan(size), [size])
-  /** 自动定位后保存的经纬度：优先按坐标直接查询，手动切换城市后清空 */
+  const citiesRef = useRef(cities)
+  const activeIdRef = useRef(activeId)
+  const summariesRef = useRef(summaries)
+  const dataCityRef = useRef(activeId)
+  const summaryRefreshRef = useRef({ open: false, reloadKey: 0 })
+  citiesRef.current = cities
+  activeIdRef.current = activeId
+  summariesRef.current = summaries
+
+  /** 自动定位后保存的经纬度：优先按坐标直接查询，手动城市则走城市名检索 */
   const location = useMemo(
-    () => (latitude !== null && longitude !== null ? { latitude, longitude, region: weather.region || '' } : null),
-    [latitude, longitude, weather.region],
+    () => (latitude !== null && longitude !== null ? { latitude, longitude, region } : null),
+    [latitude, longitude, region],
+  )
+  const citiesKey = useMemo(
+    () => cities.map((item) => `${item.id}:${item.city}:${item.region}:${item.latitude}:${item.longitude}`).join('|'),
+    [cities],
   )
 
   useEffect(() => {
     let alive = true
+    /** 切换到另一座城市时先清空旧数据，避免短暂显示上一座城市的天气 */
+    if (dataCityRef.current !== activeId) {
+      dataCityRef.current = activeId
+      setData(null)
+    }
     setLoading(true)
     loadWeather(city, location)
       .then((result) => {
-        if (alive) setData(result)
+        if (!alive) return
+        setData(result)
+        const summary = summarizeWeather(result)
+        if (summary) {
+          setSummaries((prev) => ({ ...prev, [activeId]: summary }))
+        }
       })
       .catch(() => {
         if (alive) message.error('天气加载失败')
@@ -62,7 +211,39 @@ export default function WeatherWidget({ delay, size }) {
     return () => {
       alive = false
     }
-  }, [city, location, reloadKey, message])
+  }, [city, location, reloadKey, message, activeId])
+
+  /**
+   * 天气弹窗打开、刷新天气或切换城市后，确保列表里所有非当前城市都有天气摘要：
+   * - 打开弹窗 / 刷新时强制刷新全部非当前城市；
+   * - 切换城市后只补拉缺失摘要（例如上一座城市还没加载完就被切走）。
+   */
+  useEffect(() => {
+    if (!detailOpen) {
+      summaryRefreshRef.current.open = false
+      return undefined
+    }
+    const tracker = summaryRefreshRef.current
+    const force = !tracker.open || tracker.reloadKey !== reloadKey
+    tracker.open = true
+    tracker.reloadKey = reloadKey
+    let alive = true
+    cities
+      .filter((item) => item.id !== activeId && (force || !summariesRef.current[item.id]))
+      .forEach((item) => {
+        const targetLocation =
+          item.latitude !== null && item.longitude !== null
+            ? { latitude: item.latitude, longitude: item.longitude, region: item.region }
+            : null
+        loadWeatherSummary(item.city, targetLocation).then((summary) => {
+          if (!alive) return
+          setSummaries((prev) => ({ ...prev, [item.id]: summary }))
+        })
+      })
+    return () => {
+      alive = false
+    }
+  }, [detailOpen, reloadKey, citiesKey, activeId])
 
   const regionText = useMemo(() => {
     if (!data) return ''
@@ -73,45 +254,141 @@ export default function WeatherWidget({ delay, size }) {
   const today = data?.days?.[0]
   const forecast = useMemo(() => (data?.days || []).slice(1, 7), [data])
 
-  /** 手动切换城市：清空自动定位保存的经纬度与省份，改走城市名查询 */
-  const setCity = (name) => {
-    patchConfig({ weather: { city: name, region: '', latitude: null, longitude: null } })
+  /** 把规整后的城市列表与当前城市写回配置（weather.city 等字段保持与卡片兼容） */
+  const persistCities = (nextCities, nextActiveId) => {
+    const target = nextCities.find((item) => item.id === nextActiveId) || nextCities[0]
+    if (!target) return
+    patchConfig({
+      weather: {
+        cityId: target.id,
+        city: target.city,
+        region: target.region || '',
+        latitude: target.latitude,
+        longitude: target.longitude,
+        cities: nextCities,
+      },
+    })
   }
 
-  const handleCity = () => {
+  const handleSelectCity = (id) => {
+    const current = citiesRef.current
+    if (!id || id === activeIdRef.current) return
+    const target = current.find((item) => item.id === id)
+    if (!target) return
+    persistCities(current, target.id)
+  }
+
+  /** 添加城市：已存在则直接切换，否则追加到天气列表并设为当前城市 */
+  const addCity = (place) => {
+    const name = String(place?.city || place?.name || '').trim()
+    if (!name) {
+      message.warning('请输入城市名称')
+      return null
+    }
+    const current = citiesRef.current
+    const entry = cityEntryFromPlace({ ...place, city: name })
+    const existing = current.find((item) => isSamePlace(item, entry))
+    if (existing) {
+      if (existing.id !== activeIdRef.current) {
+        persistCities(current, existing.id)
+        message.success(`已切换到 ${existing.city}`)
+      }
+      return existing.id
+    }
+    persistCities([...current, entry], entry.id)
+    message.success(`已添加 ${entry.city}`)
+    return entry.id
+  }
+
+  /** 按城市名搜索并添加：在线查不到时提示；网络不可用时按城市名加入并回退演示数据 */
+  const addCityByName = async (rawName) => {
+    const keyword = String(rawName || '').trim()
+    if (!keyword) {
+      message.warning('请输入城市名称')
+      return false
+    }
+    try {
+      const results = await searchPlaces(keyword, 1)
+      if (!results.length) {
+        message.warning('未找到该城市，请检查名称')
+        return false
+      }
+      addCity(results[0])
+      return true
+    } catch (error) {
+      addCity({ city: keyword, region: '', latitude: null, longitude: null })
+      return true
+    }
+  }
+
+  const handleRemoveCity = (id) => {
+    const current = citiesRef.current
+    const target = current.find((item) => item.id === id)
+    if (!target) return
+    if (current.length <= 1) {
+      message.warning('至少保留一个城市')
+      return
+    }
+    const nextCities = current.filter((item) => item.id !== id)
+    const nextActiveId = activeIdRef.current === id ? nextCities[0].id : activeIdRef.current
+    setSummaries((prev) => {
+      if (!(id in prev)) return prev
+      const next = { ...prev }
+      delete next[id]
+      return next
+    })
+    persistCities(nextCities, nextActiveId)
+    message.success(`已删除 ${target.city}`)
+  }
+
+  const handleCity = async () => {
     const next = cityDraft.trim()
     if (!next) {
       message.warning('请输入城市名称')
       return
     }
-    setCity(next)
-    setCityOpen(false)
+    const ok = await addCityByName(next)
+    if (ok) setCityOpen(false)
   }
 
-  /** 详情弹窗顶部搜索框切换城市：直接写回配置，卡片与弹窗共用同一份天气数据 */
-  const handleSearchCity = (next) => {
-    const name = String(next || '').trim()
-    if (!name) {
-      message.warning('请输入城市名称')
-      return
-    }
-    setCity(name)
-  }
+  /** 详情弹窗搜索框 / 天气列表搜索提交：搜索城市并加入列表、切换为当前城市 */
+  const handleSearchCity = (next) => addCityByName(next)
 
-  /** 自动定位当前城市：成功后保存城市名、省份与经纬度，天气按坐标直接刷新 */
+  /** 自动定位当前城市：更新或新增「我的位置」条目并设为当前城市，天气按坐标直接刷新 */
   const handleLocate = async () => {
     if (locating) return
     setLocating(true)
     try {
       const place = await locateCity()
-      patchConfig({
-        weather: {
-          city: place.city,
-          region: place.region,
-          latitude: place.latitude,
-          longitude: place.longitude,
-        },
-      })
+      const current = citiesRef.current
+      const locatedEntry = current.find((item) => item.located)
+      const baseEntry = cityEntryFromPlace(place, { located: true, id: locatedEntry?.id || LOCATION_ID })
+      let nextCities
+      let nextId
+      if (locatedEntry) {
+        nextCities = current.map((item) => (item.id === locatedEntry.id ? { ...baseEntry, id: locatedEntry.id } : item))
+        nextId = locatedEntry.id
+      } else {
+        const manual = current.find((item) => isSamePlace(item, baseEntry))
+        if (manual) {
+          nextCities = current.map((item) =>
+            item.id === manual.id
+              ? {
+                  ...item,
+                  region: baseEntry.region || item.region,
+                  latitude: baseEntry.latitude,
+                  longitude: baseEntry.longitude,
+                  located: true,
+                }
+              : item,
+          )
+          nextId = manual.id
+        } else {
+          nextCities = [{ ...baseEntry, id: LOCATION_ID }, ...current]
+          nextId = LOCATION_ID
+        }
+      }
+      persistCities(nextCities, nextId)
       message.success(place.city === '当前位置' ? '已切换到当前位置天气' : `已定位到 ${place.city}`)
     } catch (error) {
       message.warning(error.message || '定位失败，请稍后重试')
@@ -225,15 +502,21 @@ export default function WeatherWidget({ delay, size }) {
         loading={loading}
         locating={locating}
         city={city}
+        cities={cities}
+        activeId={activeId}
+        summaries={summaries}
         onClose={() => setDetailOpen(false)}
         onSearchCity={handleSearchCity}
+        onAddCity={addCity}
+        onSelectCity={handleSelectCity}
+        onRemoveCity={handleRemoveCity}
         onLocate={handleLocate}
         onRefresh={() => setReloadKey((key) => key + 1)}
       />
 
       {/* 城市切换弹窗放在 Widget 外部，避免弹窗内点击经 React 事件冒泡误触卡片详情 */}
       <Modal
-        title="切换城市"
+        title="添加 / 切换城市"
         open={cityOpen}
         onCancel={() => setCityOpen(false)}
         onOk={handleCity}
@@ -248,7 +531,7 @@ export default function WeatherWidget({ delay, size }) {
           placeholder="输入城市名称，例如：杭州"
           autoFocus
         />
-        <p className="modal-tip">点击定位按钮可自动定位当前城市；天气数据来自 Open-Meteo，网络不可用时自动切换为演示数据。</p>
+        <p className="modal-tip">输入城市名称后回车即可添加并切换；也可以点击定位按钮自动定位当前城市。天气数据来自 Open-Meteo，网络不可用时自动切换为演示数据。</p>
       </Modal>
     </>
   )

@@ -198,6 +198,107 @@ function mapHourly(hourly, currentTime) {
   })
 }
 
+/** 搜索城市候选项：用于天气列表添加城市，返回中文城市名、省份与经纬度 */
+export async function searchPlaces(query, count = 6) {
+  const keyword = String(query || '').trim()
+  if (!keyword) return []
+  const geo = await fetchJson(
+    `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(keyword)}&count=10&language=zh&format=json`,
+  )
+  const raw = (geo?.results || [])
+    .map((item) => ({
+      city: String(item.name || '').trim(),
+      region: String(item.admin1 || '').split(' or ')[0].trim(),
+      country: String(item.country || '').trim(),
+      latitude: Number(item.latitude),
+      longitude: Number(item.longitude),
+      featureCode: String(item.feature_code || ''),
+      population: Number(item.population) || 0,
+    }))
+    .filter((item) => item.city && Number.isFinite(item.latitude) && Number.isFinite(item.longitude))
+  /** 优先城市 / 行政中心与有人口数据的城市，过滤同名村落，避免「上海」搜出一串小村庄 */
+  const isAdmin = (item) => /^(PPLA|PPLC|PPLG|ADM)/.test(item.featureCode)
+  const weight = (item) => (item.population > 0 ? 2 : 0) + (isAdmin(item) ? 1 : 0)
+  raw.sort((a, b) => weight(b) - weight(a) || b.population - a.population)
+  const strong = raw.filter((item) => item.population > 0 || isAdmin(item))
+  const chosen = strong.length ? strong : raw
+  const seen = new Set()
+  const places = []
+  chosen.forEach((item) => {
+    const key = `${item.city}|${item.region}`
+    if (seen.has(key)) return
+    seen.add(key)
+    places.push({
+      city: item.city,
+      region: item.region,
+      country: item.country,
+      latitude: item.latitude,
+      longitude: item.longitude,
+    })
+  })
+  return places.slice(0, count)
+}
+
+/** 解析城市查询坐标：有经纬度直接使用，否则走城市名检索 */
+async function resolvePlace(city, location) {
+  const latitude = Number(location?.latitude)
+  const longitude = Number(location?.longitude)
+  if (location?.latitude !== null && location?.longitude !== null && Number.isFinite(latitude) && Number.isFinite(longitude)) {
+    return { latitude, longitude, name: city, admin1: location?.region || '' }
+  }
+  const geo = await fetchJson(
+    `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=zh&format=json`,
+  )
+  const place = geo?.results?.[0]
+  if (!place) throw new Error('未找到该城市')
+  return place
+}
+
+/** 轻量天气摘要：供天气列表中非当前城市卡片展示（实时温度、天气状况、最高最低温） */
+export async function fetchWeatherSummary(city, location) {
+  const place = await resolvePlace(city, location)
+  const weather = await fetchJson(
+    `https://api.open-meteo.com/v1/forecast?latitude=${place.latitude}&longitude=${place.longitude}` +
+      '&current=temperature_2m,weather_code,is_day' +
+      '&daily=weather_code,temperature_2m_max,temperature_2m_min' +
+      '&timezone=auto&forecast_days=1',
+  )
+  const current = weather.current || {}
+  const info = describe(current.weather_code)
+  const daily = weather.daily || {}
+  return {
+    live: true,
+    city: place.name || city,
+    region: place.admin1 || place.country || '',
+    temp: Math.round(current.temperature_2m ?? 0),
+    text: info.text,
+    icon: info.icon,
+    isDay: current.is_day !== 0,
+    max: Math.round(daily.temperature_2m_max?.[0] ?? 0),
+    min: Math.round(daily.temperature_2m_min?.[0] ?? 0),
+  }
+}
+
+export async function loadWeatherSummary(city, location = null) {
+  try {
+    return await fetchWeatherSummary(city, location)
+  } catch (error) {
+    console.warn(`[iTab] 城市「${city}」天气摘要加载失败，使用演示数据`, error.message)
+    const mock = mockWeather(city)
+    return {
+      live: false,
+      city,
+      region: '演示数据',
+      temp: mock.temp,
+      text: mock.text,
+      icon: mock.icon,
+      isDay: mock.isDay,
+      max: mock.days[0]?.max ?? mock.temp,
+      min: mock.days[0]?.min ?? mock.temp,
+    }
+  }
+}
+
 /** 在线天气（Open-Meteo，无需密钥）；传入经纬度时跳过城市检索，直接按坐标查询 */
 export async function fetchLiveWeather(city, location) {
   const latitude = Number(location?.latitude)
