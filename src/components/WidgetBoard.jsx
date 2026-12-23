@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { App, Button, ConfigProvider as AntConfigProvider, Input, Modal, theme } from 'antd'
 import { AppstoreOutlined, DeleteOutlined, EditOutlined, HomeOutlined, PlusOutlined } from '@ant-design/icons'
@@ -56,9 +56,14 @@ export default function WidgetBoard({ onOpenSettings }) {
   /** 当前分组：面板图标、布局与小组件显隐都按分组独立存储 */
   const activeGroup = getActiveGroup(config)
   const groupId = activeGroup?.id || ''
+  const groupIndex = (config.groups || []).findIndex((item) => item.id === groupId)
   const boardIcons = activeGroup?.boardIcons || []
   const groupLayout = activeGroup?.layout || {}
   const groupWidgets = activeGroup?.widgets || {}
+  /** 分组切换方向：'' 无动画 / 'up' 切到下方分组向上滑入 / 'down' 切到上方分组向下滑入 */
+  const [slideDir, setSlideDir] = useState('')
+  const prevGroupIndexRef = useRef(groupIndex)
+  const initialSlideRef = useRef(true)
   const [dragKey, setDragKey] = useState('')
   const [overKey, setOverKey] = useState('')
   const [menu, setMenu] = useState(null)
@@ -99,6 +104,32 @@ export default function WidgetBoard({ onOpenSettings }) {
     setDragKey('')
     setOverKey('')
   }, [groupId])
+
+  /** 按分组在列表中的上下位置决定看板滑动方向：切到下方分组 → 上滑，切到上方分组 → 下滑 */
+  useLayoutEffect(() => {
+    if (initialSlideRef.current) {
+      initialSlideRef.current = false
+      prevGroupIndexRef.current = groupIndex
+      return
+    }
+    const prevIndex = prevGroupIndexRef.current
+    prevGroupIndexRef.current = groupIndex
+    if (prevIndex === groupIndex || prevIndex < 0 || groupIndex < 0) return
+    setSlideDir(groupIndex > prevIndex ? 'up' : 'down')
+  }, [groupIndex])
+
+  const handleBoardAnimEnd = (event) => {
+    if (event.target !== event.currentTarget) return
+    setSlideDir('')
+  }
+
+  const boardClass = [
+    'widget-board',
+    visible.length ? '' : 'is-empty',
+    slideDir ? `is-switch-${slideDir}` : '',
+  ]
+    .filter(Boolean)
+    .join(' ')
 
   /** 修改当前分组（拖拽排序 / 尺寸 / 图标编辑 / 删除等），写回 config.groups */
   const patchActiveGroup = (patch) =>
@@ -308,7 +339,7 @@ export default function WidgetBoard({ onOpenSettings }) {
 
   if (!visible.length) {
     return (
-      <div className="widget-board is-empty">
+      <div key={groupId} className={boardClass} onAnimationEnd={handleBoardAnimEnd}>
         <p>
           {activeGroup?.name ? `「${activeGroup.name}」` : ''}还没有小组件或图标，可先添加一个图标，或到「设置 → 小组件」重新开启。
         </p>
@@ -322,7 +353,7 @@ export default function WidgetBoard({ onOpenSettings }) {
   }
 
   return (
-    <div className="widget-board">
+    <div key={groupId} className={boardClass} onAnimationEnd={handleBoardAnimEnd}>
       {visible.map((cell, index) => {
         const Component = cell.kind === 'widget' ? NODES[cell.key] : null
         const badge = cell.kind === 'widget' ? groupLayout?.icons?.[cell.key] : null

@@ -124,6 +124,29 @@ body[data-theme='light'] .board-group-tab.is-active:hover {
   font-size: 20px;
 }
 
+.board-group-settings {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 46px;
+  height: 42px;
+  margin-top: auto;
+  padding: 0;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text-2);
+  font-size: 20px;
+  cursor: pointer;
+  transition: background 0.22s ease, color 0.22s ease, transform 0.3s ease;
+}
+
+.board-group-settings:hover {
+  background: var(--chip-bg);
+  color: var(--text-1);
+  transform: rotate(30deg);
+}
+
 /* 分组新增 / 编辑弹窗 */
 .group-form {
   display: flex;
@@ -223,6 +246,12 @@ body[data-theme='light'] .board-group-tab.is-active:hover {
     min-height: 38px;
     height: 38px;
   }
+
+  .board-group-settings {
+    width: 42px;
+    height: 38px;
+    font-size: 18px;
+  }
 }
 
 /* ============ 组件栅格 ============ */
@@ -258,6 +287,37 @@ body[data-theme='light'] .board-group-tab.is-active:hover {
   color: var(--text-3);
   font-size: 13px;
   text-align: center;
+}
+
+/* 分组切换：切到下方分组 → 看板上移；切到上方分组 → 看板下移 */
+@keyframes boardSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(42px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes boardSlideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-42px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.widget-board.is-switch-up {
+  animation: boardSlideUp 0.36s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.widget-board.is-switch-down {
+  animation: boardSlideDown 0.36s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
 /* 默认卡片按 12 列栅格换算宽度；右键选择布局后由 WidgetBoard 注入固定像素宽高 */

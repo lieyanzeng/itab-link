@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { App, Dropdown, Input, Modal, Switch } from 'antd'
-import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons'
+import { DeleteOutlined, EditOutlined, PlusOutlined, SettingOutlined } from '@ant-design/icons'
 import { useConfig } from '../store/ConfigContext'
 import {
   GROUP_ICON_PRESETS,
@@ -27,7 +27,7 @@ function clonePlain(value) {
  * 点击标签切换 activeGroupId，右键标签可编辑 / 删除，尾部「+」新增分组。
  * WidgetBoard 按 activeGroupId 渲染对应分组的图标与小组件。
  */
-export default function GroupBar() {
+export default function GroupBar({ onOpenSettings }) {
   const { config, update } = useConfig()
   const { modal, message } = App.useApp()
   const groups = config.groups || []
@@ -228,6 +228,15 @@ export default function GroupBar() {
           onClick={openAdd}
         >
           <PlusOutlined />
+        </button>
+        <button
+          type="button"
+          className="board-group-settings"
+          aria-label="设置"
+          title="设置"
+          onClick={() => onOpenSettings?.('widgets')}
+        >
+          <SettingOutlined />
         </button>
       </div>
 
