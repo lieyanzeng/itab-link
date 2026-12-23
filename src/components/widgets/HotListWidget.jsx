@@ -23,7 +23,7 @@ function hotPlan(size) {
     return { ...base, title: false, chips: false, hint: true, items: 1, value: false, rank: false }
   }
   if (cols <= 1) {
-    return { ...base, title: false, chips: false, hint: true, items: 5, value: false, rank: false }
+    return { ...base, title: false, chips: false, hint: true, items: 4, value: false, rank: false }
   }
   if (rows <= 1) {
     return { ...base, title: false, chips: false, hint: false, items: 2, value: true, rank: true }

@@ -25,7 +25,7 @@ import {
   restoreFromWebdav,
   storageUsage,
 } from '../utils/sync'
-import { readImageAsDataUrl } from '../utils/image'
+import { readImageAsDataUrl, resolveWallpaperImageUrl } from '../utils/image'
 
 export default function SettingsDrawer({ open, tab, onTabChange, onClose }) {
   const { config, patchConfig, replaceConfig, resetConfig, storageError } = useConfig()
@@ -49,7 +49,7 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose }) {
   const clock = config.clock || {}
   const webdav = config.webdav || {}
   const previewStyle = useMemo(() => {
-    if (wallpaper.type === 'image' && wallpaper.image) return { backgroundImage: `url("${wallpaper.image}")` }
+    if (wallpaper.type === 'image' && wallpaper.image) return { backgroundImage: `url("${resolveWallpaperImageUrl(wallpaper.image)}")` }
     if (wallpaper.type === 'color') return { backgroundColor: wallpaper.color || '#0b0d12' }
     const preset = WALLPAPERS.find((item) => item.key === wallpaper.presetKey) || WALLPAPERS[0]
     return { backgroundImage: preset.css }
@@ -73,14 +73,15 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose }) {
   }
 
   const handleImageUrl = () => {
-    const url = imageUrlDraft.trim()
-    if (!/^https?:\/\//i.test(url)) {
+    const rawUrl = imageUrlDraft.trim()
+    if (!/^https?:\/\//i.test(rawUrl)) {
       message.warning('请输入完整的图片地址（以 http 开头）')
       return
     }
+    const url = resolveWallpaperImageUrl(rawUrl)
     patchConfig({ wallpaper: { type: 'image', image: url } })
     setImageUrlDraft('')
-    message.success('壁纸已更新')
+    message.success(url !== rawUrl ? '壁纸已更新（已自动改用高清图）' : '壁纸已更新')
   }
 
   const handleImportFile = async (event) => {
@@ -271,7 +272,7 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose }) {
               />
               <Button onClick={handleImageUrl}>应用</Button>
             </div>
-            <small className="setting-tip">图片会压缩后保存在本地，建议尺寸 1920×1080。</small>
+            <small className="setting-tip">图片会压缩后保存在本地，建议尺寸 1920×1080；粘贴 Bing 壁纸链接会自动切换为高清图。</small>
             <input ref={imageRef} type="file" accept="image/*" hidden onChange={handleUpload} />
           </div>
         )}

@@ -1,5 +1,6 @@
 import { useConfig } from '../store/ConfigContext'
 import { WALLPAPERS } from '../config/defaults'
+import { resolveWallpaperImageUrl } from '../utils/image'
 
 export default function Background() {
   const { config } = useConfig()
@@ -9,7 +10,7 @@ export default function Background() {
   if (wallpaper.type === 'color') {
     style.backgroundColor = wallpaper.color || '#0b0d12'
   } else if (wallpaper.type === 'image' && wallpaper.image) {
-    style.backgroundImage = `url("${wallpaper.image}")`
+    style.backgroundImage = `url("${resolveWallpaperImageUrl(wallpaper.image)}")`
     style.backgroundSize = 'cover'
     style.backgroundPosition = 'center'
   } else {

@@ -3554,9 +3554,21 @@ body[data-theme='dark'] .cd-config .cd-time-box .ant-picker.cd-time-range .ant-p
   font-size: 11.5px;
 }
 
-/* 1x2：收紧单列榜单条目，5 条标题完整展示 */
+/* 单列极窄卡：标题最多两行，避免只剩一个字加省略号 */
+.widget.is-1x1 .hot-item a,
 .widget.is-1x2 .hot-item a {
-  padding: 3px 4px;
+  align-items: flex-start;
+  padding: 2px 4px;
+}
+
+.widget.is-1x1 .hot-title,
+.widget.is-1x2 .hot-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+  font-size: 10px;
+  line-height: 1.35;
 }
 
 /* 2x2：收紧条目高度以容纳 4 条榜单 */
