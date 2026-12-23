@@ -27,9 +27,23 @@ function mergeConfig(base, incoming) {
   return result
 }
 
+/** 早期版本内置的示例备忘录：默认改为空后，仅清理未被修改过的这条示例 */
+const LEGACY_MEMO_SAMPLE = { id: 'memo-welcome', title: '你好', content: '1.标志物质' }
+
+function dropLegacyMemoSample(config) {
+  if (!Array.isArray(config.memos)) return config
+  const memos = config.memos.filter((item) => !(
+    item
+    && item.id === LEGACY_MEMO_SAMPLE.id
+    && item.title === LEGACY_MEMO_SAMPLE.title
+    && item.content === LEGACY_MEMO_SAMPLE.content
+  ))
+  return memos.length === config.memos.length ? config : { ...config, memos }
+}
+
 /** 旧配置迁移 + 默认值合并 + 分组规整，导入 / 读取共用 */
 function prepareConfig(raw) {
-  return normalizeGroups(mergeConfig(createDefaultConfig(), migrateLegacyGroups(raw)))
+  return dropLegacyMemoSample(normalizeGroups(mergeConfig(createDefaultConfig(), migrateLegacyGroups(raw))))
 }
 
 function loadConfig() {

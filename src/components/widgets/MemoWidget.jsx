@@ -112,11 +112,11 @@ function MemoEditor({ memo, footer, modal = false, focus = false, onFocusDone, o
   saveRef.current = onSave
   focusDoneRef.current = onFocusDone
 
-  /** 切换备忘录时载入草稿；不跟随每次配置更新重置，避免覆盖正在输入的内容 */
+  /** 切换备忘录或外部（如展开窗口）保存后，把草稿同步为最新内容 */
   useEffect(() => {
     setTitle(memo.title || '')
     setContent(memo.content || '')
-  }, [memo.id])
+  }, [memo.id, memo.updatedAt])
 
   /** 新建后自动聚焦标题输入框 */
   useEffect(() => {
@@ -320,7 +320,7 @@ export default function MemoWidget({ delay, size }) {
           <span className="memo-badge" aria-hidden="true">
             <FileTextOutlined />
           </span>
-          <span className="memo-tile-title">{activeMemo ? activeMemo.title || '无标题' : '新建备忘录'}</span>
+          <span className="memo-tile-title">{activeMemo ? activeMemo.title || '无标题' : '新建'}</span>
         </button>
       )}
 
@@ -360,8 +360,21 @@ export default function MemoWidget({ delay, size }) {
             />
           ) : query.trim() ? (
             <p className="memo-empty-text">没有匹配的备忘录</p>
-          ) : (
+          ) : plan.title ? (
             emptyNode(() => createMemo({ openWindow: true }))
+          ) : (
+            <div className="memo-empty is-mini">
+              <button
+                type="button"
+                className="memo-add"
+                title="新建备忘录"
+                aria-label="新建备忘录"
+                onClick={() => createMemo({ openWindow: true })}
+              >
+                <PlusOutlined />
+              </button>
+              <span>新建</span>
+            </div>
           )}
         </div>
       )}
@@ -407,6 +420,7 @@ export default function MemoWidget({ delay, size }) {
           </div>
           {activeMemo ? (
             <MemoEditor
+              key={activeMemo.id}
               memo={activeMemo}
               footer={plan.footer}
               focus={focusId === activeMemo.id}
@@ -473,6 +487,7 @@ export default function MemoWidget({ delay, size }) {
           </div>
           {activeMemo ? (
             <MemoEditor
+              key={`window-${activeMemo.id}`}
               memo={activeMemo}
               footer
               modal

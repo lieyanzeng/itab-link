@@ -285,6 +285,8 @@ export default function WidgetBoard({ onOpenSettings }) {
   }
 
   const openContextMenu = (event, item) => {
+    /** 输入控件、弹窗与气泡/下拉层内保留原生右键行为，不弹出小组件布局菜单 */
+    if (event.target.closest?.('input, textarea, [contenteditable="true"], .ant-modal-root, .ant-modal, .ant-popover, .ant-dropdown')) return
     event.preventDefault()
     event.stopPropagation()
     const maxX = Math.max(8, window.innerWidth - MENU_WIDTH - 8)
