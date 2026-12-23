@@ -148,6 +148,15 @@ export default function WeatherDetailModal({ open, data, loading, locating, city
     setDraft('')
   }
 
+  /** 弹窗头部滚动时也转发给内容滚动区，保证滚轮只在弹窗内部生效 */
+  const handleModalWheel = (event) => {
+    if (event.ctrlKey || !event.deltaY) return
+    const scroller = event.currentTarget.querySelector('.wd-scroll')
+    if (!scroller || scroller.contains(event.target)) return
+    if (scroller.scrollHeight <= scroller.clientHeight + 1) return
+    scroller.scrollTop += event.deltaY
+  }
+
   const place = formatPlace(data, city)
 
   const metrics = data
@@ -172,7 +181,7 @@ export default function WeatherDetailModal({ open, data, loading, locating, city
       rootClassName="weather-detail-modal"
       styles={{ body: { padding: 0 } }}
     >
-      <div className="wd">
+      <div className="wd" onWheel={handleModalWheel}>
         <header className="wd-head">
           <div className="wd-head-info">
             <span className="wd-place">{place}</span>

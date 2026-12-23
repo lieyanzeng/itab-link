@@ -158,6 +158,9 @@ export default function WidgetBoard({ onOpenSettings }) {
     const { deltaX, deltaY } = event
     if (!deltaY || Math.abs(deltaY) <= Math.abs(deltaX)) return
     const board = event.currentTarget
+    /** 弹窗 / 抽屉 / 下拉层通过 Portal 挂在 body 下，React 事件仍会冒泡到看板；
+     *  仅处理看板内部滚轮，避免弹窗内滚动到边界时误切分组或关闭弹窗 */
+    if (!(event.target instanceof Node) || !board.contains(event.target)) return
     const state = wheelStateRef.current
 
     // 一次滚动手势尚未结束：继续刷新静默计时但不重复切换

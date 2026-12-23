@@ -315,6 +315,16 @@ export default function AddIconDialog({ open, editing = null, resetToken = 0, in
     }
   }
 
+  /** 弹窗内任意位置滚动都只滚当前面板内容；分类/侧栏/顶部不响应时转发给内容区 */
+  const handleDialogWheel = (event) => {
+    if (event.ctrlKey || !event.deltaY) return
+    const selector = tab === 'widget' ? '.ad-w-grid' : tab === 'site' ? '.ad-s-grid' : '.ad-c-panel'
+    const scroller = event.currentTarget.querySelector(selector)
+    if (!scroller || scroller.contains(event.target)) return
+    if (scroller.scrollHeight <= scroller.clientHeight + 1) return
+    scroller.scrollTop += event.deltaY
+  }
+
   const derivedLetter = name.trim() || url.trim() ? siteLetter(name.trim(), url.trim()) : 'A'
   const letterPreview = String(icon.value || '').trim() || derivedLetter
   const autoGradient = letterGradient(name.trim() || url.trim() || derivedLetter)
@@ -332,7 +342,7 @@ export default function AddIconDialog({ open, editing = null, resetToken = 0, in
       destroyOnHidden
       rootClassName="add-dialog-modal"
     >
-      <div className="ad-dialog">
+      <div className="ad-dialog" onWheel={handleDialogWheel}>
         <aside className="ad-side">
           <nav className="ad-nav-list" aria-label="添加类别">
             {TABS.map((item) => (
