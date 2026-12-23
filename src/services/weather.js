@@ -71,7 +71,7 @@ function windDirection(deg) {
 /** 风速（km/h）按蒲福风级换算为风力等级 */
 function windLevel(kmh) {
   const speed = Number.isFinite(Number(kmh)) ? Number(kmh) : 0
-  const match = BEAUFORT.find(([, max]) => speed <= max)
+  const match = BEAUFORT.find(([max]) => speed <= max)
   return match ? match[1] : 12
 }
 
