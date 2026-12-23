@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { App, Modal } from 'antd'
+import { App, Dropdown, Modal } from 'antd'
 import {
   AppstoreOutlined,
   CheckCircleOutlined,
@@ -26,13 +26,15 @@ import { EMOJI_PRESETS } from '../config/icons'
 import { SITE_CATEGORIES, SITE_DIRECTORY } from '../config/sites'
 import { faviconUrl, letterGradient, normalizeUrl, siteLetter } from '../utils/format'
 import { readImageAsDataUrl } from '../utils/image'
+import { getActiveGroup, patchGroup } from '../utils/groups'
 
 /**
  * 面板「添加图标」弹窗（仿 iTab 添加中心）：
- * - 小组件：浏览内置小组件，把隐藏的小组件重新添加到面板；
- * - 网址导航：按分类浏览推荐站点，一键添加为面板图标（写入 config.boardIcons）；
+ * - 小组件：浏览内置小组件，把隐藏的小组件重新添加到目标分组；
+ * - 网址导航：按分类浏览推荐站点，一键添加为面板图标（写入目标分组的 boardIcons）；
  * - 自定义图标：网址 + 名称 + 文字 / 表情 / 上传图标 + 图标颜色，支持「保存并继续」。
  * 新增与编辑（右键面板图标 → 编辑图标）复用同一个弹窗，编辑时直接落在「自定义图标」页。
+ * 顶部「添加到」可切换目标分组，默认写入当前分组（config.activeGroupId）。
  */
 
 const TABS = [
@@ -47,7 +49,7 @@ const WIDGET_FILTERS = ['全部', '已添加', '未添加']
 const EMPTY_DRAFT = { type: 'letter', value: '', color: '' }
 
 export default function AddIconDialog({ open, editing = null, resetToken = 0, initialTab = 'site', onClose }) {
-  const { config, update, patchConfig } = useConfig()
+  const { config, update } = useConfig()
   const { message } = App.useApp()
   const [tab, setTab] = useState(initialTab)
   const [query, setQuery] = useState('')
@@ -62,10 +64,16 @@ export default function AddIconDialog({ open, editing = null, resetToken = 0, in
   const [fetching, setFetching] = useState(false)
   const [saving, setSaving] = useState(false)
   const [focusTick, setFocusTick] = useState(0)
+  const [targetId, setTargetId] = useState('')
   const fileRef = useRef(null)
   const urlInputRef = useRef(null)
 
-  /** 每次打开按 props 重置：编辑走自定义页并回填，新增清空表单与筛选 */
+  const groups = config.groups || []
+  const activeGroup = getActiveGroup(config)
+  const targetGroup = groups.find((group) => group.id === targetId) || activeGroup
+  const targetGroupId = targetGroup?.id || ''
+
+  /** 每次打开按 props 重置：编辑走自定义页并回填，新增清空表单与筛选，目标分组回到当前分组 */
   useEffect(() => {
     if (!open) return
     setTab(editing ? 'custom' : initialTab)
@@ -78,6 +86,7 @@ export default function AddIconDialog({ open, editing = null, resetToken = 0, in
     setFetching(false)
     setSaving(false)
     setFocusTick(0)
+    setTargetId(activeGroup?.id || groups[0]?.id || '')
     setUrl(editing?.url || '')
     setName(editing?.name || '')
     setIcon(editing ? { ...EMPTY_ICON, ...(editing.icon || {}) } : { ...EMPTY_DRAFT })
@@ -88,8 +97,8 @@ export default function AddIconDialog({ open, editing = null, resetToken = 0, in
     if (tab === 'custom' && focusTick) urlInputRef.current?.focus()
   }, [tab, focusTick])
 
-  const boardIcons = config.boardIcons || []
-  const isWidgetAdded = (key) => config.widgets?.[key] !== false
+  const boardIcons = targetGroup?.boardIcons || []
+  const isWidgetAdded = (key) => targetGroup?.widgets?.[key] !== false
   const isSiteAdded = (site) => boardIcons.some((item) => item.url === site.url)
 
   const widgetList = useMemo(() => {
@@ -97,7 +106,7 @@ export default function AddIconDialog({ open, editing = null, resetToken = 0, in
     const list = WIDGETS.filter((item) => {
       if (keyword && !`${item.name}${item.desc}${item.category}`.toLowerCase().includes(keyword)) return false
       if (widgetCat !== '全部' && item.category !== widgetCat) return false
-      const enabled = config.widgets?.[item.key] !== false
+      const enabled = targetGroup?.widgets?.[item.key] !== false
       if (widgetFilter === '已添加' && !enabled) return false
       if (widgetFilter === '未添加' && enabled) return false
       return true
@@ -108,7 +117,7 @@ export default function AddIconDialog({ open, editing = null, resetToken = 0, in
       return index < 0 ? Number.MAX_SAFE_INTEGER : index
     }
     return [...list].sort((a, b) => rank(a.key) - rank(b.key))
-  }, [query, widgetCat, widgetFilter, widgetKeys, config.widgets])
+  }, [query, widgetCat, widgetFilter, widgetKeys, targetGroup])
 
   const siteList = useMemo(() => {
     const keyword = query.trim().toLowerCase()
@@ -144,22 +153,23 @@ export default function AddIconDialog({ open, editing = null, resetToken = 0, in
 
   const addWidget = (widget) => {
     if (isWidgetAdded(widget.key)) return
-    patchConfig({ widgets: { [widget.key]: true } })
-    message.success(`已添加「${widget.name}」到面板`)
+    update((current) => patchGroup(current, targetGroupId, { widgets: { [widget.key]: true } }))
+    message.success(`已添加「${widget.name}」到「${targetGroup?.name || '当前分组'}」`)
   }
 
   const addSite = (site) => {
     if (isSiteAdded(site)) return
     update((current) => {
-      if ((current.boardIcons || []).some((item) => item.url === site.url)) return current
-      return {
+      const group = (current.groups || []).find((item) => item.id === targetGroupId)
+      if (!group || (group.boardIcons || []).some((item) => item.url === site.url)) return current
+      return patchGroup(current, targetGroupId, {
         boardIcons: [
-          ...(current.boardIcons || []),
+          ...(group.boardIcons || []),
           { id: `bi-${Date.now().toString(36)}`, name: site.name, url: site.url },
         ],
-      }
+      })
     })
-    message.success(`已添加「${site.name}」到面板`)
+    message.success(`已添加「${site.name}」到「${targetGroup?.name || '当前分组'}」`)
   }
 
   const changeIconType = (type) => {
@@ -265,24 +275,32 @@ export default function AddIconDialog({ open, editing = null, resetToken = 0, in
     setSaving(true)
     try {
       if (editing) {
-        update((current) => ({
-          boardIcons: (current.boardIcons || []).map((item) => {
-            if (item.id !== editing.id) return item
-            const merged = { ...item, name: nextName, url: nextUrl }
-            if (nextIcon) merged.icon = nextIcon
-            else delete merged.icon
-            return merged
-          }),
-        }))
+        update((current) => {
+          const group = (current.groups || []).find((item) => item.id === targetGroupId)
+          if (!group) return current
+          return patchGroup(current, targetGroupId, {
+            boardIcons: (group.boardIcons || []).map((item) => {
+              if (item.id !== editing.id) return item
+              const merged = { ...item, name: nextName, url: nextUrl }
+              if (nextIcon) merged.icon = nextIcon
+              else delete merged.icon
+              return merged
+            }),
+          })
+        })
         message.success(`已更新「${nextName}」`)
       } else {
-        update((current) => ({
-          boardIcons: [
-            ...(current.boardIcons || []),
-            { id: `bi-${Date.now().toString(36)}`, name: nextName, url: nextUrl, ...(nextIcon ? { icon: nextIcon } : {}) },
-          ],
-        }))
-        message.success(`已添加「${nextName}」到面板`)
+        update((current) => {
+          const group = (current.groups || []).find((item) => item.id === targetGroupId)
+          if (!group) return current
+          return patchGroup(current, targetGroupId, {
+            boardIcons: [
+              ...(group.boardIcons || []),
+              { id: `bi-${Date.now().toString(36)}`, name: nextName, url: nextUrl, ...(nextIcon ? { icon: nextIcon } : {}) },
+            ],
+          })
+        })
+        message.success(`已添加「${nextName}」到「${targetGroup?.name || '当前分组'}」`)
       }
     } finally {
       setSaving(false)
@@ -353,10 +371,31 @@ export default function AddIconDialog({ open, editing = null, resetToken = 0, in
             </div>
             <div className="ad-target">
               <span>添加到：</span>
-              <span className="ad-target-value">
-                主页
-                <DownOutlined />
-              </span>
+              <Dropdown
+                trigger={['click']}
+                disabled={Boolean(editing) || groups.length <= 1}
+                menu={{
+                  items: groups.map((group) => ({
+                    key: group.id,
+                    label: `${group.icon || '📁'} ${group.name}`,
+                  })),
+                  selectable: true,
+                  selectedKeys: [targetGroupId],
+                  onClick: ({ key }) => setTargetId(key),
+                }}
+              >
+                <button
+                  type="button"
+                  className="ad-target-value"
+                  disabled={Boolean(editing) || groups.length <= 1}
+                  title={editing ? '编辑图标时不可切换分组' : '选择要添加到的分组'}
+                >
+                  <span>
+                    {targetGroup?.icon || '📁'} {targetGroup?.name || '主页'}
+                  </span>
+                  <DownOutlined />
+                </button>
+              </Dropdown>
             </div>
             <div className="ad-win">
               <button

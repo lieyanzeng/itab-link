@@ -557,6 +557,7 @@ body[data-theme='light'] {
 }
 
 /* ============ 极简模式 ============ */
+.app[data-minimal='true'] .board-area,
 .app[data-minimal='true'] .widget-board,
 .app[data-minimal='true'] .app-footer {
   display: none;

@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { CONFIG_VERSION, STORAGE_KEY, createDefaultConfig } from '../config/defaults'
+import { migrateLegacyGroups, normalizeGroups } from '../utils/groups'
 
 const ConfigContext = createContext(null)
 
@@ -26,13 +27,18 @@ function mergeConfig(base, incoming) {
   return result
 }
 
+/** 旧配置迁移 + 默认值合并 + 分组规整，导入 / 读取共用 */
+function prepareConfig(raw) {
+  return normalizeGroups(mergeConfig(createDefaultConfig(), migrateLegacyGroups(raw)))
+}
+
 function loadConfig() {
   const fallback = createDefaultConfig()
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (!raw) return fallback
     const parsed = JSON.parse(raw)
-    const merged = mergeConfig(fallback, parsed)
+    const merged = prepareConfig(parsed)
     merged.version = CONFIG_VERSION
     return merged
   } catch (error) {
@@ -65,7 +71,7 @@ export function ConfigProvider({ children }) {
   const patchConfig = useCallback((mergePatch) => setConfig((current) => mergeConfig(current, mergePatch)), [])
 
   const replaceConfig = useCallback((incoming) => {
-    const merged = mergeConfig(createDefaultConfig(), incoming)
+    const merged = prepareConfig(incoming)
     merged.version = CONFIG_VERSION
     setConfig(merged)
   }, [])

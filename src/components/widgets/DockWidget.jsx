@@ -5,6 +5,7 @@ import Widget from '../Widget'
 import BookmarkIcon from '../BookmarkIcon'
 import { useConfig } from '../../store/ConfigContext'
 import { emit } from '../../utils/events'
+import { getActiveGroup } from '../../utils/groups'
 
 /**
  * 布局 → 内容计划：
@@ -54,7 +55,7 @@ export default function DockWidget({ delay, size, onOpenSettings }) {
   }
 
   const handleAdd = () => {
-    if (config.widgets?.bookmarks === false) {
+    if (getActiveGroup(config)?.widgets?.bookmarks === false) {
       message.info('网页收藏已隐藏，请先在设置中开启')
       onOpenSettings?.('widgets')
       return

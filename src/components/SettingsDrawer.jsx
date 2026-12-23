@@ -27,6 +27,7 @@ import {
 } from '../utils/sync'
 import { readImageAsDataUrl, resolveWallpaperImageUrl } from '../utils/image'
 import { normalizeThemeColor, resolveIsDark, useSystemDark } from '../utils/theme'
+import { getActiveGroup, patchGroup } from '../utils/groups'
 
 /** 外观卡片里的迷你预览：时间 + 搜索条 + 两排收藏图标，纯装饰不参与交互 */
 function AppearancePreview({ variant }) {
@@ -44,7 +45,7 @@ function AppearancePreview({ variant }) {
 }
 
 export default function SettingsDrawer({ open, tab, onTabChange, onClose }) {
-  const { config, patchConfig, replaceConfig, resetConfig, storageError } = useConfig()
+  const { config, patchConfig, update, replaceConfig, resetConfig, storageError } = useConfig()
   const { message } = App.useApp()
   const systemDark = useSystemDark()
   const isDark = resolveIsDark(config.theme, config.followSystem, systemDark)
@@ -68,6 +69,7 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose }) {
   const iconSize = resolveBookmarkIconSize(bookmarkStyle)
   const clock = config.clock || {}
   const webdav = config.webdav || {}
+  const activeGroup = getActiveGroup(config)
   const previewStyle = useMemo(() => {
     if (wallpaper.type === 'image' && wallpaper.image) return { backgroundImage: `url("${resolveWallpaperImageUrl(wallpaper.image)}")` }
     if (wallpaper.type === 'color') return { backgroundColor: wallpaper.color || '#0b0d12' }
@@ -598,7 +600,10 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose }) {
       <div className="setting-block">
         <div className="setting-head">
           <span>小组件显隐</span>
-          <small>关闭后立即生效 · 拖拽排序 · 右键改布局/图标/删除</small>
+          <small>
+            {activeGroup ? `当前分组「${activeGroup.icon || '📁'} ${activeGroup.name}」 · ` : ''}
+            关闭后立即生效 · 拖拽排序 · 右键改布局/图标/删除
+          </small>
         </div>
         <div className="switch-list">
           {WIDGETS.map((item) => (
@@ -609,8 +614,14 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose }) {
               </div>
               <Switch
                 size="small"
-                checked={config.widgets?.[item.key] !== false}
-                onChange={(checked) => patchConfig({ widgets: { [item.key]: checked } })}
+                checked={activeGroup?.widgets?.[item.key] !== false}
+                onChange={(checked) =>
+                  update((current) => {
+                    const group = getActiveGroup(current)
+                    if (!group) return current
+                    return patchGroup(current, group.id, { widgets: { [item.key]: checked } })
+                  })
+                }
               />
             </div>
           ))}

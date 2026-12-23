@@ -1,4 +1,4 @@
-import { WIDGETS } from './widgets'
+import { createGroup } from '../utils/groups'
 
 export const STORAGE_KEY = 'itab.newtab.config.v1'
 export const CONFIG_VERSION = 1
@@ -268,13 +268,8 @@ export function createDefaultConfig() {
     bookmarks: BOOKMARKS,
     bookmarkStyle: { shape: 'soft', iconSize: BOOKMARK_ICON_SIZE.default },
     dock: { pinned: ['b1', 'b2', 'b6', 'b4'] },
-    boardIcons: [],
-    layout: {
-      order: [],
-      sizes: Object.fromEntries(WIDGETS.map((item) => [item.key, item.layout])),
-      icons: {},
-    },
-    widgets: Object.fromEntries(WIDGETS.map((item) => [item.key, true])),
+    activeGroupId: 'g-default',
+    groups: [createGroup({ id: 'g-default', name: '主页', icon: '🏠' })],
     minimal: false,
     showFooter: true,
     webdav: { url: '', username: '', password: '', lastBackupAt: '' },

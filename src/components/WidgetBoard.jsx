@@ -6,6 +6,7 @@ import { useConfig } from '../store/ConfigContext'
 import { resolveBookmarkIconSize, resolveBookmarkRadius } from '../config/defaults'
 import { WIDGETS, WIDGET_SIZES } from '../config/widgets'
 import { resolveWidgetSize } from '../utils/widgetSize'
+import { getActiveGroup, patchGroup } from '../utils/groups'
 import BookmarkIcon, { iconSignature } from './BookmarkIcon'
 import AddIconDialog from './AddIconDialog'
 import BookmarksWidget from './widgets/BookmarksWidget'
@@ -48,10 +49,16 @@ function resolveSize(item, sizes) {
 }
 
 export default function WidgetBoard({ onOpenSettings }) {
-  const { config, update, patchConfig } = useConfig()
+  const { config, update } = useConfig()
   const { message } = App.useApp()
   const iconSize = resolveBookmarkIconSize(config.bookmarkStyle)
   const iconRadius = resolveBookmarkRadius(config.bookmarkStyle)
+  /** 当前分组：面板图标、布局与小组件显隐都按分组独立存储 */
+  const activeGroup = getActiveGroup(config)
+  const groupId = activeGroup?.id || ''
+  const boardIcons = activeGroup?.boardIcons || []
+  const groupLayout = activeGroup?.layout || {}
+  const groupWidgets = activeGroup?.widgets || {}
   const [dragKey, setDragKey] = useState('')
   const [overKey, setOverKey] = useState('')
   const [menu, setMenu] = useState(null)
@@ -64,10 +71,10 @@ export default function WidgetBoard({ onOpenSettings }) {
   const dragFrame = useRef(0)
   const menuRef = useRef(null)
 
-  /** 栅格单元 = 小组件 + 用户添加的单个图标（key 前缀 bi:），统一参与拖拽排序 */
+  /** 栅格单元 = 小组件 + 当前分组的单个图标（key 前缀 bi:），统一参与拖拽排序 */
   const cells = useMemo(() => {
     const widgetCells = WIDGETS.filter((item) => NODES[item.key]).map((item) => ({ kind: 'widget', ...item }))
-    const iconCells = (config.boardIcons || []).map((data) => ({
+    const iconCells = boardIcons.map((data) => ({
       kind: 'icon',
       key: `bi:${data.id}`,
       name: data.name || '图标',
@@ -77,14 +84,29 @@ export default function WidgetBoard({ onOpenSettings }) {
       size: { cols: 1, height: 90 },
     }))
     const known = [...widgetCells, ...iconCells]
-    const saved = (config.layout?.order || []).filter((key) => known.some((item) => item.key === key))
+    const saved = (groupLayout?.order || []).filter((key) => known.some((item) => item.key === key))
     const rest = known.filter((item) => !saved.includes(item.key))
     return [...saved.map((key) => known.find((item) => item.key === key)), ...rest]
-  }, [config.layout, config.boardIcons])
+  }, [groupLayout, boardIcons])
 
-  const visible = cells.filter((item) => item.kind === 'icon' || config.widgets?.[item.key] !== false)
+  const visible = cells.filter((item) => item.kind === 'icon' || groupWidgets[item.key] !== false)
   const menuItem = menu ? cells.find((item) => item.key === menu.key) : null
-  const menuSize = menuItem && menuItem.kind === 'widget' ? resolveSize(menuItem, config.layout?.sizes) : null
+  const menuSize = menuItem && menuItem.kind === 'widget' ? resolveSize(menuItem, groupLayout?.sizes) : null
+
+  /** 切换分组时收起残留的右键菜单与拖拽态 */
+  useEffect(() => {
+    setMenu(null)
+    setDragKey('')
+    setOverKey('')
+  }, [groupId])
+
+  /** 修改当前分组（拖拽排序 / 尺寸 / 图标编辑 / 删除等），写回 config.groups */
+  const patchActiveGroup = (patch) =>
+    update((current) => {
+      const target = getActiveGroup(current)
+      if (!target) return current
+      return patchGroup(current, target.id, patch)
+    })
 
   useEffect(() => {
     if (!menu) return undefined
@@ -115,7 +137,7 @@ export default function WidgetBoard({ onOpenSettings }) {
     const to = keys.indexOf(toKey)
     if (from < 0 || to < 0 || from === to) return
     keys.splice(to, 0, keys.splice(from, 1)[0])
-    patchConfig({ layout: { order: keys } })
+    patchActiveGroup({ layout: { order: keys } })
   }
 
   const handleDragStart = (event, key) => {
@@ -162,28 +184,32 @@ export default function WidgetBoard({ onOpenSettings }) {
   }
 
   const applySize = (widgetKey, sizeKey) => {
-    patchConfig({ layout: { sizes: { [widgetKey]: sizeKey } } })
+    update((current) => {
+      const target = getActiveGroup(current)
+      if (!target) return current
+      return patchGroup(current, target.id, {
+        layout: { sizes: { ...(target.layout?.sizes || {}), [widgetKey]: sizeKey } },
+      })
+    })
   }
 
   const removeWidget = (item) => {
-    patchConfig({ widgets: { [item.key]: false } })
+    patchActiveGroup({ widgets: { [item.key]: false } })
     message.success(`已删除「${item.name}」，可在设置 → 小组件中恢复`)
   }
 
   const openIconEditor = (item) => {
     setIconEditor(item)
-    setIconDraft(config.layout?.icons?.[item.key] || '')
+    setIconDraft(groupLayout?.icons?.[item.key] || '')
   }
 
   const saveIcon = () => {
     if (!iconEditor) return
     const value = iconDraft.trim()
-    update((current) => {
-      const icons = { ...(current.layout?.icons || {}) }
-      if (value) icons[iconEditor.key] = value
-      else delete icons[iconEditor.key]
-      return { layout: { ...current.layout, icons } }
-    })
+    const icons = { ...(groupLayout?.icons || {}) }
+    if (value) icons[iconEditor.key] = value
+    else delete icons[iconEditor.key]
+    patchActiveGroup({ layout: { icons } })
     message.success(value ? `已更新「${iconEditor.name}」图标` : `已清除「${iconEditor.name}」图标`)
     setIconEditor(null)
   }
@@ -194,16 +220,20 @@ export default function WidgetBoard({ onOpenSettings }) {
     setIconToken((token) => token + 1)
   }
 
-  /** 删除单个图标：同时清掉排序与布局里遗留的 bi: 键 */
+  /** 删除单个图标：同时清掉当前分组排序、尺寸与图标里遗留的 bi: 键 */
   const removeBoardIcon = (cell) => {
     update((current) => {
-      const order = (current.layout?.order || []).filter((key) => key !== cell.key)
-      const sizes = { ...(current.layout?.sizes || {}) }
+      const target = getActiveGroup(current)
+      if (!target) return current
+      const order = (target.layout?.order || []).filter((key) => key !== cell.key)
+      const sizes = { ...(target.layout?.sizes || {}) }
       delete sizes[cell.key]
-      return {
-        boardIcons: (current.boardIcons || []).filter((item) => item.id !== cell.data.id),
-        layout: { ...current.layout, order, sizes },
-      }
+      const icons = { ...(target.layout?.icons || {}) }
+      delete icons[cell.key]
+      return patchGroup(current, target.id, {
+        boardIcons: (target.boardIcons || []).filter((item) => item.id !== cell.data.id),
+        layout: { order, sizes, icons },
+      })
     })
     message.success(`已移除「${cell.name}」图标`)
   }
@@ -279,7 +309,9 @@ export default function WidgetBoard({ onOpenSettings }) {
   if (!visible.length) {
     return (
       <div className="widget-board is-empty">
-        <p>还没有小组件或图标，可先添加一个图标，或到「设置 → 小组件」重新开启。</p>
+        <p>
+          {activeGroup?.name ? `「${activeGroup.name}」` : ''}还没有小组件或图标，可先添加一个图标，或到「设置 → 小组件」重新开启。
+        </p>
         <button type="button" className="widget-add-slot" onClick={() => openIconModal()}>
           <PlusOutlined />
           <span>添加图标</span>
@@ -293,11 +325,11 @@ export default function WidgetBoard({ onOpenSettings }) {
     <div className="widget-board">
       {visible.map((cell, index) => {
         const Component = cell.kind === 'widget' ? NODES[cell.key] : null
-        const badge = cell.kind === 'widget' ? config.layout?.icons?.[cell.key] : null
+        const badge = cell.kind === 'widget' ? groupLayout?.icons?.[cell.key] : null
         /** 面板图标格固定 70×90，不走 1x1 预设（80px 装不下 48px 图标 + 名称） */
         const size = cell.kind === 'icon'
           ? { key: '', width: null, height: cell.size.height, cols: cell.size.cols }
-          : resolveSize(cell, config.layout?.sizes)
+          : resolveSize(cell, groupLayout?.sizes)
         const dragState = [
           dragKey === cell.key ? 'is-dragging' : '',
           overKey === cell.key && dragKey !== cell.key ? 'is-over' : '',

@@ -6,6 +6,7 @@ import 'dayjs/locale/zh-cn'
 import Background from './components/Background'
 import TopBar from './components/TopBar'
 import Hero from './components/Hero'
+import GroupBar from './components/GroupBar'
 import WidgetBoard from './components/WidgetBoard'
 import SettingsDrawer from './components/SettingsDrawer'
 import { useConfig } from './store/ConfigContext'
@@ -61,7 +62,10 @@ export default function App() {
           <div className="app-inner">
             <TopBar onOpenSettings={openSettings} />
             <Hero />
-            <WidgetBoard onOpenSettings={openSettings} />
+            <div className="board-area">
+              <GroupBar />
+              <WidgetBoard onOpenSettings={openSettings} />
+            </div>
             {config.showFooter !== false && (
               <footer className="app-footer">
                 <span>iTab · 小组件式新标签页</span>
