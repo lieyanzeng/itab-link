@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
-import { CONFIG_VERSION, STORAGE_KEY, createDefaultConfig } from '../config/defaults'
+import { CONFIG_VERSION, STORAGE_KEY, createDefaultConfig, resolveGroupSidebar } from '../config/defaults'
 import { migrateLegacyGroups, normalizeGroups } from '../utils/groups'
 
 const ConfigContext = createContext(null)
@@ -41,9 +41,17 @@ function dropLegacyMemoSample(config) {
   return memos.length === config.memos.length ? config : { ...config, memos }
 }
 
+/** 关闭「记住上次分组」时，每次加载都从第一个分组开始 */
+function applyRememberGroup(config) {
+  if (resolveGroupSidebar(config.groupSidebar).rememberGroup) return config
+  const first = config.groups?.[0]
+  if (!first || config.activeGroupId === first.id) return config
+  return { ...config, activeGroupId: first.id }
+}
+
 /** 旧配置迁移 + 默认值合并 + 分组规整，导入 / 读取共用 */
 function prepareConfig(raw) {
-  return dropLegacyMemoSample(normalizeGroups(mergeConfig(createDefaultConfig(), migrateLegacyGroups(raw))))
+  return applyRememberGroup(dropLegacyMemoSample(normalizeGroups(mergeConfig(createDefaultConfig(), migrateLegacyGroups(raw)))))
 }
 
 function loadConfig() {

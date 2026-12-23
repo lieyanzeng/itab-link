@@ -109,6 +109,41 @@ export function resolveBookmarkRadius(style) {
   return BOOKMARK_SHAPE_RADIUS[style?.shape] || BOOKMARK_SHAPE_RADIUS.soft
 }
 
+/** 分组侧边栏配置：位置 / 自动隐藏 / 记住上次分组 / 滚轮切组 / 透明度 / 宽度 */
+export const GROUP_SIDEBAR_DEFAULTS = {
+  position: 'right',
+  autoHide: true,
+  rememberGroup: true,
+  wheelSwitch: true,
+  opacity: 1,
+  width: 76,
+}
+
+/** 分组侧边栏宽度可调范围（px） */
+export const GROUP_SIDEBAR_WIDTH = { min: 50, max: 110, step: 1 }
+
+/** 分组侧边栏透明度可调范围（1 为完全不透明） */
+export const GROUP_SIDEBAR_OPACITY = { min: 0.2, max: 1, step: 0.01 }
+
+/** 读取分组侧边栏配置：补默认值、钳制非法值，返回完整可用配置 */
+export function resolveGroupSidebar(sidebar) {
+  const source = sidebar && typeof sidebar === 'object' ? sidebar : {}
+  const width = Number(source.width)
+  const opacity = Number(source.opacity)
+  return {
+    position: source.position === 'left' ? 'left' : 'right',
+    autoHide: source.autoHide !== false,
+    rememberGroup: source.rememberGroup !== false,
+    wheelSwitch: source.wheelSwitch !== false,
+    opacity: Number.isFinite(opacity)
+      ? Math.min(GROUP_SIDEBAR_OPACITY.max, Math.max(GROUP_SIDEBAR_OPACITY.min, Math.round(opacity * 100) / 100))
+      : GROUP_SIDEBAR_DEFAULTS.opacity,
+    width: Number.isFinite(width)
+      ? Math.min(GROUP_SIDEBAR_WIDTH.max, Math.max(GROUP_SIDEBAR_WIDTH.min, Math.round(width)))
+      : GROUP_SIDEBAR_DEFAULTS.width,
+  }
+}
+
 /** 时钟字体选项 */
 export const CLOCK_FONTS = [
   {
@@ -269,6 +304,7 @@ export function createDefaultConfig() {
     bookmarks: BOOKMARKS,
     bookmarkStyle: { shape: 'soft', iconSize: BOOKMARK_ICON_SIZE.default },
     dock: { pinned: ['b1', 'b2', 'b6', 'b4'] },
+    groupSidebar: { ...GROUP_SIDEBAR_DEFAULTS },
     activeGroupId: 'g-default',
     groups: [createGroup({ id: 'g-default', name: '主页', icon: '🏠' })],
     minimal: false,

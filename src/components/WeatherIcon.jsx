@@ -61,12 +61,60 @@ export default function WeatherIcon({ type = 'sun', size = 48 }) {
     )
   }
 
+  if (type === 'night') {
+    return (
+      <svg {...common}>
+        <path
+          d="M42 38.5A16.5 16.5 0 1 1 25.5 22 13 13 0 0 0 42 38.5z"
+          fill="url(#moonGrad)"
+        />
+        <g fill="#e9f2ff" opacity="0.85">
+          <circle cx="17" cy="17" r="1.7" />
+          <circle cx="10.5" cy="27" r="1.2" />
+          <circle cx="49" cy="12" r="1.4" />
+        </g>
+        <defs>
+          <linearGradient id="moonGrad" x1="24" y1="18" x2="42" y2="44" gradientUnits="userSpaceOnUse">
+            <stop stopColor="#fff6d8" />
+            <stop offset="1" stopColor="#ffd166" />
+          </linearGradient>
+        </defs>
+      </svg>
+    )
+  }
+
   const cloud = (
     <path
       d="M18 48c-5.5 0-10-4.3-10-9.6 0-5 3.9-9.1 8.9-9.5C18.4 23 23.7 18.5 30 18.5c7.6 0 13.8 5.8 13.8 13 0 .5 0 1-.1 1.5 4.3.7 7.6 4.5 7.6 9 0 5.2-4.2 9.4-9.4 9.4H18z"
       fill="url(#cloudGrad)"
     />
   )
+
+  if (type === 'partly-night') {
+    return (
+      <svg {...common}>
+        <path d="M42 34.5a13.5 13.5 0 1 1-13.8-13.8 10.8 10.8 0 0 0 13.8 13.8z" fill="url(#moonGrad2)" />
+        <g fill="#e9f2ff" opacity="0.85">
+          <circle cx="15" cy="16" r="1.5" />
+          <circle cx="10" cy="25" r="1.1" />
+        </g>
+        <path
+          d="M20 50c-5 0-9-3.9-9-8.7 0-4.6 3.6-8.3 8.2-8.6C21.1 27.9 25.7 24 31.2 24c6.5 0 11.8 5.1 11.8 11.4 0 .4 0 .8-.1 1.2 3.6.6 6.3 3.9 6.3 7.7 0 4.3-3.4 7.7-7.7 7.7H20z"
+          fill="url(#cloudGrad2)"
+        />
+        <defs>
+          <linearGradient id="moonGrad2" x1="24" y1="16" x2="42" y2="36" gradientUnits="userSpaceOnUse">
+            <stop stopColor="#fff6d8" />
+            <stop offset="1" stopColor="#ffd166" />
+          </linearGradient>
+          <linearGradient id="cloudGrad2" x1="24" y1="24" x2="38" y2="50" gradientUnits="userSpaceOnUse">
+            <stop stopColor="#ffffff" />
+            <stop offset="1" stopColor="#c8d8ee" />
+          </linearGradient>
+        </defs>
+      </svg>
+    )
+  }
 
   return (
     <svg {...common}>

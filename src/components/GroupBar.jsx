@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { App, Dropdown, Input, Modal, Switch } from 'antd'
+import { App, Dropdown, Input, Modal, Popover, Switch } from 'antd'
 import { DeleteOutlined, EditOutlined, PlusOutlined, SettingOutlined } from '@ant-design/icons'
 import { useConfig } from '../store/ConfigContext'
+import { resolveGroupSidebar } from '../config/defaults'
+import GroupSidebarSettings from './GroupSidebarSettings'
 import {
   GROUP_ICON_PRESETS,
   createGroup,
@@ -12,7 +14,7 @@ import {
 } from '../utils/groups'
 
 const MAX_NAME = 12
-/** 鼠标进入屏幕右侧该像素范围时滑出分组栏 */
+/** 鼠标进入屏幕边缘该像素范围时滑出分组栏 */
 const EDGE_ZONE = 24
 /** 鼠标离开分组栏后延迟隐藏，避免快速移动时闪烁 */
 const HIDE_DELAY = 260
@@ -23,22 +25,26 @@ function clonePlain(value) {
 }
 
 /**
- * 右侧悬浮分组栏：默认隐藏，鼠标靠近屏幕右边缘时纵向滑出；
- * 点击标签切换 activeGroupId，右键标签可编辑 / 删除，尾部「+」新增分组。
+ * 侧边悬浮分组栏：位置、自动隐藏、透明度与宽度读取设置里的分组侧边栏配置；
+ * 点击标签切换 activeGroupId，右键标签可编辑 / 删除，尾部「+」新增分组，底部齿轮打开配置弹框。
  * WidgetBoard 按 activeGroupId 渲染对应分组的图标与小组件。
  */
-export default function GroupBar({ onOpenSettings }) {
+export default function GroupBar() {
   const { config, update } = useConfig()
   const { modal, message } = App.useApp()
   const groups = config.groups || []
   const activeGroup = getActiveGroup(config)
   const activeId = activeGroup?.id || ''
+  const sidebar = resolveGroupSidebar(config.groupSidebar)
+  const { position, autoHide, opacity, width } = sidebar
   /** 弹窗状态：null 关闭；{ mode: 'add' } 新增；{ mode: 'edit', group } 编辑 */
   const [dialog, setDialog] = useState(null)
   const [draft, setDraft] = useState({ name: '', icon: '📁', copy: false })
-  /** 分组栏显隐：鼠标靠近右边缘显示，离开后自动隐藏；菜单 / 弹窗打开时保持显示 */
+  /** 分组栏显隐：自动隐藏开启时鼠标靠近对应边缘显示，离开后自动隐藏；菜单 / 弹窗打开时保持显示 */
   const [panelVisible, setPanelVisible] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  /** 分组侧边栏配置弹框 */
+  const [settingsOpen, setSettingsOpen] = useState(false)
   const overPanelRef = useRef(false)
   const hideTimerRef = useRef(0)
 
@@ -57,8 +63,17 @@ export default function GroupBar({ onOpenSettings }) {
   }
 
   useEffect(() => {
+    if (!autoHide) {
+      clearHideTimer()
+      setPanelVisible(false)
+      return undefined
+    }
+    setPanelVisible(false)
     const handleMove = (event) => {
-      if (event.clientX >= window.innerWidth - EDGE_ZONE) {
+      const nearEdge = position === 'left'
+        ? event.clientX <= EDGE_ZONE
+        : event.clientX >= window.innerWidth - EDGE_ZONE
+      if (nearEdge) {
         clearHideTimer()
         setPanelVisible(true)
       } else if (!overPanelRef.current) {
@@ -75,9 +90,9 @@ export default function GroupBar({ onOpenSettings }) {
       document.documentElement.removeEventListener('pointerleave', handleDocLeave)
       clearHideTimer()
     }
-  }, [])
+  }, [autoHide, position])
 
-  const panelShown = panelVisible || menuOpen || Boolean(dialog)
+  const panelShown = !autoHide || panelVisible || menuOpen || Boolean(dialog) || settingsOpen
 
   const openAdd = () => {
     const index = groups.length + 1
@@ -167,7 +182,8 @@ export default function GroupBar({ onOpenSettings }) {
   return (
     <>
       <div
-        className={`board-groups ${panelShown ? 'is-visible' : ''}`}
+        className={`board-groups is-${position} ${panelShown ? 'is-visible' : ''}`}
+        style={{ '--group-bar-width': `${width}px`, '--group-bar-opacity': opacity }}
         role="tablist"
         aria-label="看板分组"
         onMouseEnter={() => {
@@ -229,15 +245,29 @@ export default function GroupBar({ onOpenSettings }) {
         >
           <PlusOutlined />
         </button>
-        <button
-          type="button"
-          className="board-group-settings"
-          aria-label="设置"
-          title="设置"
-          onClick={() => onOpenSettings?.('widgets')}
+        <Popover
+          open={settingsOpen}
+          onOpenChange={setSettingsOpen}
+          trigger="click"
+          placement={position === 'left' ? 'rightBottom' : 'leftBottom'}
+          align={{ offset: [position === 'left' ? 16 : -16, 0] }}
+          arrow={false}
+          rootClassName="group-sidebar-pop"
+          content={
+            <div className="gs-popover-card">
+              <GroupSidebarSettings />
+            </div>
+          }
         >
-          <SettingOutlined />
-        </button>
+          <button
+            type="button"
+            className="board-group-settings"
+            aria-label="分组侧边栏设置"
+            title="分组侧边栏设置"
+          >
+            <SettingOutlined />
+          </button>
+        </Popover>
       </div>
 
       <Modal

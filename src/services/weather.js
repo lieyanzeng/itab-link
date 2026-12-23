@@ -29,11 +29,64 @@ const WMO = {
   99: { text: '雷暴', icon: 'thunder' },
 }
 
+const WEEK = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
+const WIND_DIRECTIONS = ['北风', '东北风', '东风', '东南风', '南风', '西南风', '西风', '西北风']
+/** 蒲福风级对应的风速上限（km/h） */
+const BEAUFORT = [
+  [1, 0],
+  [5, 1],
+  [11, 2],
+  [19, 3],
+  [28, 4],
+  [38, 5],
+  [49, 6],
+  [61, 7],
+  [74, 8],
+  [88, 9],
+  [102, 10],
+  [117, 11],
+  [Infinity, 12],
+]
+
 function describe(code) {
   return WMO[code] || { text: '多云', icon: 'partly' }
 }
 
-const WEEK = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
+function pad2(value) {
+  return String(value).padStart(2, '0')
+}
+
+function round1(value) {
+  const number = Number(value)
+  return Number.isFinite(number) ? Math.round(number * 10) / 10 : 0
+}
+
+/** 风向角度（0° 为北，顺时针）转八方位中文名称 */
+function windDirection(deg) {
+  const raw = Number.isFinite(Number(deg)) ? Number(deg) : 0
+  const index = Math.round((((raw % 360) + 360) % 360) / 45) % 8
+  return WIND_DIRECTIONS[index]
+}
+
+/** 风速（km/h）按蒲福风级换算为风力等级 */
+function windLevel(kmh) {
+  const speed = Number.isFinite(Number(kmh)) ? Number(kmh) : 0
+  const match = BEAUFORT.find(([, max]) => speed <= max)
+  return match ? match[1] : 12
+}
+
+/** 美国 AQI 指数转等级文案与健康建议 */
+function airQuality(aqi) {
+  const value = Number(aqi)
+  if (aqi === null || aqi === undefined || !Number.isFinite(value)) return null
+  const index = Math.round(value)
+  if (index <= 50) return { aqi: index, text: '优', advice: '各类人群可多参加户外活动，多呼吸一下清新的空气。' }
+  if (index <= 100) return { aqi: index, text: '良', advice: '空气质量可以接受，极少数敏感人群应减少户外活动。' }
+  if (index <= 150) return { aqi: index, text: '轻度污染', advice: '敏感人群症状易加剧，儿童、老年人及呼吸系统疾病患者应减少长时间户外锻炼。' }
+  if (index <= 200) return { aqi: index, text: '中度污染', advice: '敏感人群应避免户外锻炼，一般人群适量减少户外活动。' }
+  if (index <= 300) return { aqi: index, text: '重度污染', advice: '尽量减少外出，外出时请佩戴口罩，敏感人群留在室内。' }
+  return { aqi: index, text: '严重污染', advice: '请尽量留在室内并关闭门窗，避免户外活动。' }
+}
 
 async function fetchJson(url, timeout = 6000) {
   const controller = new AbortController()
@@ -54,10 +107,40 @@ function mapDays(daily) {
     const label = index === 0 ? '今天' : index === 1 ? '明天' : WEEK[date.getDay()]
     return {
       label,
+      date: iso,
       icon: info.icon,
       text: info.text,
       max: Math.round(daily.temperature_2m_max[index]),
       min: Math.round(daily.temperature_2m_min[index]),
+      precip: round1(daily.precipitation_sum?.[index] ?? 0),
+      sunrise: (daily.sunrise?.[index] || '').slice(11, 16),
+      sunset: (daily.sunset?.[index] || '').slice(11, 16),
+    }
+  })
+}
+
+/** 对齐到当前小时，向后截取 24 小时逐小时数据 */
+function mapHourly(hourly, currentTime) {
+  if (!hourly?.time?.length) return []
+  const currentHour = currentTime ? `${currentTime.slice(0, 13)}:00` : hourly.time[0]
+  let start = hourly.time.findIndex((time) => time >= currentHour)
+  if (start < 0) start = Math.max(0, hourly.time.length - 24)
+
+  return hourly.time.slice(start, start + 24).map((time, offset) => {
+    const index = start + offset
+    const hour = Number(time.slice(11, 13))
+    const info = describe(hourly.weather_code?.[index])
+    const windSpeed = hourly.wind_speed_10m?.[index] ?? 0
+    return {
+      time,
+      hourLabel: `${hour}时`,
+      temp: Math.round(hourly.temperature_2m?.[index] ?? 0),
+      icon: info.icon,
+      text: info.text,
+      isDay: hourly.is_day ? hourly.is_day[index] === 1 : hour >= 6 && hour < 18,
+      precip: round1(hourly.precipitation?.[index] ?? 0),
+      windSpeed: Math.round(windSpeed),
+      windLevel: windLevel(windSpeed),
     }
   })
 }
@@ -70,25 +153,44 @@ export async function fetchLiveWeather(city) {
   const place = geo?.results?.[0]
   if (!place) throw new Error('未找到该城市')
 
-  const weather = await fetchJson(
+  const weatherUrl =
     `https://api.open-meteo.com/v1/forecast?latitude=${place.latitude}&longitude=${place.longitude}` +
-      '&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m' +
-      '&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=7',
-  )
+    '&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m,surface_pressure,precipitation,is_day' +
+    '&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_sum' +
+    '&hourly=temperature_2m,weather_code,precipitation,wind_speed_10m,is_day' +
+    '&timezone=auto&forecast_days=7&wind_speed_unit=kmh'
+  const airUrl =
+    `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${place.latitude}&longitude=${place.longitude}` +
+    '&current=us_aqi,pm2_5&timezone=auto'
+
+  // 空气质量为增强信息，失败不影响主天气
+  const [weather, air] = await Promise.all([fetchJson(weatherUrl), fetchJson(airUrl, 3500).catch(() => null)])
 
   const current = weather.current
   const info = describe(current.weather_code)
+  const windSpeed = current.wind_speed_10m ?? 0
+  const windDeg = current.wind_direction_10m ?? 0
+
   return {
     live: true,
     city: place.name,
-    region: [place.admin1, place.country].filter(Boolean).join(' · '),
+    region: place.admin1 || place.country || '',
     temp: Math.round(current.temperature_2m),
     feels: Math.round(current.apparent_temperature),
     humidity: Math.round(current.relative_humidity_2m),
-    wind: Math.round(current.wind_speed_10m),
+    wind: Math.round(windSpeed),
+    windDir: Math.round(windDeg),
+    windText: `${windDirection(windDeg)} ${windLevel(windSpeed)}级`,
+    pressure: Math.round(current.surface_pressure ?? 1013),
+    precipitation: round1(current.precipitation ?? 0),
+    isDay: current.is_day !== 0,
     icon: info.icon,
     text: info.text,
+    air: airQuality(air?.current?.us_aqi),
+    sunrise: (weather.daily.sunrise?.[0] || '').slice(11, 16) || '--:--',
+    sunset: (weather.daily.sunset?.[0] || '').slice(11, 16) || '--:--',
     days: mapDays(weather.daily),
+    hourly: mapHourly(weather.hourly, current.time),
     updatedAt: new Date().toISOString(),
   }
 }
@@ -102,29 +204,71 @@ export function mockWeather(city) {
   const cycle = ['sun', 'partly', 'cloud', 'rain', 'snow']
   const texts = { sun: '晴', partly: '多云', cloud: '阴', rain: '小雨', snow: '小雪' }
   const today = new Date()
+  const sunrise = `07:${pad2((seed % 14) + 2)}`
+  const sunset = `17:${pad2(30 + (seed % 26))}`
   const days = Array.from({ length: 7 }).map((_, index) => {
     const date = new Date(today.getTime() + index * 86400000)
     const icon = cycle[(seed + dayIndex + index) % cycle.length]
     const flux = ((seed + index * 7) % 5) - 2
     return {
       label: index === 0 ? '今天' : index === 1 ? '明天' : WEEK[date.getDay()],
+      date: `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`,
       icon,
       text: texts[icon],
       max: base + 8 + flux,
       min: base + 1 + flux,
+      precip: icon === 'rain' ? round1(1 + (index % 3)) : 0,
+      sunrise,
+      sunset,
     }
   })
+
+  const temp = base + 7
+  const hourNow = today.getHours()
+  const isDay = hourNow >= 6 && hourNow < 18
+  const windSpeed = 5 + (seed % 16)
+  const windDeg = (seed * 37) % 360
+  const nightVariant = { sun: 'night', partly: 'partly-night' }
+  const currentIcon = isDay ? days[0].icon : nightVariant[days[0].icon] || days[0].icon
+  const curve = (hour) => Math.sin(((hour - 5) / 24) * Math.PI * 2)
+  const hourly = Array.from({ length: 24 }).map((_, offset) => {
+    const point = new Date(today.getTime() + offset * 3600000)
+    const hour = point.getHours()
+    const day = hour >= 6 && hour < 18
+    const delta = Math.round((curve(hour) - curve(hourNow)) * 4)
+    return {
+      time: `${pad2(hour)}:00`,
+      hourLabel: `${hour}时`,
+      temp: temp + delta,
+      icon: day ? days[0].icon : nightVariant[days[0].icon] || days[0].icon,
+      text: days[0].text,
+      isDay: day,
+      precip: days[0].icon === 'rain' ? round1(((seed + offset) % 4) * 0.4) : 0,
+      windSpeed: Math.max(0, windSpeed + (((offset + seed) % 3) - 1)),
+      windLevel: windLevel(windSpeed),
+    }
+  })
+
   return {
     live: false,
     city,
     region: '演示数据',
-    temp: base + 7,
+    temp,
     feels: base + 5,
     humidity: 40 + (seed % 45),
-    wind: 2 + (seed % 5),
-    icon: days[0].icon,
+    wind: windSpeed,
+    windDir: Math.round(windDeg),
+    windText: `${windDirection(windDeg)} ${windLevel(windSpeed)}级`,
+    pressure: 1005 + (seed % 16),
+    precipitation: days[0].precip,
+    isDay,
+    icon: currentIcon,
     text: days[0].text,
+    air: airQuality(30 + (seed % 55)),
+    sunrise,
+    sunset,
     days,
+    hourly,
     updatedAt: new Date().toISOString(),
   }
 }

@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { App, Button, ConfigProvider as AntConfigProvider, Input, Modal, theme } from 'antd'
 import { AppstoreOutlined, DeleteOutlined, EditOutlined, HomeOutlined, PlusOutlined } from '@ant-design/icons'
 import { useConfig } from '../store/ConfigContext'
-import { resolveBookmarkIconSize, resolveBookmarkRadius } from '../config/defaults'
+import { resolveBookmarkIconSize, resolveBookmarkRadius, resolveGroupSidebar } from '../config/defaults'
 import { WIDGETS, WIDGET_SIZES } from '../config/widgets'
 import { resolveWidgetSize } from '../utils/widgetSize'
 import { getActiveGroup, patchGroup } from '../utils/groups'
@@ -154,6 +154,7 @@ export default function WidgetBoard({ onOpenSettings }) {
    */
   const handleBoardWheel = (event) => {
     if (event.ctrlKey) return
+    if (!resolveGroupSidebar(config.groupSidebar).wheelSwitch) return
     const { deltaX, deltaY } = event
     if (!deltaY || Math.abs(deltaY) <= Math.abs(deltaX)) return
     const board = event.currentTarget

@@ -30,6 +30,7 @@ import {
   storageUsage,
 } from '../utils/sync'
 import { readImageAsDataUrl, resolveWallpaperImageUrl } from '../utils/image'
+import GroupSidebarSettings from './GroupSidebarSettings'
 import { normalizeThemeColor, resolveIsDark, useSystemDark } from '../utils/theme'
 import { getActiveGroup, patchGroup } from '../utils/groups'
 import {
@@ -884,6 +885,18 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose }) {
     </div>
   )
 
+  const sidebarSection = (
+    <div className="settings-section">
+      <div className="setting-block">
+        <div className="setting-head">
+          <span>分组侧边栏配置</span>
+          <small>位置 · 显隐 · 透明度 · 宽度</small>
+        </div>
+        <GroupSidebarSettings />
+      </div>
+    </div>
+  )
+
   const dataSection = (
     <div className="settings-section">
       <div className="setting-block">
@@ -1060,6 +1073,7 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose }) {
           { key: 'clock', label: '时间', children: clockSection },
           { key: 'search', label: '搜索', children: searchSection },
           { key: 'widgets', label: '小组件', children: widgetsSection },
+          { key: 'sidebar', label: '侧边栏', children: sidebarSection },
           { key: 'data', label: '同步', children: dataSection },
         ]}
       />

@@ -3,6 +3,7 @@ import { App, Input, Modal, Skeleton } from 'antd'
 import { EnvironmentOutlined, ReloadOutlined } from '@ant-design/icons'
 import Widget from '../Widget'
 import WeatherIcon from '../WeatherIcon'
+import WeatherDetailModal from '../WeatherDetailModal'
 import { useConfig } from '../../store/ConfigContext'
 import { loadWeather } from '../../services/weather'
 
@@ -32,6 +33,7 @@ export default function WeatherWidget({ delay, size }) {
   const [loading, setLoading] = useState(true)
   const [cityOpen, setCityOpen] = useState(false)
   const [cityDraft, setCityDraft] = useState(city)
+  const [detailOpen, setDetailOpen] = useState(false)
   const [reloadKey, setReloadKey] = useState(0)
   const plan = useMemo(() => weatherPlan(size), [size])
 
@@ -72,78 +74,113 @@ export default function WeatherWidget({ delay, size }) {
     setCityOpen(false)
   }
 
+  /** 详情弹窗顶部搜索框切换城市：直接写回配置，卡片与弹窗共用同一份天气数据 */
+  const handleSearchCity = (next) => {
+    const name = String(next || '').trim()
+    if (!name) {
+      message.warning('请输入城市名称')
+      return
+    }
+    update({ weather: { city: name } })
+  }
+
   return (
-    <Widget
-      className={`weather-widget ${plan.narrow ? 'is-narrow' : ''}`}
-      title={plan.title ? '天气' : ''}
-      delay={delay}
-      size={size}
-      extra={
-        <>
-          {plan.cityBtn && (
-            <button type="button" className="link-btn" onClick={() => { setCityDraft(city); setCityOpen(true) }}>
-              <EnvironmentOutlined /> {city}
+    <>
+      <Widget
+        className={`weather-widget is-clickable ${plan.narrow ? 'is-narrow' : ''}`}
+        title={plan.title ? '天气' : ''}
+        delay={delay}
+        size={size}
+        onClick={() => setDetailOpen(true)}
+        extra={
+          <>
+            {plan.cityBtn && (
+              <button
+                type="button"
+                className="link-btn"
+                onClick={(event) => {
+                  event.stopPropagation()
+                  setCityDraft(city)
+                  setCityOpen(true)
+                }}
+              >
+                <EnvironmentOutlined /> {city}
+              </button>
+            )}
+            <button
+              type="button"
+              className="weather-refresh"
+              onClick={(event) => {
+                event.stopPropagation()
+                setReloadKey((key) => key + 1)
+              }}
+              aria-label="刷新天气"
+            >
+              <ReloadOutlined />
             </button>
-          )}
-          <button
-            type="button"
-            className="weather-refresh"
-            onClick={() => setReloadKey((key) => key + 1)}
-            aria-label="刷新天气"
-          >
-            <ReloadOutlined />
-          </button>
-        </>
-      }
-    >
-      {loading && !data ? (
-        <div className="weather-loading">
-          <Skeleton active paragraph={{ rows: plan.skeletonRows }} title={false} />
-        </div>
-      ) : (
-        <>
-          <div className="weather-now">
-            <div className="weather-head">
-              {plan.city && <div className="weather-city">{data?.city || city}</div>}
-              <div className="weather-temp">
-                {data?.temp ?? '--'}
-                <span>°</span>
+          </>
+        }
+      >
+        {loading && !data ? (
+          <div className="weather-loading">
+            <Skeleton active paragraph={{ rows: plan.skeletonRows }} title={false} />
+          </div>
+        ) : (
+          <>
+            <div className="weather-now">
+              <div className="weather-head">
+                {plan.city && <div className="weather-city">{data?.city || city}</div>}
+                <div className="weather-temp">
+                  {data?.temp ?? '--'}
+                  <span>°</span>
+                </div>
               </div>
+              {(plan.text || plan.range || plan.region) && (
+                <div className="weather-meta">
+                  {plan.text && (
+                    <div className="weather-text">
+                      {data?.text}
+                      <WeatherIcon type={data?.icon || 'partly'} size={plan.iconSize > 20 ? 20 : plan.iconSize} />
+                    </div>
+                  )}
+                  {plan.range && (
+                    <div className="weather-range">
+                      最低 {today?.min ?? '--'}° 最高 {today?.max ?? '--'}°
+                    </div>
+                  )}
+                  {plan.region && <div className="weather-region">{regionText}</div>}
+                </div>
+              )}
             </div>
-            {(plan.text || plan.range || plan.region) && (
-              <div className="weather-meta">
-                {plan.text && (
-                  <div className="weather-text">
-                    {data?.text}
-                    <WeatherIcon type={data?.icon || 'partly'} size={plan.iconSize > 20 ? 20 : plan.iconSize} />
+
+            {plan.days > 0 && (
+              <div className={`weather-days ${plan.stack ? 'is-stack' : ''}`}>
+                {forecast.slice(0, plan.days).map((day) => (
+                  <div className="weather-day" key={day.date || day.label}>
+                    <span className="day-label">{day.label}</span>
+                    <WeatherIcon type={day.icon} size={plan.iconSize} />
+                    <span className="day-temp">
+                      {day.min}-{day.max}
+                    </span>
                   </div>
-                )}
-                {plan.range && (
-                  <div className="weather-range">
-                    最低 {today?.min ?? '--'}° 最高 {today?.max ?? '--'}°
-                  </div>
-                )}
-                {plan.region && <div className="weather-region">{regionText}</div>}
+                ))}
               </div>
             )}
-          </div>
+          </>
+        )}
+      </Widget>
 
-          {plan.days > 0 && (
-            <div className={`weather-days ${plan.stack ? 'is-stack' : ''}`}>
-              {forecast.slice(0, plan.days).map((day) => (
-                <div className="weather-day" key={day.label}>
-                  <span className="day-label">{day.label}</span>
-                  <WeatherIcon type={day.icon} size={plan.iconSize} />
-                  <span className="day-temp">
-                    {day.min}-{day.max}
-                  </span>
-                </div>
-              ))}
-            </div>
-          )}
-        </>
-      )}
+      <WeatherDetailModal
+        open={detailOpen}
+        data={data}
+        loading={loading}
+        city={city}
+        onClose={() => setDetailOpen(false)}
+        onSearchCity={handleSearchCity}
+        onRefresh={() => setReloadKey((key) => key + 1)}
+      />
 
+      {/* 城市切换弹窗放在 Widget 外部，避免弹窗内点击经 React 事件冒泡误触卡片详情 */}
       <Modal
         title="切换城市"
         open={cityOpen}
@@ -162,6 +199,6 @@ export default function WeatherWidget({ delay, size }) {
         />
         <p className="modal-tip">天气数据来自 Open-Meteo，网络不可用时自动切换为演示数据。</p>
       </Modal>
-    </Widget>
+    </>
   )
 }
