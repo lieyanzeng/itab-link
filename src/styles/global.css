@@ -795,7 +795,6 @@ body[data-theme='light'] {
 
 .appearance-option.is-active .appearance-preview {
   border-color: var(--accent-strong);
-  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.2);
 }
 
 .appearance-clock {

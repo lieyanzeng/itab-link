@@ -7,7 +7,7 @@ import { resolveBookmarkIconSize, resolveBookmarkRadius } from '../config/defaul
 import { WIDGETS, WIDGET_SIZES } from '../config/widgets'
 import { resolveWidgetSize } from '../utils/widgetSize'
 import BookmarkIcon, { iconSignature } from './BookmarkIcon'
-import IconFormDialog from './IconFormDialog'
+import AddIconDialog from './AddIconDialog'
 import BookmarksWidget from './widgets/BookmarksWidget'
 import HotListWidget from './widgets/HotListWidget'
 import CalendarWidget from './widgets/CalendarWidget'
@@ -188,32 +188,10 @@ export default function WidgetBoard({ onOpenSettings }) {
     setIconEditor(null)
   }
 
-  /** 打开单个图标的新增 / 编辑弹窗 */
+  /** 打开「添加图标」弹窗（新增默认落在网址导航，编辑直接进自定义图标页并回填） */
   const openIconModal = (cell = null) => {
     setIconModal({ item: cell ? cell.data : null })
     setIconToken((token) => token + 1)
-  }
-
-  /** 共享弹窗统一完成表单校验与图标规范化，这里只处理面板图标的落库逻辑 */
-  const submitBoardIcon = async (values, nextIcon) => {
-    const { name, url } = values
-    const editing = iconModal?.item
-
-    update((current) => {
-      const list = current.boardIcons || []
-      const next = editing
-        ? list.map((item) => {
-            if (item.id !== editing.id) return item
-            const merged = { ...item, name, url }
-            if (nextIcon) merged.icon = nextIcon
-            else delete merged.icon
-            return merged
-          })
-        : [...list, { id: `bi-${Date.now().toString(36)}`, name, url, ...(nextIcon ? { icon: nextIcon } : {}) }]
-      return { boardIcons: next }
-    })
-    message.success(editing ? `已更新「${name}」` : `已在面板添加「${name}」图标`)
-    setIconModal(null)
   }
 
   /** 删除单个图标：同时清掉排序与布局里遗留的 bi: 键 */
@@ -288,17 +266,12 @@ export default function WidgetBoard({ onOpenSettings }) {
         </Modal>
       </AntConfigProvider>
 
-      {/* 面板图标弹窗复用收藏弹窗的共享组件，主题跟随应用 */}
-      <IconFormDialog
+      {/* 添加图标弹窗：小组件 / 网址导航 / 自定义图标三页，主题跟随应用 */}
+      <AddIconDialog
         open={Boolean(iconModal)}
-        title={iconModal?.item ? '编辑图标' : '添加图标'}
+        editing={iconModal?.item || null}
         resetToken={iconToken}
-        initialValues={iconModal?.item ? { name: iconModal.item.name, url: iconModal.item.url } : { name: '', url: '' }}
-        initialIcon={iconModal?.item?.icon || null}
-        previewHint="点击图标后跳转到对应网址"
-        editorHint="留空自动抓取站点图标"
-        onCancel={() => setIconModal(null)}
-        onSubmit={submitBoardIcon}
+        onClose={() => setIconModal(null)}
       />
     </>
   )
