@@ -2,12 +2,16 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { App, Button, Drawer, Input, Popconfirm, Segmented, Select, Slider, Switch, Tabs, Tag } from 'antd'
 import {
   ApiOutlined,
+  CheckOutlined,
   CloudDownloadOutlined,
   CloudSyncOutlined,
   CloudUploadOutlined,
   CopyOutlined,
+  DeleteOutlined,
   DownloadOutlined,
+  EditOutlined,
   PictureOutlined,
+  PlusOutlined,
   ReloadOutlined,
   UploadOutlined,
 } from '@ant-design/icons'
@@ -28,6 +32,15 @@ import {
 import { readImageAsDataUrl, resolveWallpaperImageUrl } from '../utils/image'
 import { normalizeThemeColor, resolveIsDark, useSystemDark } from '../utils/theme'
 import { getActiveGroup, patchGroup } from '../utils/groups'
+import {
+  ENGINE_COLORS,
+  createEngineKey,
+  isBuiltinEngine,
+  normalizeCustomEngines,
+  resolveEngine,
+  sanitizeEngine,
+  validateEngineDraft,
+} from '../utils/searchEngines'
 
 /** 外观卡片里的迷你预览：时间 + 搜索条 + 两排收藏图标，纯装饰不参与交互 */
 function AppearancePreview({ variant }) {
@@ -59,6 +72,7 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose }) {
   const [importCode, setImportCode] = useState('')
   const [usage, setUsage] = useState('—')
   const [webdavBusy, setWebdavBusy] = useState('')
+  const [engineDraft, setEngineDraft] = useState(null)
 
   useEffect(() => {
     if (open) setUsage(storageUsage())
@@ -70,6 +84,9 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose }) {
   const clock = config.clock || {}
   const webdav = config.webdav || {}
   const activeGroup = getActiveGroup(config)
+  const customEngines = useMemo(() => normalizeCustomEngines(config.search.customEngines), [config.search.customEngines])
+  const engines = useMemo(() => [...SEARCH_ENGINES, ...customEngines], [customEngines])
+  const activeEngine = resolveEngine(engines, config.search.engine)
   const previewStyle = useMemo(() => {
     if (wallpaper.type === 'image' && wallpaper.image) return { backgroundImage: `url("${resolveWallpaperImageUrl(wallpaper.image)}")` }
     if (wallpaper.type === 'color') return { backgroundColor: wallpaper.color || '#0b0d12' }
@@ -198,6 +215,53 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose }) {
     } finally {
       setWebdavBusy('')
     }
+  }
+
+  const openEngineAdd = () => {
+    setEngineDraft({
+      key: '',
+      name: '',
+      short: '',
+      color: ENGINE_COLORS[customEngines.length % ENGINE_COLORS.length],
+      url: '',
+    })
+  }
+
+  const openEngineEdit = (engine) => {
+    setEngineDraft({ key: engine.key, name: engine.name, short: engine.short, color: engine.color, url: engine.url })
+  }
+
+  const saveEngine = () => {
+    if (!engineDraft) return
+    const error = validateEngineDraft(engineDraft, engines, engineDraft.key)
+    if (error) {
+      message.warning(error)
+      return
+    }
+    const editing = Boolean(engineDraft.key)
+    const nextEngine = sanitizeEngine({ ...engineDraft, key: engineDraft.key || createEngineKey() })
+    update((current) => {
+      const list = normalizeCustomEngines(current.search.customEngines)
+      const nextList = editing
+        ? list.map((item) => (item.key === nextEngine.key ? nextEngine : item))
+        : [...list, nextEngine]
+      return { ...current, search: { ...current.search, customEngines: nextList } }
+    })
+    setEngineDraft(null)
+    message.success(editing ? `已更新「${nextEngine.name}」` : `已添加「${nextEngine.name}」`)
+  }
+
+  const removeEngine = (engine) => {
+    const wasActive = config.search.engine === engine.key
+    update((current) => {
+      const nextList = normalizeCustomEngines(current.search.customEngines).filter((item) => item.key !== engine.key)
+      const nextSearch = { ...current.search, customEngines: nextList }
+      // 删除正在使用的引擎时回退到默认内置引擎，避免搜索条找不到引擎
+      if (current.search.engine === engine.key) nextSearch.engine = SEARCH_ENGINES[0].key
+      return { ...current, search: nextSearch }
+    })
+    if (engineDraft?.key === engine.key) setEngineDraft(null)
+    message.success(wasActive ? `已删除「${engine.name}」，默认引擎已切回${SEARCH_ENGINES[0].name}` : `已删除「${engine.name}」`)
   }
 
   const appearance = (
@@ -434,10 +498,130 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose }) {
         </div>
         <Select
           style={{ width: '100%' }}
-          value={config.search.engine}
+          value={activeEngine.key}
           onChange={(value) => patchConfig({ search: { engine: value } })}
-          options={SEARCH_ENGINES.map((item) => ({ value: item.key, label: item.name }))}
+          options={engines.map((item) => ({
+            value: item.key,
+            label: isBuiltinEngine(item.key) ? item.name : `${item.name}（自定义）`,
+          }))}
         />
+      </div>
+
+      <div className="setting-block">
+        <div className="setting-head">
+          <span>搜索引擎管理</span>
+          <small>
+            内置 {SEARCH_ENGINES.length} 个 · 自定义 {customEngines.length} 个
+          </small>
+        </div>
+        {customEngines.length ? (
+          <div className="engine-list">
+            {customEngines.map((item) => (
+              <div className="engine-row" key={item.key}>
+                <span className="engine-badge" style={{ background: item.color }}>
+                  {item.short}
+                </span>
+                <span className="engine-info">
+                  <strong>
+                    {item.name}
+                    {activeEngine.key === item.key && <em className="engine-tag is-current">当前</em>}
+                  </strong>
+                  <small title={item.url}>{item.url}</small>
+                </span>
+                <span className="engine-actions">
+                  <Button
+                    size="small"
+                    type="text"
+                    icon={<EditOutlined />}
+                    onClick={() => openEngineEdit(item)}
+                    aria-label={`编辑 ${item.name}`}
+                  />
+                  <Popconfirm
+                    title={`删除「${item.name}」？`}
+                    description="删除后将从搜索条下拉列表中移除"
+                    okText="删除"
+                    cancelText="取消"
+                    onConfirm={() => removeEngine(item)}
+                  >
+                    <Button size="small" type="text" danger icon={<DeleteOutlined />} aria-label={`删除 ${item.name}`} />
+                  </Popconfirm>
+                </span>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="setting-tip">还没有自定义搜索引擎，添加后可在搜索条左侧下拉菜单中随时切换。</p>
+        )}
+
+        {engineDraft ? (
+          <div className="engine-form">
+            <div className="engine-form-title">{engineDraft.key ? '编辑搜索引擎' : '添加搜索引擎'}</div>
+            <div className="engine-form-row">
+              <label>
+                名称
+                <Input
+                  maxLength={12}
+                  placeholder="例如 小红书"
+                  value={engineDraft.name}
+                  onChange={(event) => setEngineDraft((draft) => ({ ...draft, name: event.target.value }))}
+                />
+              </label>
+              <label>
+                图标文字
+                <Input
+                  maxLength={2}
+                  placeholder="默认取首字"
+                  value={engineDraft.short}
+                  onChange={(event) => setEngineDraft((draft) => ({ ...draft, short: event.target.value }))}
+                />
+              </label>
+            </div>
+            <label className="engine-form-url">
+              搜索地址
+              <Input
+                placeholder="https://example.com/search?q=%s"
+                value={engineDraft.url}
+                onChange={(event) => setEngineDraft((draft) => ({ ...draft, url: event.target.value }))}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') saveEngine()
+                }}
+              />
+            </label>
+            <div className="engine-form-colors">
+              {ENGINE_COLORS.map((color) => (
+                <button
+                  type="button"
+                  key={color}
+                  className={`color-dot ${engineDraft.color === color ? 'is-active' : ''}`}
+                  style={{ background: color }}
+                  aria-label={`图标颜色 ${color}`}
+                  onClick={() => setEngineDraft((draft) => ({ ...draft, color }))}
+                />
+              ))}
+              <label className="color-custom">
+                自定义
+                <input
+                  type="color"
+                  value={engineDraft.color}
+                  onChange={(event) => setEngineDraft((draft) => ({ ...draft, color: event.target.value }))}
+                />
+              </label>
+            </div>
+            <p className="setting-tip">用 %s 代替搜索关键词，例如 https://www.bing.com/search?q=%s</p>
+            <div className="sync-actions">
+              <Button type="primary" size="small" icon={<CheckOutlined />} onClick={saveEngine}>
+                保存
+              </Button>
+              <Button size="small" onClick={() => setEngineDraft(null)}>
+                取消
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <Button icon={<PlusOutlined />} onClick={openEngineAdd}>
+            添加搜索引擎
+          </Button>
+        )}
       </div>
 
       <div className="setting-block">

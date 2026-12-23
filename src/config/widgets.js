@@ -53,6 +53,7 @@ export const WIDGETS = [
   { key: 'dock', name: '图标 Dock', desc: '书签管理、分类文件夹、云端与固定站点', className: 'w-dock', layout: '6x3', size: { cols: 12, height: 'auto' }, category: '工具', emoji: '🧩', hue: 262 },
   { key: 'bookmarks', name: '网页收藏', desc: '收藏常用网站，支持自定义图标与分类管理', className: 'w-bookmarks', layout: '6x3', size: { cols: 4, height: 412 }, category: '效率', emoji: '📚', hue: 222 },
   { key: 'calendar', name: '日历', desc: '月历视图与当日信息', className: 'w-calendar', layout: '6x3', size: { cols: 4, height: 412 }, category: '效率', emoji: '🗓️', hue: 152 },
+  { key: 'memo', name: '备忘录', desc: '随手记录灵感与待办，支持搜索、新建与编辑', className: 'w-memo', layout: '6x3', size: { cols: 4, height: 412 }, category: '效率', emoji: '📝', hue: 38 },
   { key: 'quick', name: '快捷操作', desc: '极简模式、壁纸与配置导入导出', className: 'w-quick', layout: '6x3', size: { cols: 4, height: 412 }, category: '工具', emoji: '⚡', hue: 48 },
   { key: 'world', name: '世界时钟', desc: '四座城市时区实时对照', className: 'w-world', layout: '6x3', size: { cols: 12, height: 'auto' }, category: '工具', emoji: '🌍', hue: 190 },
 ]

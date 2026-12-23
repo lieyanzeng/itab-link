@@ -237,6 +237,13 @@ export const HOT_LISTS = {
   },
 }
 
+/** 默认备忘录示例 */
+const DEFAULT_MEMO = {
+  id: 'memo-welcome',
+  title: '你好',
+  content: '1.标志物质',
+}
+
 /** 世界时钟城市 */
 export const WORLD_CITIES = [
   { name: '北京', zone: 'Asia/Shanghai' },
@@ -253,7 +260,7 @@ export function createDefaultConfig() {
     followSystem: false,
     themeColor: DEFAULT_THEME_COLOR,
     wallpaper: { type: 'preset', presetKey: 'aurora', image: '', dim: 30, blur: 0 },
-    search: { engine: 'baidu', history: [] },
+    search: { engine: 'baidu', history: [], customEngines: [] },
     weather: { city: '北京' },
     work: { startTime: '09:00', offTime: '18:00', monthlySalary: 0, payday: 10 },
     countdown: {
@@ -265,6 +272,7 @@ export function createDefaultConfig() {
       dailyIncome: 0,
     },
     clock: { showDate: true, showWeek: true, showLunar: true, hour24: true, showSeconds: true, size: 100, font: 'system', color: '', bold: false },
+    memos: [{ ...DEFAULT_MEMO, createdAt: now.toISOString(), updatedAt: now.toISOString() }],
     bookmarks: BOOKMARKS,
     bookmarkStyle: { shape: 'soft', iconSize: BOOKMARK_ICON_SIZE.default },
     dock: { pinned: ['b1', 'b2', 'b6', 'b4'] },

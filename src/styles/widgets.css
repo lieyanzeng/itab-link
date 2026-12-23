@@ -2058,6 +2058,7 @@ body[data-theme='light'] .dp-chip {
 
   .w-bookmarks,
   .w-calendar,
+  .w-memo,
   .w-quick {
     grid-column: span 6;
   }
@@ -2085,6 +2086,7 @@ body[data-theme='light'] .dp-chip {
   .w-dock,
   .w-bookmarks,
   .w-calendar,
+  .w-memo,
   .w-quick,
   .w-world {
     grid-column: span 1;
@@ -2101,7 +2103,8 @@ body[data-theme='light'] .dp-chip {
 
   .w-hot,
   .w-bookmarks,
-  .w-calendar {
+  .w-calendar,
+  .w-memo {
     height: 350px;
   }
 
@@ -3725,6 +3728,631 @@ body[data-theme='dark'] .cd-config .cd-time-box .ant-picker.cd-time-range .ant-p
   margin-top: 16px;
 }
 
+/* ============ 备忘录 ============ */
+.memo-widget,
+.memo-modal {
+  --memo-orange-strong: #ef8f0f;
+}
+
+.memo-widget .widget-body {
+  gap: 10px;
+}
+
+.memo-widget .widget-title {
+  gap: 6px;
+}
+
+.memo-widget .widget-title::before {
+  display: none;
+}
+
+.memo-badge {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background: linear-gradient(140deg, #ffc84a, var(--memo-orange-strong));
+  color: #fff;
+  font-size: 11px;
+  line-height: 1;
+  box-shadow: 0 6px 12px -7px rgba(239, 143, 15, 0.95);
+  transition: transform 0.18s ease;
+}
+
+.memo-badge.is-lg {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  font-size: 15px;
+}
+
+.memo-tile:hover .memo-badge,
+.memo-bar:hover .memo-badge {
+  transform: translateY(-1px);
+}
+
+.memo-tile {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--text-1);
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.memo-tile .memo-badge {
+  width: 23px;
+  height: 23px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+.memo-tile-title {
+  display: -webkit-box;
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  word-break: break-all;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.memo-bar {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--text-1);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.memo-bar-text {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.memo-bar-text strong,
+.memo-bar-text em {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.memo-bar-text strong {
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.memo-bar-text em {
+  color: var(--text-3);
+  font-size: 10px;
+  font-style: normal;
+}
+
+.memo-list-view {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.memo-split {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  grid-template-columns: clamp(96px, 36%, 220px) minmax(0, 1fr);
+  gap: 12px;
+}
+
+.memo-side {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 12px;
+  background: var(--chip-bg);
+}
+
+.memo-side-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.memo-side-head.is-add-only {
+  display: contents;
+}
+
+/* 搜索框：胶囊样式，深浅色共用卡片变量 */
+.memo-widget .memo-search.ant-input-affix-wrapper,
+.memo-modal .memo-search.ant-input-affix-wrapper {
+  flex: 1;
+  min-width: 0;
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--chip-bg-strong);
+  box-shadow: none;
+  color: var(--text-1);
+  font-size: 11px;
+  transition: border-color 0.18s ease, background 0.18s ease;
+}
+
+.memo-widget .memo-search.ant-input-affix-wrapper:hover,
+.memo-modal .memo-search.ant-input-affix-wrapper:hover {
+  border-color: var(--divider);
+  background: var(--chip-bg-strong);
+}
+
+.memo-widget .memo-search.ant-input-affix-wrapper-focused,
+.memo-modal .memo-search.ant-input-affix-wrapper-focused {
+  border-color: rgba(var(--accent-rgb), 0.55);
+  background: var(--chip-bg-strong);
+  box-shadow: none;
+}
+
+.memo-search .ant-input-prefix {
+  margin-inline-end: 4px;
+  color: var(--text-3);
+  font-size: 10px;
+}
+
+.memo-search .ant-input,
+.memo-search input {
+  padding: 0 !important;
+  border: none;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--text-1);
+  font-family: inherit;
+  font-size: 11px;
+}
+
+.memo-search input::placeholder {
+  color: var(--text-3);
+}
+
+.memo-search .ant-input-clear-icon {
+  color: var(--text-3);
+  font-size: 10px;
+}
+
+.memo-add {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: linear-gradient(140deg, var(--accent-soft), var(--accent-strong));
+  color: #fff;
+  font-family: inherit;
+  font-size: 11px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 8px 16px -10px rgba(var(--accent-rgb), 0.95);
+  transition: transform 0.18s ease, filter 0.18s ease;
+}
+
+.memo-add:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.memo-add:active {
+  transform: scale(0.94);
+}
+
+.memo-add.is-block {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 24px;
+  gap: 4px;
+  border-radius: 8px;
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+.memo-list {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  gap: 3px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.memo-list::-webkit-scrollbar {
+  display: none;
+}
+
+.memo-item {
+  display: flex;
+  flex: none;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 6px 8px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-1);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.memo-item:hover {
+  background: var(--chip-bg-strong);
+}
+
+.memo-item.is-active {
+  background: rgba(var(--accent-rgb), 0.16);
+}
+
+.memo-item-title {
+  overflow: hidden;
+  color: var(--text-1);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.memo-item.is-active .memo-item-title {
+  color: var(--accent-soft);
+}
+
+[data-theme='light'] .memo-item.is-active .memo-item-title {
+  color: var(--accent-strong);
+}
+
+.memo-item-time {
+  color: var(--text-3);
+  font-size: 9.5px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.memo-item-preview {
+  overflow: hidden;
+  color: var(--text-3);
+  font-size: 10px;
+  line-height: 1.35;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.memo-empty-text {
+  margin: 0;
+  padding: 10px 4px;
+  color: var(--text-3);
+  font-size: 11px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.memo-empty {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px;
+  color: var(--text-3);
+  text-align: center;
+}
+
+.memo-empty p {
+  margin: 0;
+  font-size: 11.5px;
+}
+
+.memo-empty-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border: 1px solid var(--divider);
+  border-radius: 999px;
+  background: var(--chip-bg);
+  color: var(--text-2);
+  font-family: inherit;
+  font-size: 10.5px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.memo-empty-btn:hover {
+  border-color: rgba(var(--accent-rgb), 0.5);
+  background: rgba(var(--accent-rgb), 0.14);
+  color: var(--accent-soft);
+}
+
+[data-theme='light'] .memo-empty-btn:hover {
+  color: var(--accent-strong);
+}
+
+.memo-editor {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.memo-title-row {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--divider);
+  transition: border-color 0.18s ease;
+}
+
+.memo-title-row:focus-within {
+  border-bottom-color: rgba(var(--accent-rgb), 0.55);
+}
+
+.memo-widget .memo-title-input.ant-input,
+.memo-modal .memo-title-input.ant-input {
+  flex: 1;
+  min-width: 0;
+  height: 24px;
+  padding: 0 !important;
+  border: none;
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--text-1);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1.4;
+}
+
+.memo-title-input::placeholder {
+  color: var(--text-3);
+  font-weight: 500;
+}
+
+.memo-del {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-3);
+  font-size: 11px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.memo-del:hover {
+  background: rgba(255, 123, 114, 0.14);
+  color: #ff7b72;
+}
+
+.memo-widget .memo-content-input.ant-input,
+.memo-modal .memo-content-input.ant-input {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  padding: 0 !important;
+  border: none;
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--text-2);
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.7;
+  resize: none;
+  overflow-y: auto;
+}
+
+.memo-content-input::placeholder {
+  color: var(--text-3);
+}
+
+.memo-foot {
+  flex: none;
+  overflow: hidden;
+  color: var(--text-3);
+  font-size: 9.5px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* 备忘录展开窗口 */
+.memo-modal .ant-modal {
+  max-width: calc(100vw - 32px);
+  padding-bottom: 0;
+}
+
+.memo-modal .ant-modal-content {
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--card-border);
+  border-radius: 20px;
+  background: var(--panel-bg);
+  box-shadow: 0 34px 80px -28px rgba(0, 0, 0, 0.55);
+  color: var(--text-1);
+}
+
+.memo-modal .ant-modal-header {
+  margin: 0;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--divider);
+  background: transparent;
+}
+
+.memo-modal .ant-modal-title {
+  color: var(--text-1);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.memo-modal .ant-modal-body {
+  padding: 0;
+}
+
+.memo-modal .ant-modal-close {
+  top: 12px;
+  right: 12px;
+  color: var(--text-2);
+}
+
+.memo-modal .ant-modal-close:hover {
+  background: var(--chip-bg-strong);
+  color: var(--text-1);
+}
+
+.memo-modal-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding-right: 28px;
+}
+
+.memo-window {
+  display: flex;
+  height: min(600px, calc(100vh - 200px));
+  min-height: 360px;
+}
+
+.memo-window .memo-side {
+  flex: none;
+  width: 236px;
+  gap: 10px;
+  padding: 14px 12px;
+  border-right: 1px solid var(--divider);
+  border-radius: 0;
+  background: var(--chip-bg);
+}
+
+.memo-window .memo-editor {
+  flex: 1;
+  gap: 10px;
+  padding: 16px 22px 14px;
+}
+
+.memo-window .memo-title-row {
+  padding-bottom: 8px;
+}
+
+.memo-window .memo-title-input.ant-input {
+  height: 32px;
+  font-size: 18px;
+}
+
+.memo-window .memo-content-input.ant-input {
+  font-size: 13.5px;
+  line-height: 1.75;
+}
+
+.memo-window .memo-item {
+  gap: 3px;
+  padding: 8px 10px;
+}
+
+.memo-window .memo-item-title {
+  font-size: 13px;
+}
+
+.memo-window .memo-item-time {
+  font-size: 10px;
+}
+
+.memo-window .memo-foot {
+  font-size: 10px;
+}
+
+.memo-window .memo-search.ant-input-affix-wrapper {
+  height: 30px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+
+.memo-window .memo-search .ant-input,
+.memo-window .memo-search input {
+  font-size: 12px;
+}
+
+.memo-window .memo-add {
+  width: 30px;
+  height: 30px;
+  font-size: 12px;
+}
+
+@media (max-width: 760px) {
+  .memo-window {
+    height: min(70vh, 560px);
+  }
+
+  .memo-window .memo-side {
+    width: 168px;
+    padding: 10px 8px;
+  }
+
+  .memo-window .memo-editor {
+    padding: 12px 14px 10px;
+  }
+}
+
 /* ============ 尺寸档位：按布局收紧卡片 ============ */
 /* 档位由 utils/widgetSize.js 解析：xs 极小 / sm 小 / md 中 / lg 大 / xl 通栏 */
 .widget.is-xs {
@@ -4211,6 +4839,151 @@ body[data-theme='dark'] .cd-config .cd-time-box .ant-picker.cd-time-range .ant-p
 
 .world-widget.is-cols-4 .world-time {
   font-size: 18px;
+}
+
+/* ---- 备忘录 ---- */
+.memo-widget.is-1x1 .widget-body,
+.memo-widget.is-2x1 .widget-body {
+  gap: 0;
+}
+
+.memo-widget.is-1x1 .memo-tile {
+  gap: 4px;
+}
+
+.memo-widget.is-1x2 .memo-list {
+  justify-content: center;
+  gap: 2px;
+}
+
+.memo-widget.is-1x2 .memo-item {
+  gap: 0;
+  padding: 4px 2px;
+  border-radius: 7px;
+}
+
+.memo-widget.is-1x2 .memo-item-title {
+  display: -webkit-box;
+  font-size: 10px;
+  line-height: 1.3;
+  white-space: normal;
+  word-break: break-all;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.memo-widget.is-2x2 .memo-list {
+  gap: 2px;
+}
+
+.memo-widget.is-2x2 .memo-item {
+  padding: 4px 6px;
+}
+
+.memo-widget.is-2x2 .memo-item-title {
+  font-size: 11.5px;
+}
+
+.memo-widget.is-2x3 .memo-list-view {
+  gap: 6px;
+}
+
+.memo-widget.is-2x3 .memo-search.ant-input-affix-wrapper {
+  height: 24px;
+  padding: 0 7px;
+  font-size: 10.5px;
+}
+
+.memo-widget.is-2x3 .memo-item {
+  gap: 1px;
+  padding: 4px 6px;
+}
+
+.memo-widget.is-2x3 .memo-item-title {
+  font-size: 11.5px;
+}
+
+.memo-widget.is-2x3 .memo-item-time {
+  font-size: 9px;
+}
+
+/* 4x2 矮宽卡：双栏紧凑排版，只留新建按钮、条目与编辑区 */
+.memo-widget.is-4x2 .widget-body {
+  gap: 0;
+}
+
+.memo-widget.is-4x2 .memo-split {
+  grid-template-columns: clamp(88px, 34%, 112px) minmax(0, 1fr);
+  gap: 10px;
+}
+
+.memo-widget.is-4x2 .memo-side {
+  gap: 5px;
+  padding: 6px;
+  border-radius: 10px;
+}
+
+.memo-widget.is-4x2 .memo-add.is-block {
+  height: 21px;
+  font-size: 10px;
+}
+
+.memo-widget.is-4x2 .memo-list {
+  gap: 1px;
+}
+
+.memo-widget.is-4x2 .memo-item {
+  padding: 3px 5px;
+  border-radius: 7px;
+}
+
+.memo-widget.is-4x2 .memo-item-title {
+  font-size: 10.5px;
+}
+
+.memo-widget.is-4x2 .memo-editor {
+  gap: 4px;
+}
+
+.memo-widget.is-4x2 .memo-title-row {
+  padding-bottom: 2px;
+}
+
+.memo-widget.is-4x2 .memo-title-input.ant-input {
+  height: 20px;
+  font-size: 12.5px;
+}
+
+.memo-widget.is-4x2 .memo-content-input.ant-input {
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+/* 4x3 紧凑双栏：收窄侧栏给编辑区留空间 */
+.memo-widget.is-4x3 .memo-split {
+  grid-template-columns: clamp(92px, 34%, 120px) minmax(0, 1fr);
+  gap: 10px;
+}
+
+.memo-widget.is-4x3 .memo-side {
+  gap: 6px;
+  padding: 6px;
+}
+
+.memo-widget.is-4x3 .memo-item {
+  padding: 4px 5px;
+}
+
+.memo-widget.is-4x3 .memo-item-title {
+  font-size: 11px;
+}
+
+.memo-widget.is-4x3 .memo-title-input.ant-input {
+  font-size: 13px;
+}
+
+.memo-widget.is-4x3 .memo-content-input.ant-input {
+  font-size: 11.5px;
 }
 
 /* ---- 图标 Dock：窄卡只留图标并缩小 ---- */

@@ -1,18 +1,22 @@
 import { memo, useMemo, useRef, useState } from 'react'
 import { Dropdown } from 'antd'
-import { ClockCircleOutlined, FireOutlined, SearchOutlined } from '@ant-design/icons'
-import { HOT_WORDS, SEARCH_ENGINES } from '../config/defaults'
+import { ClockCircleOutlined, FireOutlined, PlusOutlined, SearchOutlined } from '@ant-design/icons'
+import { HOT_WORDS } from '../config/defaults'
 import { useConfig } from '../store/ConfigContext'
 import { looksLikeUrl, normalizeUrl } from '../utils/format'
+import { buildSearchUrl, getAllEngines, isBuiltinEngine, resolveEngine } from '../utils/searchEngines'
 
-function SearchBar() {
-  const { config, update } = useConfig()
+const ENGINE_MANAGE_KEY = '__manage_search_engine__'
+
+function SearchBar({ onOpenSettings }) {
+  const { config, patchConfig } = useConfig()
   const [value, setValue] = useState('')
   const [focused, setFocused] = useState(false)
   const [activeIndex, setActiveIndex] = useState(-1)
   const inputRef = useRef(null)
 
-  const engine = SEARCH_ENGINES.find((item) => item.key === config.search.engine) || SEARCH_ENGINES[0]
+  const engines = useMemo(() => getAllEngines(config.search.customEngines), [config.search.customEngines])
+  const engine = resolveEngine(engines, config.search.engine)
   const history = config.search.history || []
 
   const suggestions = useMemo(() => {
@@ -29,7 +33,7 @@ function SearchBar() {
 
   const showPanel = focused && suggestions.length > 0
 
-  const switchEngine = (key) => update({ search: { ...config.search, engine: key } })
+  const switchEngine = (key) => patchConfig({ search: { engine: key } })
 
   const submit = (raw) => {
     const keyword = (raw ?? value).trim()
@@ -38,13 +42,9 @@ function SearchBar() {
       return
     }
     const nextHistory = [keyword, ...history.filter((item) => item !== keyword)].slice(0, 12)
-    update({ search: { ...config.search, history: nextHistory } })
+    patchConfig({ search: { history: nextHistory } })
 
-    const target = looksLikeUrl(keyword)
-      ? normalizeUrl(keyword)
-      : engine.url.includes('%s')
-        ? engine.url.replace('%s', encodeURIComponent(keyword))
-        : engine.url + encodeURIComponent(keyword)
+    const target = looksLikeUrl(keyword) ? normalizeUrl(keyword) : buildSearchUrl(engine, keyword)
 
     setFocused(false)
     window.location.href = target
@@ -66,24 +66,41 @@ function SearchBar() {
     }
   }
 
-  const menuItems = SEARCH_ENGINES.map((item) => ({
-    key: item.key,
-    label: (
-      <span className="engine-option">
-        <span className="engine-short" style={{ background: item.color }}>
-          {item.short}
+  const menuItems = [
+    ...engines.map((item) => ({
+      key: item.key,
+      label: (
+        <span className="engine-option">
+          <span className="engine-short" style={{ background: item.color }}>
+            {item.short}
+          </span>
+          {item.name}
+          {!isBuiltinEngine(item.key) && <span className="engine-custom-tag">自定义</span>}
+          {item.key === engine.key && <span className="engine-check">当前</span>}
         </span>
-        {item.name}
-        {item.key === engine.key && <span className="engine-check">当前</span>}
-      </span>
-    ),
-  }))
+      ),
+    })),
+    { type: 'divider' },
+    {
+      key: ENGINE_MANAGE_KEY,
+      label: (
+        <span className="engine-manage">
+          <PlusOutlined />
+          添加 / 管理搜索引擎
+        </span>
+      ),
+    },
+  ]
 
   return (
     <div className="search-wrap">
       <div className={`search-box ${focused ? 'is-focused' : ''}`}>
         <Dropdown
-          menu={{ items: menuItems, onClick: ({ key }) => switchEngine(key), selectedKeys: [engine.key] }}
+          menu={{
+            items: menuItems,
+            onClick: ({ key }) => (key === ENGINE_MANAGE_KEY ? onOpenSettings?.('search') : switchEngine(key)),
+            selectedKeys: [engine.key],
+          }}
           trigger={['click']}
           placement="bottomLeft"
         >

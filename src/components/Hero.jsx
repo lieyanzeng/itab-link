@@ -13,7 +13,7 @@ function useNow() {
   return now
 }
 
-export default function Hero() {
+export default function Hero({ onOpenSettings }) {
   const now = useNow()
   const { config } = useConfig()
   const clock = config.clock || {}
@@ -53,7 +53,7 @@ export default function Hero() {
 
       {dateParts.length > 0 && <div className="clock-sub">{dateParts.join(' · ')}</div>}
 
-      <SearchBar />
+      <SearchBar onOpenSettings={onOpenSettings} />
     </section>
   )
 }

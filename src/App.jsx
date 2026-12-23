@@ -61,7 +61,7 @@ export default function App() {
           <Background />
           <div className="app-inner">
             <TopBar onOpenSettings={openSettings} />
-            <Hero />
+            <Hero onOpenSettings={openSettings} />
             <div className="board-area">
               <GroupBar onOpenSettings={openSettings} />
               <WidgetBoard onOpenSettings={openSettings} />

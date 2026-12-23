@@ -12,6 +12,7 @@ import AddIconDialog from './AddIconDialog'
 import BookmarksWidget from './widgets/BookmarksWidget'
 import HotListWidget from './widgets/HotListWidget'
 import CalendarWidget from './widgets/CalendarWidget'
+import MemoWidget from './widgets/MemoWidget'
 import WeatherWidget from './widgets/WeatherWidget'
 import CountdownWidget from './widgets/CountdownWidget'
 import WorldClockWidget from './widgets/WorldClockWidget'
@@ -28,6 +29,7 @@ const NODES = {
   dock: DockWidget,
   bookmarks: BookmarksWidget,
   calendar: CalendarWidget,
+  memo: MemoWidget,
   quick: QuickActionsWidget,
   world: WorldClockWidget,
 }
@@ -247,6 +249,11 @@ export default function WidgetBoard({ onOpenSettings }) {
   }
 
   const handleDragStart = (event, key) => {
+    /** 卡片内的输入框 / 文本域保持原生选字与光标操作，不触发卡片拖拽 */
+    if (event.target.closest?.('input, textarea, [contenteditable="true"]')) {
+      event.preventDefault()
+      return
+    }
     event.dataTransfer.effectAllowed = 'move'
     event.dataTransfer.setData('text/plain', key)
     // 延后一帧再标记拖拽态，避免部分浏览器在 dragstart 期间重绘导致拖拽中断
