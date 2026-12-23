@@ -544,6 +544,30 @@ export default function AddIconDialog({ open, editing = null, resetToken = 0, in
                 <div className="ad-tiles">
                   <button
                     type="button"
+                    className={`ad-tile ${icon.type === 'auto' ? 'is-active' : ''}`}
+                    onClick={() => setIcon({ ...EMPTY_ICON })}
+                  >
+                    <span className="ad-tile-preview">
+                      <span className="ad-tile-box ad-tile-auto">
+                        {url.trim() ? (
+                          <BookmarkIcon
+                            key={iconSignature(EMPTY_ICON, url.trim())}
+                            item={{ name, url: url.trim(), icon: EMPTY_ICON }}
+                          />
+                        ) : (
+                          <GlobalOutlined />
+                        )}
+                      </span>
+                      {icon.type === 'auto' && (
+                        <span className="ad-tile-check">
+                          <CheckOutlined />
+                        </span>
+                      )}
+                    </span>
+                    <span className="ad-tile-label">站点图标</span>
+                  </button>
+                  <button
+                    type="button"
                     className={`ad-tile ${icon.type === 'letter' ? 'is-active' : ''}`}
                     onClick={() => changeIconType('letter')}
                   >

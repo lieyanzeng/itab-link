@@ -4938,6 +4938,16 @@ body[data-theme='dark'] .ad-w-preview-line {
   font-weight: 650;
 }
 
+.ad-tile-auto .anticon {
+  font-size: 20px;
+}
+
+.ad-tile-auto .bm-icon {
+  --bm-size: 52px;
+  --bm-radius: 14px;
+  box-shadow: none;
+}
+
 .ad-tile:not(.is-active) .ad-tile-letter {
   color: var(--ad-text);
 }
