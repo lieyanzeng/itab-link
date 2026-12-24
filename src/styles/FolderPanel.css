@@ -7,10 +7,14 @@
   display: grid;
   place-items: center;
   padding: 24px;
-  background: rgba(8, 12, 20, 0.26);
+  background: rgba(8, 12, 20, 0.34);
   backdrop-filter: blur(12px) saturate(1.1);
   -webkit-backdrop-filter: blur(12px) saturate(1.1);
   animation: folderMaskIn 0.2s ease both;
+}
+
+body[data-theme='light'] .folder-panel-mask {
+  background: rgba(236, 241, 248, 0.34);
 }
 
 .folder-panel-stage {
@@ -104,7 +108,7 @@ body[data-theme='light'] .folder-panel-input {
   box-shadow: 0 10px 28px -14px rgba(28, 40, 68, 0.4);
 }
 
-/* 宽幅浅色毛玻璃面板 */
+/* 宽幅毛玻璃面板：默认深色主题（深色半透明玻璃），浅色主题切为浅色玻璃 */
 .folder-panel {
   display: flex;
   flex-direction: column;
@@ -112,13 +116,19 @@ body[data-theme='light'] .folder-panel-input {
   min-height: 220px;
   max-height: min(62vh, 520px);
   padding: 26px 26px 24px;
-  border: 1px solid rgba(255, 255, 255, 0.66);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 30px;
+  background: linear-gradient(160deg, rgba(42, 47, 56, 0.78), rgba(24, 28, 36, 0.66));
+  box-shadow: 0 26px 64px -26px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(34px) saturate(1.4);
+  -webkit-backdrop-filter: blur(34px) saturate(1.4);
+  animation: folderPanelIn 0.24s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+
+body[data-theme='light'] .folder-panel {
+  border-color: rgba(255, 255, 255, 0.66);
   background: linear-gradient(160deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.6));
   box-shadow: 0 26px 64px -26px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.7);
-  backdrop-filter: blur(34px) saturate(1.5);
-  -webkit-backdrop-filter: blur(34px) saturate(1.5);
-  animation: folderPanelIn 0.24s cubic-bezier(0.2, 0.8, 0.3, 1) both;
 }
 
 .folder-panel-grid {
@@ -138,14 +148,22 @@ body[data-theme='light'] .folder-panel-input {
   min-width: 0;
   padding: 6px 4px 7px;
   border-radius: 14px;
-  color: #2f3640;
+  color: #eef1f6;
   text-decoration: none;
   transition: background 0.16s ease, transform 0.16s ease;
 }
 
 .folder-panel-item:hover {
-  background: rgba(255, 255, 255, 0.42);
+  background: rgba(255, 255, 255, 0.1);
   transform: translateY(-2px);
+}
+
+body[data-theme='light'] .folder-panel-item {
+  color: #2f3640;
+}
+
+body[data-theme='light'] .folder-panel-item:hover {
+  background: rgba(255, 255, 255, 0.42);
 }
 
 .folder-panel-icon {
@@ -157,15 +175,19 @@ body[data-theme='light'] .folder-panel-input {
 .folder-panel-name {
   width: 100%;
   overflow: hidden;
-  color: #3a414b;
+  color: rgba(247, 249, 252, 0.88);
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei',
     sans-serif;
   font-size: 12px;
   line-height: 1.4;
   text-align: center;
   text-overflow: ellipsis;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
   white-space: nowrap;
+}
+
+body[data-theme='light'] .folder-panel-name {
+  color: #3a414b;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 
 @keyframes folderMaskIn {
