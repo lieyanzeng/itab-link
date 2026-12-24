@@ -1,4 +1,5 @@
 import { normalizeWidgetSizeKey, WIDGETS } from '../config/widgets'
+import { normalizeBoardIcons } from './folders'
 
 /** 规整分组的尺寸表：只保留 5 种合法尺寸 key（1x1/2x1/1x2/2x2/4x2），旧版其他 key 自动归一化 */
 function normalizeLayoutSizes(sizes, baseSizes) {
@@ -43,7 +44,7 @@ export function createGroup({ id = createGroupId(), name = '新分组', icon = '
     id,
     name,
     icon,
-    boardIcons: Array.isArray(boardIcons) ? boardIcons : [],
+    boardIcons: normalizeBoardIcons(boardIcons),
     layout: {
       ...baseLayout,
       ...(layout || {}),
@@ -91,7 +92,7 @@ export function normalizeGroups(config) {
         return {
           ...fallback,
           ...group,
-          boardIcons: Array.isArray(group.boardIcons) ? group.boardIcons : [],
+          boardIcons: normalizeBoardIcons(Array.isArray(group.boardIcons) ? group.boardIcons : []),
           layout: {
             ...fallback.layout,
             ...(group.layout && typeof group.layout === 'object' ? group.layout : {}),

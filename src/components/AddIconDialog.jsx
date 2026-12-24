@@ -27,6 +27,7 @@ import { SITE_CATEGORIES, SITE_DIRECTORY } from '../config/sites'
 import { faviconUrl, letterGradient, normalizeUrl, siteLetter } from '../utils/format'
 import { readImageAsDataUrl } from '../utils/image'
 import { getActiveGroup, patchGroup } from '../utils/groups'
+import { boardHasSiteUrl } from '../utils/folders'
 import '@/styles/AddIconDialog.css'
 
 /**
@@ -100,7 +101,7 @@ export default function AddIconDialog({ open, editing = null, resetToken = 0, in
 
   const boardIcons = targetGroup?.boardIcons || []
   const isWidgetAdded = (key) => targetGroup?.widgets?.[key] !== false
-  const isSiteAdded = (site) => boardIcons.some((item) => item.url === site.url)
+  const isSiteAdded = (site) => boardHasSiteUrl(boardIcons, site.url)
 
   const widgetList = useMemo(() => {
     const keyword = query.trim().toLowerCase()
@@ -162,7 +163,7 @@ export default function AddIconDialog({ open, editing = null, resetToken = 0, in
     if (isSiteAdded(site)) return
     update((current) => {
       const group = (current.groups || []).find((item) => item.id === targetGroupId)
-      if (!group || (group.boardIcons || []).some((item) => item.url === site.url)) return current
+      if (!group || boardHasSiteUrl(group.boardIcons, site.url)) return current
       return patchGroup(current, targetGroupId, {
         boardIcons: [
           ...(group.boardIcons || []),

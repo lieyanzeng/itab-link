@@ -1,4 +1,20 @@
 /* 热搜榜卡片 */
+.hot-widget.is-clickable {
+  cursor: pointer;
+}
+
+.widget-slot[draggable='true'] .hot-widget.is-clickable {
+  cursor: pointer;
+}
+
+.hot-widget.is-clickable:hover {
+  border-color: var(--card-border-hover);
+}
+
+.hot-widget.is-clickable .chip,
+.hot-widget.is-clickable .hot-item a {
+  cursor: pointer;
+}
 
 /* ============ 热搜榜 ============ */
 .hot-list {
