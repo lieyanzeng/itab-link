@@ -8163,6 +8163,12 @@ body[data-theme='dark'] .ad-w-preview-line {
 }
 
 /* ============ 1x1 迷你卡（56×56，与图标等大） ============ */
+/* 迷你卡下方标题列宽仅 56px，字号收紧到 11px 让 5 个汉字也能完整显示 */
+.widget-slot.is-mini-cell .widget-caption {
+  font-size: 11px;
+  letter-spacing: 0;
+}
+
 .widget.is-mini {
   align-items: center;
   justify-content: center;

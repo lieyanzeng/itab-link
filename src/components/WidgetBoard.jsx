@@ -752,6 +752,7 @@ export default function WidgetBoard({ onOpenSettings }) {
           'widget-slot',
           cell.className,
           cell.kind === 'widget' ? 'is-widget-cell' : '',
+          cell.kind === 'widget' && size.key === '1x1' ? 'is-mini-cell' : '',
           dragState,
         ]
           .filter(Boolean)
