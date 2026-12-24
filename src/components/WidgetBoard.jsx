@@ -580,6 +580,8 @@ export default function WidgetBoard({ onOpenSettings }) {
   }
 
   const handleDragStart = (event, key) => {
+    /** 只响应当前看板卡片自身发起的拖拽：组件内弹窗（React Portal）冒泡上来的拖拽事件直接忽略，避免误拖看板卡片 */
+    if (event.target instanceof Element && !event.currentTarget.contains(event.target)) return
     /** 卡片内的输入框 / 文本域保持原生选字与光标操作，不触发卡片拖拽 */
     if (event.target.closest?.('input, textarea, [contenteditable="true"]')) {
       event.preventDefault()
@@ -603,6 +605,8 @@ export default function WidgetBoard({ onOpenSettings }) {
   const handleBoardDragOver = (event) => {
     const sourceKey = dragKeyRef.current
     if (!sourceKey) return
+    /** 只处理指针位于看板内部的拖拽：组件内弹窗（Portal）里的拖拽事件不参与看板换位预览 */
+    if (!(event.target instanceof Node) || !event.currentTarget.contains(event.target)) return
     event.preventDefault()
     if (event.dataTransfer) event.dataTransfer.dropEffect = 'move'
     // Chrome 偶发派发 (0,0) 的合成 dragover，忽略以免把卡片瞬移到首位
@@ -676,8 +680,10 @@ export default function WidgetBoard({ onOpenSettings }) {
 
   const handleBoardDrop = (event) => {
     const sourceKey = dragKeyRef.current || event.dataTransfer?.getData('text/plain')
-    // 只处理看板内组件 / 图标换位；外部拖入文本或链接时交给浏览器默认行为，不改动布局
+    // 只处理看板内组件 / 图标换位；外部拖入文本或链接（含弹窗侧栏平台）时交给浏览器默认行为，不改动布局
     if (!sourceKey || !cells.some((item) => item.key === sourceKey)) return
+    /** 松手位置不在看板内部（如拖到了看板内组件弹出的弹窗上）时不提交换位，交由 dragend 还原 */
+    if (!(event.target instanceof Node) || !event.currentTarget.contains(event.target)) return
     event.preventDefault()
 
     const dropSlotKey = event.target.closest?.('.widget-slot')?.dataset.key || ''

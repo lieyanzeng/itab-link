@@ -125,7 +125,7 @@ export default function HotListModal({
     loadCatalog().then((items) => {
       if (alive && Array.isArray(items) && items.length) setCatalog(items)
     })
-    const list = normalizeSubscriptions(subscriptions)
+    const list = normalizeSubscriptions(subscriptions, getCatalogSync())
     const start = list.includes(initialPlatform) ? initialPlatform : list[0] || HOT_DEFAULT_SUBSCRIPTIONS[0]
     setTab('sub')
     setPlatform(start)
@@ -279,7 +279,7 @@ export default function HotListModal({
     if (result.error) {
       if (result.fallback) message.warning('实时热搜加载失败，当前展示离线示例数据')
       else if (result.stale) message.warning('实时热搜刷新失败，当前展示缓存数据')
-      else message.warning('实时热搜刷新失败，请稍后重试')
+      else message.warning('实时热搜加载失败，请检查网络后重试')
     } else {
       message.success('热搜已更新')
     }
@@ -347,7 +347,12 @@ export default function HotListModal({
 
   const query = keyword.trim()
   const loading = listState.loading && listState.items.length === 0
-  const showNotice = !loading && Boolean(listState.error) && (listState.fallback || listState.stale)
+  const showNotice = !loading && Boolean(listState.error)
+  const noticeText = listState.fallback
+    ? '实时热搜加载失败，当前展示离线示例数据'
+    : listState.stale
+      ? '网络不可用，当前展示缓存数据'
+      : '实时热搜加载失败，请检查网络后重试'
   const linkProps = (item) => (item.url ? { href: item.url, target: '_blank', rel: 'noreferrer' } : {})
 
   return (
@@ -361,7 +366,17 @@ export default function HotListModal({
       rootClassName="hot-list-modal"
       styles={{ body: { padding: 0 } }}
     >
-      <div className={`hl${maximized ? ' is-max' : ''}`}>
+      <div
+        className={`hl${maximized ? ' is-max' : ''}`}
+        /* 弹窗通过 Portal 挂到 body，但 React 合成事件仍会沿组件树冒泡到外层的 .widget-slot / .widget-board；
+           在弹窗根节点截断拖拽事件，避免拖动侧栏平台时触发看板卡片拖拽与换位 */
+        onDragStart={(event) => event.stopPropagation()}
+        onDragEnter={(event) => event.stopPropagation()}
+        onDragOver={(event) => event.stopPropagation()}
+        onDragLeave={(event) => event.stopPropagation()}
+        onDrop={(event) => event.stopPropagation()}
+        onDragEnd={(event) => event.stopPropagation()}
+      >
         <header className="hl-head">
           <div className="hl-brand">
             <span className="hl-logo">
@@ -589,11 +604,7 @@ export default function HotListModal({
                   <div className="hl-panel-body">
                     {showNotice && (
                       <div className="hl-notice" role="status">
-                        <span>
-                          {listState.fallback
-                            ? '实时热搜加载失败，当前展示离线示例数据'
-                            : '网络不可用，当前展示缓存数据'}
-                        </span>
+                        <span>{noticeText}</span>
                         <button type="button" onClick={handleRefresh} disabled={refreshing}>
                           重试
                         </button>
