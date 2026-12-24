@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { CONFIG_VERSION, STORAGE_KEY, createDefaultConfig, resolveGroupSidebar } from '../config/defaults'
+import { LEGACY_TO_ICON_SIZE } from '../config/widgets'
 import { migrateLegacyGroups, normalizeGroups } from '../utils/groups'
 
 const ConfigContext = createContext(null)
@@ -58,9 +59,79 @@ function dropLegacyBookmarkIconSize(config) {
   return { ...config, bookmarkStyle: nextStyle }
 }
 
+/**
+ * v2 起天气预报默认尺寸由 1x1 改为 2x2：旧配置（含旧导出 / 云端备份）首次读取时，
+ * 把各组仍为 1x1 的天气卡片一次性升级为 2x2，并在 meta.weather2x2 记下迁移标记；
+ * 之后用户手动选回 1x1 不会再被覆盖。
+ */
+function upgradeWeatherDefaultSize(config) {
+  if (!config || typeof config !== 'object') return config
+  const meta = config.meta && typeof config.meta === 'object' ? config.meta : {}
+  if (meta.weather2x2) return config
+  let changed = false
+  const upgradeSizes = (sizes) => {
+    if (!sizes || typeof sizes !== 'object' || sizes.weather !== '1x1') return sizes
+    changed = true
+    return { ...sizes, weather: '2x2' }
+  }
+  const next = { ...config, meta: { ...meta, weather2x2: true } }
+  if (Array.isArray(config.groups)) {
+    const groups = config.groups.map((group) => {
+      const sizes = upgradeSizes(group?.layout?.sizes)
+      return sizes === group?.layout?.sizes ? group : { ...group, layout: { ...group.layout, sizes } }
+    })
+    if (changed) next.groups = groups
+  }
+  if (config.layout && typeof config.layout === 'object') {
+    const sizes = upgradeSizes(config.layout.sizes)
+    if (sizes !== config.layout.sizes) next.layout = { ...config.layout, sizes }
+  }
+  return next
+}
+
+/** 把旧版 150px 单元尺寸表映射为图标单元尺寸表（1x1 = 图标大小 56px），保留未知 key 原样 */
+function mapIconUnitSizes(sizes) {
+  if (!sizes || typeof sizes !== 'object') return sizes
+  let changed = false
+  const next = {}
+  Object.entries(sizes).forEach(([key, value]) => {
+    const mapped = LEGACY_TO_ICON_SIZE[value] || value
+    if (mapped !== value) changed = true
+    next[key] = mapped
+  })
+  return changed ? next : sizes
+}
+
+/**
+ * v3 起网格基础单元改为图标大小（1x1 = 56×56，旧 1x1 方卡 = 新 2x2）：
+ * 旧配置首次读取时把各组 / 顶层 layout.sizes 一次性迁移为新尺寸 key，并写入 meta.iconGridUnit 标记，
+ * 保证已有用户的卡片视觉尺寸不变、后续手动选择的 1x1 不会被再次映射。
+ */
+function migrateIconGridUnit(config) {
+  if (!config || typeof config !== 'object') return config
+  const meta = config.meta && typeof config.meta === 'object' ? config.meta : {}
+  if (meta.iconGridUnit) return config
+  const next = { ...config, meta: { ...meta, iconGridUnit: true } }
+  if (Array.isArray(config.groups)) {
+    next.groups = config.groups.map((group) => {
+      const sizes = mapIconUnitSizes(group?.layout?.sizes)
+      return sizes === group?.layout?.sizes ? group : { ...group, layout: { ...group.layout, sizes } }
+    })
+  }
+  if (config.layout && typeof config.layout === 'object') {
+    const sizes = mapIconUnitSizes(config.layout.sizes)
+    if (sizes !== config.layout.sizes) next.layout = { ...config.layout, sizes }
+  }
+  return next
+}
+
 /** 旧配置迁移 + 默认值合并 + 分组规整，导入 / 读取共用 */
 function prepareConfig(raw) {
-  const merged = dropLegacyMemoSample(dropLegacyBookmarkIconSize(normalizeGroups(mergeConfig(createDefaultConfig(), migrateLegacyGroups(raw)))))
+  /** 先按旧语义升级天气默认尺寸，再统一迁移到图标单元尺寸，最后才进入分组规整（避免旧 key 被提前当作新 key 保留） */
+  const migrated = migrateIconGridUnit(upgradeWeatherDefaultSize(raw))
+  const merged = dropLegacyMemoSample(
+    dropLegacyBookmarkIconSize(normalizeGroups(mergeConfig(createDefaultConfig(), migrateLegacyGroups(migrated)))),
+  )
   return applyRememberGroup(merged)
 }
 

@@ -11,20 +11,18 @@ const LEGACY_ACTIVE_ID = 'city-active'
 const LOCATION_ID = 'my-location'
 
 /**
- * 布局 → 内容计划（参考布局尺寸：1x1 = 150×150 方卡，2x1 = 330×150 宽卡）：
- * 1x1 方卡展示城市 + 温度 + 天气状况 + 高低温（对齐参考「天气」小方卡），
- * 2x1 宽卡补三天横排预报，2x2 大方卡补四天预报，更大尺寸展示完整六天预报。
+ * 布局 → 内容计划（1x1 = 56×56 图标大小迷你卡，2x2 = 142×142 方卡，4x2 = 314×142 宽卡，4x4 = 314×314 大方卡）：
+ * 1x1 迷你卡只保留温度，2x2 方卡展示城市 + 温度 + 天气状况 + 高低温，
+ * 4x2 宽卡补三天横排预报，4x4 大方卡补四天预报，8x2 宽卡展示完整六天预报。
  */
 function weatherPlan(size) {
-  const key = size?.key || ''
-  const cols = size?.cols ?? 1
-  const rows = size?.rows ?? 1
-  const base = { title: false, cityBtn: false, city: true, text: true, range: true, region: true, days: 6, stack: false, narrow: false, iconSize: 22, skeletonRows: 3 }
-  /** 旧配置的「通栏一行」（无预设 key 且宽 ≥ 5 格）横向排三天预报 */
-  if (key === '1x1' || (cols <= 1 && rows <= 1)) return { ...base, region: false, days: 0, iconSize: 20, skeletonRows: 2 }
-  if (key === '2x1' || (rows <= 1 && cols <= 2)) return { ...base, region: false, days: 3, iconSize: 20, skeletonRows: 2 }
-  if (cols <= 1) return { ...base, region: false, days: 4, stack: true, narrow: true, iconSize: 20 }
-  if (key === '2x2' || (cols <= 2 && rows <= 2)) return { ...base, region: false, days: 4, iconSize: 20 }
+  const key = size?.visual || size?.key || ''
+  const base = { title: false, cityBtn: false, city: true, text: true, range: true, region: true, days: 6, stack: false, narrow: false, iconSize: 22, skeletonRows: 3, mini: false }
+  if (key === 'mini') return { ...base, city: false, text: false, range: false, region: false, days: 0, iconSize: 0, skeletonRows: 0, mini: true }
+  if (key === '1x1') return { ...base, region: false, days: 0, iconSize: 20, skeletonRows: 2 }
+  if (key === '2x1') return { ...base, region: false, days: 3, iconSize: 20, skeletonRows: 2 }
+  if (key === '1x2') return { ...base, region: false, days: 4, stack: true, narrow: true, iconSize: 20 }
+  if (key === '2x2') return { ...base, region: false, days: 4, iconSize: 20 }
   return { ...base, iconSize: 24 }
 }
 
@@ -392,7 +390,7 @@ export default function WeatherWidget({ delay, size }) {
         size={size}
         onClick={() => setDetailOpen(true)}
       >
-        {loading && !data ? (
+        {loading && !data && !plan.mini ? (
           <div className="weather-loading">
             <Skeleton active paragraph={{ rows: plan.skeletonRows }} title={false} />
           </div>

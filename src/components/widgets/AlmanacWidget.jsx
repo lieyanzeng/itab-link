@@ -3,10 +3,11 @@ import Widget from '../Widget'
 import { isoWeek, lunarParts, yearWeek } from '../../services/almanac'
 import { WEEK_SHORT, lunarText } from '../../utils/format'
 
-/** 布局 → 内容计划：窄卡或矮卡隐藏年月条与周次，只留日期与简短农历 */
+/** 布局 → 内容计划：1x1 迷你卡只留日期数字；其余预设尺寸完整展示「红色年月横幅 + 大日期 + 周次 + 农历」 */
 function almanacPlan(size) {
-  /** 预设尺寸最小 150×150 方卡，足以完整展示参考布局的「红色年月横幅 + 大日期 + 周次 + 农历」 */
-  if (size?.key || (size?.height >= 140 && size?.cols >= 1)) return { band: true, weeks: true, short: false }
+  const key = size?.visual || size?.key || ''
+  if (key === 'mini') return { band: false, weeks: false, short: true, mini: true }
+  if (key || (size?.height >= 140 && size?.cols >= 1)) return { band: true, weeks: true, short: false }
   return { band: false, weeks: false, short: true }
 }
 

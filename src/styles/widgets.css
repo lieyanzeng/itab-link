@@ -481,13 +481,15 @@ body[data-theme='dark'] .gs-preview-line {
 /* ============ 组件栅格 ============ */
 .widget-board {
   position: relative;
-  /* 网格瀑布流：dense 让后面的图标自动回填矮卡片下方的空隙；列单元对应参考布局 90px 列距（60 图标位 + 30 间距） */
+  /* 网格瀑布流：基础列宽 = 图标大小 56px（1x1 组件与图标等大），dense 让后面的图标自动回填矮卡片下方的空隙；
+     列距 30px，整体居中，保证 2x2 = 56×2 + 30 = 142px、4x2 = 314px 与图标单元严格对齐 */
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
-  grid-auto-rows: 10px;
+  grid-template-columns: repeat(auto-fill, 56px);
+  justify-content: center;
+  grid-auto-rows: 2px;
   grid-auto-flow: row dense;
   column-gap: 30px;
-  /* 行间距由槽位 grid-row 跨度内含（卡片高 + 30px 标题/间距区，图标 90px 槽含名称区），故这里 row-gap 为 0 */
+  /* 行间距由槽位 grid-row 跨度内含（卡片高 + 30px 标题/间距区，图标/1x1 迷你卡行距 86px），故这里 row-gap 为 0 */
   row-gap: 0;
   align-content: start;
   align-items: start;
@@ -3337,10 +3339,11 @@ body[data-theme='light'] .dp-chip {
 
 @media (max-width: 760px) {
   .widget-board {
-    /* 移动端列间距 16px、行间距仍由 grid-row 跨度预留，保持瀑布流紧凑回填 */
+    /* 移动端列间距 16px、行间距仍由 grid-row 跨度预留，保持瀑布流紧凑回填；基础列宽仍为图标大小 56px */
     column-gap: 16px;
     row-gap: 0;
-    grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+    grid-template-columns: repeat(auto-fill, 56px);
+    justify-content: center;
     padding: 0 16px 28px;
     margin-top: 26px;
   }
@@ -4078,8 +4081,8 @@ body[data-theme='light'] .cd-config {
 
 .wcm-layout-grid {
   display: grid;
-  /* 布局尺寸仅 5 种（1x1 / 2x1 / 1x2 / 2x2 / 4x2），一排整齐展示 */
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  /* 布局尺寸 6 种（1x1 / 2x2 / 4x2 / 2x4 / 4x4 / 8x2），3 列两排整齐展示 */
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
 }
 
@@ -4979,7 +4982,7 @@ body[data-theme='dark'] .cd-config .cd-time-box .ant-picker.cd-time-range .ant-p
   /* 拖拽预览通过槽位内联 order 调整顺序，固定添加按钮始终排在所有卡片之后（dense 下同样参与空隙回填） */
   order: 1000;
   grid-column: span 1;
-  grid-row: span 18;
+  grid-row: span 43;
   justify-self: center;
   display: inline-grid;
   place-items: center;
@@ -7617,6 +7620,29 @@ body[data-theme='dark'] .ad-w-preview-line {
   font-size: 10px;
 }
 
+/* 2x2 大方卡（330×330）：四天预报均分整行宽度，避免沿用六列网格导致右侧留白 */
+.weather-widget.is-2x2 .weather-temp {
+  font-size: 40px;
+}
+
+.weather-widget.is-2x2 .weather-days {
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.weather-widget.is-2x2 .weather-day {
+  gap: 6px;
+  padding: 10px 4px;
+}
+
+.weather-widget.is-2x2 .day-label {
+  font-size: 11px;
+}
+
+.weather-widget.is-2x2 .day-temp {
+  font-size: 11.5px;
+}
+
 .weather-widget.is-2x1 {
   padding: 10px 14px;
 }
@@ -8134,4 +8160,219 @@ body[data-theme='dark'] .ad-w-preview-line {
   min-width: 0;
   background: var(--chip-bg);
   padding: 8px 12px;
+}
+
+/* ============ 1x1 迷你卡（56×56，与图标等大） ============ */
+.widget.is-mini {
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 0;
+  border-radius: 14px;
+}
+
+.widget.is-mini .widget-body {
+  flex: none;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+}
+
+.widget.is-mini .widget-head {
+  display: none;
+}
+
+/* 天气：只留温度 */
+.weather-widget.is-mini .weather-now,
+.weather-widget.is-mini .weather-head {
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  gap: 0;
+}
+
+.weather-widget.is-mini .weather-temp {
+  font-size: 16px;
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+.weather-widget.is-mini .weather-temp span {
+  margin-top: 1px;
+  font-size: 9px;
+}
+
+/* 热搜：火焰图标 */
+.hot-widget.is-mini .hot-mini {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  font-size: 22px;
+  line-height: 1;
+}
+
+/* 倒计时：只留时:分 */
+.countdown-widget.is-mini .cd-main {
+  align-items: center;
+  gap: 0;
+}
+
+.countdown-widget.is-mini .cd-label {
+  display: none;
+}
+
+.countdown-widget.is-mini .cd-value {
+  gap: 0;
+  font-size: 12px;
+  line-height: 1;
+}
+
+.countdown-widget.is-mini .cd-value em {
+  font-size: 9px;
+}
+
+/* 旧历：只留日期数字 */
+.almanac-widget.is-mini .alm-body {
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 0;
+}
+
+.almanac-widget.is-mini .alm-day {
+  font-size: 20px;
+}
+
+.almanac-widget.is-mini .alm-lunar {
+  display: none;
+}
+
+/* 日历：只留日期数字 */
+.calendar-widget.is-mini .cal-today {
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 0;
+}
+
+.calendar-widget.is-mini .cal-today-day {
+  font-size: 20px;
+}
+
+/* 图标 Dock：只留一个文件夹图标 */
+.dock-widget.is-mini .dock-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  justify-items: center;
+  align-content: center;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.dock-widget.is-mini .dock-item {
+  width: auto;
+  gap: 0;
+}
+
+.dock-widget.is-mini .dock-icon,
+.dock-widget.is-mini .dock-site {
+  width: 40px;
+  height: 40px;
+}
+
+.dock-widget.is-mini .dock-icon.is-folder {
+  gap: 3px;
+  padding: 7px;
+  --bm-size: 11px;
+  --bm-radius: 4px;
+}
+
+.dock-widget.is-mini .dock-site {
+  --bm-size: 40px;
+  --bm-radius: 11px;
+}
+
+/* 网页收藏：只留一个收藏图标 */
+.bookmarks-widget.is-mini {
+  padding: 8px;
+}
+
+.bookmarks-widget.is-mini .bm-grid {
+  grid-template-columns: 1fr !important;
+  justify-items: center;
+  align-content: center;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.bookmarks-widget.is-mini .bm-item {
+  width: auto;
+  gap: 0;
+  padding: 0;
+  border-radius: 11px;
+}
+
+/* 备忘录：只留备忘录图标 */
+.memo-widget.is-mini .memo-tile {
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+}
+
+.memo-widget.is-mini .memo-tile-title {
+  display: none;
+}
+
+/* 快捷操作：只留第一个操作图标 */
+.quick-widget.is-mini .quick-grid {
+  display: grid;
+  place-items: center;
+  gap: 0;
+  overflow: hidden;
+}
+
+.quick-widget.is-mini .quick-btn {
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 0;
+  background: transparent;
+}
+
+.quick-widget.is-mini .quick-btn:hover {
+  transform: none;
+}
+
+.quick-widget.is-mini .quick-icon {
+  width: 24px;
+  height: 24px;
+  font-size: 12px;
+}
+
+/* 世界时钟：只留一个时间 */
+.world-widget.is-mini .world-grid {
+  grid-template-columns: 1fr;
+  place-items: center;
+  gap: 0;
+}
+
+.world-widget.is-mini .world-item {
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+
+.world-widget.is-mini .world-time {
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: 0;
 }

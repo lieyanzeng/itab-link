@@ -8,18 +8,17 @@ import { emit } from '../../utils/events'
 import { getActiveGroup } from '../../utils/groups'
 
 /**
- * 布局 → 内容计划（参考布局尺寸：1x1 = 150×150 方卡，2x1 = 330×150 宽卡）：
- * 1x1 方卡仿参考「文件夹」展示 2×2 宫格（文件夹 + 固定站点 + 添加入口）；
- * 2x1 宽卡展示两行紧凑无名称图标；更大尺寸保留完整 Dock。
+ * 布局 → 内容计划（1x1 = 56×56 图标大小迷你卡，2x2 = 142×142 方卡，4x2 = 314×142 宽卡）：
+ * 1x1 迷你卡只显示一个文件夹图标；2x2 方卡仿参考「文件夹」展示 2×2 宫格（文件夹 + 固定站点 + 添加入口）；
+ * 4x2 宽卡展示两行紧凑无名称图标；更大尺寸保留完整 Dock。
  */
 function dockPlan(size) {
-  const key = size?.key || ''
-  const cols = size?.cols ?? 1
-  const rows = size?.rows ?? 1
-  const base = { names: true, manage: true, folders: 99, cloud: true, pinned: 99, addFirst: false }
-  if (key === '1x1' || (cols <= 1 && rows <= 1)) return { names: true, manage: false, folders: 1, cloud: false, pinned: 2, addFirst: false }
-  if (key === '2x1' || rows <= 1) return { names: false, manage: false, folders: 2, cloud: false, pinned: 4, addFirst: false }
-  if (cols <= 1) return { ...base, names: false, folders: 2, cloud: false, pinned: 1 }
+  const key = size?.visual || size?.key || ''
+  const base = { names: true, manage: true, folders: 99, cloud: true, pinned: 99, addFirst: false, add: true, mini: false }
+  if (key === 'mini') return { names: false, manage: false, folders: 1, cloud: false, pinned: 0, addFirst: false, add: false, mini: true }
+  if (key === '1x1') return { names: true, manage: false, folders: 1, cloud: false, pinned: 2, addFirst: false }
+  if (key === '2x1') return { names: false, manage: false, folders: 2, cloud: false, pinned: 4, addFirst: false }
+  if (key === '1x2') return { ...base, names: false, folders: 2, cloud: false, pinned: 1 }
   if (key === '2x2') return { ...base, manage: false, folders: 2, cloud: false, pinned: 2 }
   if (key === '4x2') return { ...base, folders: 4, pinned: 8 }
   return base
@@ -73,7 +72,7 @@ export default function DockWidget({ delay, size, onOpenSettings }) {
   return (
     <Widget className={`dock-widget${plan.names ? '' : ' is-narrow'}`} delay={delay} size={size}>
       <div className="dock-row">
-        {plan.addFirst && addButton}
+        {plan.addFirst && plan.add !== false && addButton}
 
         {plan.manage && (
           <button type="button" className="dock-item" onClick={() => setManageOpen(true)}>
@@ -132,7 +131,7 @@ export default function DockWidget({ delay, size, onOpenSettings }) {
           </a>
         ))}
 
-        {!plan.addFirst && addButton}
+        {!plan.addFirst && plan.add !== false && addButton}
       </div>
 
       <Modal title="书签管理" open={manageOpen} onCancel={() => setManageOpen(false)} footer={null} width={420}>

@@ -1,6 +1,6 @@
 import { normalizeWidgetSizeKey, WIDGETS } from '../config/widgets'
 
-/** 规整分组的尺寸表：只保留 5 种合法尺寸 key（1x1/2x1/1x2/2x2/4x2），旧尺寸 key 自动归一化 */
+/** 规整分组的尺寸表：只保留合法尺寸 key（1x1/2x2/4x2/2x4/4x4/8x2），旧版非同名 key 自动归一化 */
 function normalizeLayoutSizes(sizes, baseSizes) {
   return Object.fromEntries(
     WIDGETS.map((item) => {

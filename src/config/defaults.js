@@ -1,7 +1,7 @@
 import { createGroup } from '../utils/groups'
 
 export const STORAGE_KEY = 'itab.newtab.config.v1'
-export const CONFIG_VERSION = 1
+export const CONFIG_VERSION = 3
 
 /** 聚合搜索引擎：url 中的 %s 会被替换为关键词 */
 export const SEARCH_ENGINES = [
@@ -303,6 +303,6 @@ export function createDefaultConfig() {
     minimal: false,
     showFooter: true,
     webdav: { url: '', username: '', password: '', lastBackupAt: '' },
-    meta: { deviceId: `dev-${Math.random().toString(36).slice(2, 8)}`, createdAt: now.toISOString(), syncedAt: '' },
+    meta: { deviceId: `dev-${Math.random().toString(36).slice(2, 8)}`, createdAt: now.toISOString(), syncedAt: '', weather2x2: true, iconGridUnit: true },
   }
 }

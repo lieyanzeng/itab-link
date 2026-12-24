@@ -8,15 +8,13 @@ import { downloadConfig, readConfigFile } from '../../utils/sync'
 
 /** 布局 → 内容计划：按卡片可容纳的行列数决定标题、按钮数量、列数与说明文字 */
 function quickPlan(size) {
-  const key = size?.key || ''
-  const cols = size?.cols ?? 2
-  const rows = size?.rows ?? 1
-  const base = { title: false, hint: false, foot: false, buttons: 4, columns: 2, desc: false, text: true }
-  /** 1x1 = 150×150 方卡：2×2 图标在上文字在下（对齐参考「媒体工具箱」宫格卡） */
-  if (key === '1x1' || (cols <= 1 && rows <= 1)) return base
-  /** 2x1 = 330×150 宽卡：2×2 横向图标+文字按钮 */
-  if (key === '2x1' || rows <= 1) return base
-  if (cols <= 1) return { ...base, buttons: 6, columns: 2 }
+  const key = size?.visual || size?.key || ''
+  const base = { title: false, hint: false, foot: false, buttons: 4, columns: 2, desc: false, text: true, mini: false }
+  /** 1x1 = 56×56 图标大小迷你卡：只显示第一个操作图标 */
+  if (key === 'mini') return { ...base, buttons: 1, columns: 1, text: false, mini: true }
+  /** 2x2 = 142×142 方卡：2×2 图标在上文字在下（对齐参考「媒体工具箱」宫格卡） */
+  if (key === '1x1' || key === '2x1') return base
+  if (key === '1x2') return { ...base, buttons: 6, columns: 2 }
   if (key === '2x2') return { ...base, buttons: 6, columns: 3 }
   return { ...base, buttons: 8, columns: 4, text: true, desc: true }
 }

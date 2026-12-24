@@ -12,14 +12,12 @@ import Widget from '../Widget'
 import { useConfig } from '../../store/ConfigContext'
 
 /**
- * 布局 → 内容计划（参考布局尺寸：1x1 = 150×150 方卡，2x1 = 330×150 宽卡）：
- * 1x1 / 2x1 对齐参考「备忘录」：保留顶部「备忘录」标题头 + 添加按钮，下方直接展示笔记列表（点击进窗口编辑）；
- * 更大尺寸逐步补充搜索、时间戳与双栏编辑形态。
+ * 布局 → 内容计划（1x1 = 56×56 图标大小迷你卡，2x2 = 142×142 方卡，4x2 = 314×142 宽卡）：
+ * 1x1 迷你卡只留备忘录图标；2x2 / 4x2 对齐参考「备忘录」：保留顶部「备忘录」标题头 + 添加按钮，
+ * 下方直接展示笔记列表（点击进窗口编辑）；更大尺寸逐步补充搜索、时间戳与双栏编辑形态。
  */
 function memoPlan(size) {
-  const key = size?.key || ''
-  const cols = size?.cols ?? 2
-  const rows = size?.rows ?? 1
+  const key = size?.visual || size?.key || ''
   const base = {
     view: 'list',
     title: true,
@@ -31,11 +29,12 @@ function memoPlan(size) {
     expand: false,
     count: false,
     items: 3,
+    mini: false,
   }
-  /** 旧配置的「通栏一行」（无预设 key 且 cols >= 5）保留完整双栏 */
-  if (key === '1x1' || key === '2x1' || (rows <= 1 && cols <= 2)) return base
-  if (key === '1x2' || cols <= 1) return { ...base, items: 6 }
-  if (key === '2x2' || (cols <= 2 && rows <= 2)) return { ...base, items: 6, search: true, expand: true }
+  if (key === 'mini') return { ...base, view: 'tile', title: false, add: false, count: false, items: 0, mini: true }
+  if (key === '1x1' || key === '2x1') return base
+  if (key === '1x2') return { ...base, items: 6 }
+  if (key === '2x2') return { ...base, items: 6, search: true, expand: true }
   return { ...base, view: 'split', search: true, time: true, preview: true, footer: true, expand: true, count: true, items: 99 }
 }
 

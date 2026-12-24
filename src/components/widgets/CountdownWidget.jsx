@@ -76,18 +76,17 @@ const SHOW_OPTIONS = [
 ]
 
 /**
- * 布局 → 内容计划（参考布局尺寸：1x1 = 150×150 方卡，2x1 = 330×150 宽卡）：
- * 1x1 方卡保留主计时（时:分）+ 2 张信息格；2x1 宽卡对齐参考「下班倒计时」：
- * 带秒倒计时 + 一排 4 张信息格；更大尺寸展示完整形态。
+ * 布局 → 内容计划（1x1 = 56×56 图标大小迷你卡，2x2 = 142×142 方卡，4x2 = 314×142 宽卡）：
+ * 1x1 迷你卡只显示时:分；2x2 方卡保留主计时 + 2 张信息格；4x2 宽卡对齐参考「下班倒计时」：
+ * 带秒倒计时 + 一排 4 张信息格；4x4 大方卡展示 2×2 信息格。
  */
 function countdownPlan(size) {
-  const key = size?.key || ''
-  const cols = size?.cols ?? 2
-  const rows = size?.rows ?? 1
-  const base = { tiles: 4, seconds: true, days: true, tileCols: 4, narrow: false }
-  if (key === '1x1' || (cols <= 1 && rows <= 1)) return { ...base, tiles: 2, seconds: false, tileCols: 2, narrow: true }
-  if (key === '2x1' || rows <= 1) return { ...base, tiles: 4, tileCols: 4, seconds: true, narrow: false }
-  if (cols <= 1) return { ...base, tiles: 2, seconds: false, tileCols: 1, narrow: true }
+  const key = size?.visual || size?.key || ''
+  const base = { tiles: 4, seconds: true, days: true, tileCols: 4, narrow: false, mini: false }
+  if (key === 'mini') return { ...base, tiles: 0, seconds: false, days: false, tileCols: 0, narrow: false, mini: true }
+  if (key === '1x1') return { ...base, tiles: 2, seconds: false, tileCols: 2, narrow: true }
+  if (key === '2x1') return { ...base, tiles: 4, tileCols: 4, seconds: true, narrow: false }
+  if (key === '1x2') return { ...base, tiles: 2, seconds: false, tileCols: 1, narrow: true }
   if (key === '2x2') return { ...base, tiles: 4, tileCols: 2, seconds: true }
   return base
 }

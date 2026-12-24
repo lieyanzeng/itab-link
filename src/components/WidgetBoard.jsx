@@ -4,7 +4,7 @@ import { App, Button, ConfigProvider as AntConfigProvider, Input, Modal, theme }
 import { AppstoreOutlined, DeleteOutlined, EditOutlined, HomeOutlined, PlusOutlined } from '@ant-design/icons'
 import { useConfig } from '../store/ConfigContext'
 import { BOOKMARK_ICON_SIZE, resolveBookmarkRadius, resolveGroupSidebar } from '../config/defaults'
-import { WIDGETS, WIDGET_SIZES } from '../config/widgets'
+import { ROW_GAP, WIDGETS, WIDGET_SIZES } from '../config/widgets'
 import { resolveWidgetSize } from '../utils/widgetSize'
 import { getActiveGroup, patchGroup } from '../utils/groups'
 import BookmarkIcon, { iconSignature } from './BookmarkIcon'
@@ -75,18 +75,15 @@ const SWAP_SLIDE_EASING = 'cubic-bezier(0.2, 0.75, 0.25, 1)'
 /** 连续 dragover 防抖：间隔过短且指针几乎未动时不重复换位，避免边界抖动 */
 const SWAP_MIN_INTERVAL = 80
 const SWAP_MIN_MOVE = 8
-/** 看板网格行轨道高度（px）：行跨度以 10px 为一档，小组件与图标共用同一 180px 行网格，避免图标压卡、半行错位与标题串行 */
-const ROW_TRACK_HEIGHT = 10
-/** 卡片下方标题区间预算（px）：5px 上边距 + 16px 标题行高 + 9px 下方留白（全部落在 30px 行间距内） */
-const ROW_TITLE_SPACE = 30
-/** 基础行跨度（span 单位）：180px = 150px 单行卡片 + 30px 标题/间距区；图标行与双行卡均按它的整数倍对齐 */
-const ROW_SPAN_UNIT = 18
+/** 看板网格行轨道高度（px）：行跨度以 2px 为一档 */
+const ROW_TRACK_HEIGHT = 2
+/** 基础行跨度（span 单位）：56px 图标 / 1x1 迷你卡 + 30px 标题间距 = 86px；2x2 与双行卡均按它的整数倍对齐 */
+const ROW_SPAN_UNIT = (BOOKMARK_ICON_SIZE + ROW_GAP) / ROW_TRACK_HEIGHT
 
-/** 小组件 grid-row 跨度：恒为 ROW_SPAN_UNIT 的整数倍，330px 双行卡 → span 36（360px = 2×180），零累积误差 */
+/** 小组件 grid-row 跨度：卡片高度 + 30px 标题区间，统一按图标行网格对齐 */
 function resolveCardRowSpan(height) {
-  const spanPx = ROW_TRACK_HEIGHT * ROW_SPAN_UNIT
   if (typeof height !== 'number' || Number.isNaN(height)) return ROW_SPAN_UNIT * 2
-  return Math.max(ROW_SPAN_UNIT, Math.ceil((height + ROW_TITLE_SPACE) / spanPx) * ROW_SPAN_UNIT)
+  return Math.max(ROW_SPAN_UNIT, Math.round((height + ROW_GAP) / ROW_TRACK_HEIGHT))
 }
 
 function arraysEqual(a, b) {
@@ -232,7 +229,7 @@ export default function WidgetBoard({ onOpenSettings }) {
       data,
       className: 'w-board-icon',
       layout: '1x1',
-      size: { cols: 1, height: 86 },
+      size: { cols: 1, height: BOOKMARK_ICON_SIZE + ROW_GAP },
     }))
     const known = [...widgetCells, ...iconCells]
     const saved = (groupLayout?.order || []).filter((key) => known.some((item) => item.key === key))
@@ -280,7 +277,7 @@ export default function WidgetBoard({ onOpenSettings }) {
     return () => observer.disconnect()
   }, [groupId, visible.length, groupLayout?.sizes])
 
-  /** 窄屏（≤760px）下显式列轨道数有限，4x2 等宽卡改用整行跨度，避免 span 8 撑出隐式列造成横向裁切 */
+  /** 窄屏（≤760px）下显式列轨道数有限，4x2 等宽卡改用整行跨度，避免 span 4/8 撑出隐式列造成横向裁切 */
   const [isNarrowBoard, setIsNarrowBoard] = useState(() =>
     typeof window !== 'undefined' && typeof window.matchMedia === 'function'
       ? window.matchMedia('(max-width: 760px)').matches
@@ -759,20 +756,16 @@ export default function WidgetBoard({ onOpenSettings }) {
         ]
           .filter(Boolean)
           .join(' ')
-        /** 网格跨度：卡片 1 格宽（150px）占 2 条列轨道（2 个图标位 + 30px 列距），4x2 占 8 条（窄屏整行）；
-         *  行跨度统一为 180px（span 18）的整数倍：单行卡与图标同为 span 18、双行卡 span 36，
-         *  所有元素严格落在同一行网格线上，图标永不压卡片半腰，图标名称与卡片标题也各归其行。 */
+        /** 网格跨度：1 图标列轨道 = 56px（与图标等大），卡片按图标单元跨列（1x1 占 1 列、2x2 占 2 列、4x2 占 4 列、8x2 占 8 列）；
+         *  行跨度统一按 86px（56px 图标/迷你卡 + 30px 标题间距）对齐：1x1 与图标同为 span 43、2x2/4x2 为 span 86、4x4 为 span 172。 */
         const isWidget = cell.kind === 'widget'
         const cardHeight = size.height
+        const cols = Math.max(1, size.cols ?? 1)
         const gridColumn = !isWidget
           ? 'span 1'
-          : isNarrowBoard
-            ? (size.cols ?? 1) >= 4
-              ? '1 / -1'
-              : (size.cols ?? 1) >= 2
-                ? 'span 4'
-                : 'span 2'
-            : `span ${Math.max(2, (size.cols ?? 1) * 2)}`
+          : isNarrowBoard && cols >= 4
+            ? '1 / -1'
+            : `span ${cols}`
         const gridRow = isWidget ? `span ${resolveCardRowSpan(cardHeight)}` : `span ${ROW_SPAN_UNIT}`
         return (
           <div
@@ -784,7 +777,9 @@ export default function WidgetBoard({ onOpenSettings }) {
               order: previewOrderMap ? previewOrderMap.get(cell.key) ?? 0 : undefined,
               gridColumn,
               gridRow,
-              height: isWidget ? (typeof cardHeight === 'number' ? `${cardHeight}px` : 'auto') : '86px',
+              height: isWidget
+                ? (typeof cardHeight === 'number' ? `${cardHeight}px` : 'auto')
+                : `${ROW_SPAN_UNIT * ROW_TRACK_HEIGHT}px`,
             }}
             draggable
             onContextMenu={(event) => openContextMenu(event, cell)}
