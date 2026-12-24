@@ -1,12 +1,23 @@
 # MEMORY
 
-> ⚠️ 历史索引（2026-12-22）：最新架构记忆见 `.workbuddy/memory/MEMORY.md` 与 `.workbuddy/memory/PROJECT_ARCHITECTURE.md`，本文件仅保留作历史参考。
+## 项目架构记忆（必读）
 
-## itab-newtab（iTab · 新标签页）
+本项目的架构约定与复用模式记录于：`.workbuddy/memory/PROJECT_ARCHITECTURE.md`
+绝对路径：`D:\project\person\itab-link\.workbuddy\memory\PROJECT_ARCHITECTURE.md`
 
-- 架构记忆: D:\project\person\itab-link\memory\PROJECT_ARCHITECTURE.md
-- 项目定位: 纯前端小组件式新标签页（9 个小组件：搜索/收藏/Dock/天气/热搜/日历/旧历/倒计时/世界时钟），React 18 + Vite 5 + antd 5，无后端无路由，配置存 localStorage 可导出同步码迁移；支持拖拽排序与右键布局。
-- 关键约定: 1) 配置只经 `store/ConfigContext.jsx` 的 useConfig（update/patchConfig）读写，业务禁直碰 localStorage 2) 新小组件三触点：`config/widgets.js` WIDGETS 登记 + `WidgetBoard.jsx` NODES 挂载 + 组件套 Widget 壳；布局尺寸/顺序/图标存 `config.layout`；面板自定义图标卡片存 `config.boardIcons`（共享 IconFormDialog 编辑，bi: 键参与拖拽） 3) 2 空格缩进/单引号/无分号，注释与 UI 中文，antd 消息只从 App.useApp() 取；弹窗主题双轨——含表单且无切换的 Modal 才包 LIGHT_MODAL_THEME（现仅小组件角标弹窗；面板图标复用 IconFormDialog 跟随主题），日期详情 / 倒计时配置弹窗跟随主题并在头部挂 ThemeSwitch 写回 config.theme
-- 复用模式入口: memory/PROJECT_ARCHITECTURE.md 第 7 章（12 条，新增小组件前必读 7.1 三触点注册制；7.11 尺寸档位适配；7.12 面板图标卡片与共享图标编辑弹窗）
-- 校验记录: 2026-12-22（第二次，覆盖 6 个功能提交：注册制重构/Dock+旧历/拖拽排序/antd 化/时钟自定义；第三次，覆盖 6bfc742 后 10 个提交：面板图标卡片/共享图标编辑弹窗/尺寸档位全面落地/收藏图标数值滑杆/书签右键菜单/设置抽屉竖排标签，规模 40→46 文件）；2026-12-22 WebDAV 云端备份（config.webdav + sync.js 三函数 + 同步页 UI；⚠️ 坚果云无 CORS 头纯浏览器不可直连，需 Alist 类 WebDAV 或扩展部署）
-- 生成时间: 2026-12-22
+**项目定位**：纯前端小组件式浏览器新标签页 itab-newtab（React 18 + Vite 5 + antd 5，可打包为 Chrome MV3 扩展）；10 个小组件（天气含多城市列表/自动定位/详情弹窗）+ 面板自定义图标卡片 + 56px 图标单元 5 尺寸（1x1/2x1/1x2/2x2/4x2）网格瀑布流多分组看板（GroupBar + FLIP 拖拽 + 分组侧边栏配置）+ 自定义搜索引擎 + 备忘录，无后端无路由，配置只存 localStorage，支持深浅色/跟随系统/主题色、JSON 导入导出 / `ITAB1-` 同步码 / WebDAV 备份。
+
+**迭代前必读**：修改代码前先读第 6 章（代码风格规范）与第 7 章（复用模式清单，先看 7.0 决策树与 7.1 禁止重复实现清单）。
+
+**三条核心约定**：
+1. 缩进 2 空格 / 单引号 / 无分号 / LF；组件文件名 PascalCase 且 `export default function Xxx`；注释与 UI 文案中文；组件样式放 `src/styles/<组件名>.css` 并在组件末尾 `import '@/styles/<组件名>.css'`（全局仅 `main.jsx` 引 `global.css` + `widgets.css`）。
+2. 用户配置只经 `src/store/ConfigContext.jsx` 的 `useConfig()`（`update` / `patchConfig` / `replaceConfig` / `resetConfig`）读写；分组内数据（`boardIcons` / `layout` / `widgets`）只经 `src/utils/groups.js` 的 `getActiveGroup` / `patchGroup` 更新当前分组；业务组件禁止直接操作 localStorage；新增旧配置迁移只加在 `prepareConfig` 管线并配 `config.meta.*` 一次性标记。
+3. 新小组件走「三触点注册制」：`src/components/widgets/XxxWidget.jsx`（套 `Widget` 壳 + 同名组件 CSS）+ `src/config/widgets.js` 的 `WIDGETS` 登记 + `WidgetBoard.jsx` 的 `NODES` 挂载，并实现 `xxxPlan(size)`（以 `size?.visual || size?.key` 分支，覆盖 5 种尺寸映射的 visual 档位）。`vite.config.js` 的 `base: './'`、别名 `@ → src` 与 `public/manifest.json` 是构建与扩展打包前提，勿改。
+
+**复用模式入口**：第 7 章共 18 条（7.2 三触点注册制 / 7.4 5 尺寸与 visual 视觉档位 / 7.5 AddIconDialog 与 boardIcons / 7.9 请求降级 / 7.12 导入导出与 WebDAV / 7.14 看板分组数据层 / 7.15 主题色与跟随系统 / 7.16 自定义搜索引擎 / 7.17 Chrome 扩展打包 / 7.18 组件级 CSS 拆分 / 7.19 网格瀑布流与 FLIP 拖拽）。
+
+**捷径**：扩展打包 `npm run build:ext`（校验 + 输出 `release/itab-newtab-chrome-v1.0.0.zip`）；主题色/深浅色一律走 `src/utils/theme.js` + `var(--accent*)`；尺寸/旧尺寸换算一律走 `src/config/widgets.js` + `src/utils/widgetSize.js`。
+
+**生成时间**：2026-12-24 16:20（全量复核重建），状态：已校验（含 1 项 ⚠️ 推断，见 9.2；基线 HEAD `91e9bad` + 已暂存 `vite.config.js`/`README.md`；`npm run build` 2026-12-24 实测通过：3096 modules，JS 1,207.70kB / gzip 389.76kB，CSS 153.69kB / gzip 25.69kB）。本轮覆盖：FLIP 拖拽 / 56px 网格瀑布流 / 5 种尺寸与 visual 视觉档位 / 19 个组件级 CSS 拆分与 `@` 别名 / `CONFIG_VERSION=3` 多阶段迁移。
+
+> 历史版本：`memory/PROJECT_ARCHITECTURE_2026-12-22.md`（2026-12-22）仅作历史记录，以本路径为准。
