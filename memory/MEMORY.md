@@ -14,10 +14,10 @@
 2. 用户配置只经 `src/store/ConfigContext.jsx` 的 `useConfig()`（`update` / `patchConfig` / `replaceConfig` / `resetConfig`）读写；分组内数据（`boardIcons` / `layout` / `widgets`）只经 `src/utils/groups.js` 的 `getActiveGroup` / `patchGroup` 更新当前分组；业务组件禁止直接操作 localStorage；新增旧配置迁移只加在 `prepareConfig` 管线并配 `config.meta.*` 一次性标记。
 3. 新小组件走「三触点注册制」：`src/components/widgets/XxxWidget.jsx`（套 `Widget` 壳 + 同名组件 CSS）+ `src/config/widgets.js` 的 `WIDGETS` 登记 + `WidgetBoard.jsx` 的 `NODES` 挂载，并实现 `xxxPlan(size)`（以 `size?.visual || size?.key` 分支，覆盖 5 种尺寸映射的 visual 档位）。`vite.config.js` 的 `base: './'`、别名 `@ → src` 与 `public/manifest.json` 是构建与扩展打包前提，勿改。
 
-**复用模式入口**：第 7 章共 18 条（7.2 三触点注册制 / 7.4 5 尺寸与 visual 视觉档位 / 7.5 AddIconDialog 与 boardIcons / 7.9 请求降级 / 7.12 导入导出与 WebDAV / 7.14 看板分组数据层 / 7.15 主题色与跟随系统 / 7.16 自定义搜索引擎 / 7.17 Chrome 扩展打包 / 7.18 组件级 CSS 拆分 / 7.19 网格瀑布流与 FLIP 拖拽）。
+**复用模式入口**：第 7 章共 21 条（7.2 三触点注册制 / 7.4 5 尺寸与 visual 视觉档位 / 7.5 AddIconDialog 与 boardIcons / 7.9 请求降级 / 7.12 导入导出与 WebDAV / 7.14 看板分组数据层 / 7.15 主题色与跟随系统 / 7.16 自定义搜索引擎 / 7.17 Chrome 扩展打包 / 7.18 组件级 CSS 拆分 / 7.19 网格瀑布流与 FLIP 拖拽 / 7.20 面板图标文件夹 / 7.21 壁纸库 / 7.22 热搜双缓存）。
 
 **捷径**：扩展打包 `npm run build:ext`（校验 + 输出 `release/itab-newtab-chrome-v1.0.0.zip`）；主题色/深浅色一律走 `src/utils/theme.js` + `var(--accent*)`；尺寸/旧尺寸换算一律走 `src/config/widgets.js` + `src/utils/widgetSize.js`；本地测试端口固定 `5179`（`vite.config.js` 的 `server.port: 5179` + `strictPort: true`，`npm run dev` 即启动 `http://localhost:5179`）；备用端口 `5178` 用 `npm run dev:5178`（`vite --port 5178`）。
 
-**生成时间**：2026-12-24 16:20（全量复核重建），状态：已校验（含 1 项 ⚠️ 推断，见 9.2；基线 HEAD `91e9bad` + 已暂存 `vite.config.js`/`README.md`；`npm run build` 2026-12-24 实测通过：3096 modules，JS 1,207.70kB / gzip 389.76kB，CSS 153.69kB / gzip 25.69kB）。本轮覆盖：FLIP 拖拽 / 56px 网格瀑布流 / 5 种尺寸与 visual 视觉档位 / 19 个组件级 CSS 拆分与 `@` 别名 / `CONFIG_VERSION=3` 多阶段迁移。
+**生成时间**：2026-12-24 18:10（增量更新，基线 HEAD `50d3c55`，覆盖 91e9bad → 50d3c55 共 10 个提交：热搜实时接口 / 壁纸库 / 面板图标文件夹 / TopBar 悬浮操作栏与自动隐藏 / 拖拽事件冒泡修复 / StrictMode 必应壁纸请求取消修复；`npm run build` 2026-12-24 实测通过：3108 modules，JS 1,280.59kB / gzip 415.59kB，CSS 194.83kB / gzip 33.59kB）。架构文档现 1026 行。
 
 > 历史版本：`memory/PROJECT_ARCHITECTURE_2026-12-22.md`（2026-12-22）仅作历史记录，以本路径为准。
