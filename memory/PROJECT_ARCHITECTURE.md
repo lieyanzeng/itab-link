@@ -14,7 +14,7 @@
 ```powershell
 cd D:\project\person\itab-link
 npm install
-npm run dev       # http://localhost:5178（server.host=0.0.0.0，不自动开浏览器）
+npm run dev       # http://localhost:5179（server.host=0.0.0.0、port=5179、strictPort=true，不自动开浏览器）
 npm run build     # 产物在 dist/ — 2026-12-24 实测通过（vite 5.4.21，3096 modules，10.37s；CSS 153.69kB / gzip 25.69kB，JS 1,207.70kB / gzip 389.76kB；Vite 有 >500kB 警告）
 npm run build:ext # Chrome 扩展打包：vite build → 校验 dist → release/itab-newtab-chrome-v1.0.0.zip（--skip-build 可跳过构建）
 npm run preview   # http://localhost:4173
@@ -814,7 +814,7 @@ MemoWidget（按 size.visual/size.key → memoPlan(size)：tile/bar/list/split �
 ```powershell
 cd D:\project\person\itab-link
 npm run build    # 2026-12-24 实测通过（vite 5.4.21，3096 modules，10.37s）；无 lint/test 可跑
-npm run dev      # 本地启动后确认 http://127.0.0.1:5178/ 可访问
+npm run dev      # 本地启动后确认 http://127.0.0.1:5179/ 可访问
 node scripts/pack-extension.mjs --skip-build   # 扩展校验 + 打包（会改写 release/ 下 zip，必要时还原）
 ```
 
