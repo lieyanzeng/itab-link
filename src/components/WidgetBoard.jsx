@@ -77,7 +77,7 @@ const SWAP_MIN_INTERVAL = 80
 const SWAP_MIN_MOVE = 8
 /** 看板网格行轨道高度（px）：行跨度以 2px 为一档 */
 const ROW_TRACK_HEIGHT = 2
-/** 基础行跨度（span 单位）：56px 图标 / 1x1 迷你卡 + 30px 标题间距 = 86px；2x2 与双行卡均按它的整数倍对齐 */
+/** 基础行跨度（span 单位）：56px 图标 / 1x1 / 2x1 横条卡 + 30px 标题间距 = 86px；1x2 / 2x2 / 4x2 均按它的整数倍对齐 */
 const ROW_SPAN_UNIT = (BOOKMARK_ICON_SIZE + ROW_GAP) / ROW_TRACK_HEIGHT
 
 /** 小组件 grid-row 跨度：卡片高度 + 30px 标题区间，统一按图标行网格对齐 */
@@ -752,13 +752,13 @@ export default function WidgetBoard({ onOpenSettings }) {
           'widget-slot',
           cell.className,
           cell.kind === 'widget' ? 'is-widget-cell' : '',
-          cell.kind === 'widget' && size.key === '1x1' ? 'is-mini-cell' : '',
+          cell.kind === 'widget' && (size.cols ?? 1) <= 1 ? 'is-narrow-cell' : '',
           dragState,
         ]
           .filter(Boolean)
           .join(' ')
-        /** 网格跨度：1 图标列轨道 = 56px（与图标等大），卡片按图标单元跨列（1x1 占 1 列、2x2 占 2 列、4x2 占 4 列、8x2 占 8 列）；
-         *  行跨度统一按 86px（56px 图标/迷你卡 + 30px 标题间距）对齐：1x1 与图标同为 span 43、2x2/4x2 为 span 86、4x4 为 span 172。 */
+        /** 网格跨度：1 图标列轨道 = 56px（与图标等大），卡片按图标单元跨列（1x1 占 1 列、2x1 占 2 列、1x2 占 1 列、2x2 占 2 列、4x2 占 4 列）；
+         *  行跨度统一按 86px（56px 图标/1x1/2x1 卡 + 30px 标题间距）对齐：1x1/2x1 与图标同为 span 43（86px）、1x2/2x2/4x2 为 span 86（172px）。 */
         const isWidget = cell.kind === 'widget'
         const cardHeight = size.height
         const cols = Math.max(1, size.cols ?? 1)

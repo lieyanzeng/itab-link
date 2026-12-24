@@ -6,16 +6,15 @@
 import { normalizeWidgetSizeKey, WIDGET_SIZES } from '../config/widgets'
 
 /**
- * 空间档位（对应新卡片单元尺寸）：1x1 迷你卡用 xs，2x2 / 2x4 用 sm，4x2 / 4x4 用 md，8x2 宽卡用 lg。
- * 尺寸 key 只会是 WIDGET_SIZES 里的合法预设之一（旧 key 已在配置迁移 / resolveWidgetSize 内归一化）。
+ * 空间档位（对应新卡片单元尺寸）：1x1 / 2x1 / 1x2 迷你卡用 xs，2x2 用 sm，4x2 用 md。
+ * 尺寸 key 只会是 WIDGET_SIZES 里的 5 种合法预设之一（旧 key 已在配置迁移 / resolveWidgetSize 内归一化）。
  */
 export const SIZE_TIERS = {
   '1x1': 'xs',
+  '2x1': 'xs',
+  '1x2': 'xs',
   '2x2': 'sm',
   '4x2': 'md',
-  '2x4': 'sm',
-  '4x4': 'md',
-  '8x2': 'lg',
 }
 
 /**
@@ -24,10 +23,10 @@ export const SIZE_TIERS = {
 function fallbackPresetKey(fallback = {}) {
   const cols = fallback.cols ?? 1
   const height = fallback.height ?? 56
-  if (cols >= 8) return '8x2'
-  if (cols >= 4) return height >= 280 ? '4x4' : '4x2'
-  if (height >= 280) return '2x4'
-  if (cols >= 2) return '2x2'
+  if (cols >= 4) return '4x2'
+  if (cols <= 1 && height >= 100) return '1x2'
+  if (cols >= 2 && height >= 100) return '2x2'
+  if (cols >= 2) return '2x1'
   return '1x1'
 }
 

@@ -11,18 +11,19 @@ const LEGACY_ACTIVE_ID = 'city-active'
 const LOCATION_ID = 'my-location'
 
 /**
- * 布局 → 内容计划（1x1 = 56×56 图标大小迷你卡，2x2 = 142×142 方卡，4x2 = 314×142 宽卡，4x4 = 314×314 大方卡）：
- * 1x1 迷你卡只保留温度，2x2 方卡展示城市 + 温度 + 天气状况 + 高低温，
- * 4x2 宽卡补三天横排预报，4x4 大方卡补四天预报，8x2 宽卡展示完整六天预报。
+ * 布局 → 内容计划（1x1 = 56×56 图标大小迷你卡，2x1 = 142×56 横条卡，1x2 = 56×142 竖条卡，
+ * 2x2 = 142×142 方卡，4x2 = 314×142 宽卡）：
+ * 1x1 只保留温度，2x1 横排城市/温度/天气，1x2 竖排城市/温度/天气，
+ * 2x2 展示城市 + 温度 + 天气状况 + 高低温，4x2 补三天横排预报。
  */
 function weatherPlan(size) {
   const key = size?.visual || size?.key || ''
-  const base = { title: false, cityBtn: false, city: true, text: true, range: true, region: true, days: 6, stack: false, narrow: false, iconSize: 22, skeletonRows: 3, mini: false }
+  const base = { title: false, cityBtn: false, city: true, text: true, range: true, region: true, days: 6, stack: false, narrow: false, iconSize: 22, skeletonRows: 3, mini: false, bar: false, column: false }
   if (key === 'mini') return { ...base, city: false, text: false, range: false, region: false, days: 0, iconSize: 0, skeletonRows: 0, mini: true }
+  if (key === 'bar') return { ...base, range: false, region: false, days: 0, iconSize: 16, skeletonRows: 1, bar: true }
+  if (key === 'column') return { ...base, range: false, region: false, days: 0, stack: true, narrow: true, iconSize: 16, skeletonRows: 1, column: true }
   if (key === '1x1') return { ...base, region: false, days: 0, iconSize: 20, skeletonRows: 2 }
   if (key === '2x1') return { ...base, region: false, days: 3, iconSize: 20, skeletonRows: 2 }
-  if (key === '1x2') return { ...base, region: false, days: 4, stack: true, narrow: true, iconSize: 20 }
-  if (key === '2x2') return { ...base, region: false, days: 4, iconSize: 20 }
   return { ...base, iconSize: 24 }
 }
 
@@ -390,7 +391,7 @@ export default function WeatherWidget({ delay, size }) {
         size={size}
         onClick={() => setDetailOpen(true)}
       >
-        {loading && !data && !plan.mini ? (
+        {loading && !data && !plan.mini && !plan.bar && !plan.column ? (
           <div className="weather-loading">
             <Skeleton active paragraph={{ rows: plan.skeletonRows }} title={false} />
           </div>

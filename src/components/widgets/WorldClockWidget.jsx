@@ -25,15 +25,14 @@ function offsetIn(zone, date = new Date()) {
   return parts.find((part) => part.type === 'timeZoneName')?.value?.replace('GMT', 'UTC') || ''
 }
 
-/** 布局 → 内容计划：1x1 迷你卡只显示一个时间；其余按卡片可容纳的行列数决定城市数量、列数与副信息显隐 */
+/** 布局 → 内容计划：1x1 只显示一个时间；2x1 横排 2 城、1x2 竖排 2 城；2x2 展示 2×2 城市宫格；4x2 展示四城横向一排 */
 function worldPlan(size) {
   const key = size?.visual || size?.key || ''
-  const base = { cities: 4, city: true, offset: false, day: false, title: false, hint: false, columns: 2, mini: false }
+  const base = { cities: 4, city: true, offset: false, day: false, title: false, hint: false, columns: 2, mini: false, bar: false, column: false }
   if (key === 'mini') return { ...base, cities: 1, columns: 1, city: false, offset: false, day: false, mini: true }
-  /** 2x1 = 330×150 宽卡：四城横向一排 */
+  if (key === 'bar') return { ...base, cities: 2, columns: 2, offset: false, day: false, bar: true }
+  if (key === 'column') return { ...base, cities: 2, columns: 1, offset: false, day: false, column: true }
   if (key === '2x1') return { ...base, columns: 4 }
-  if (key === '1x2') return { ...base, cities: 4, columns: 1, offset: true, day: true }
-  if (key === '4x2' || key === '8x2') return { ...base, columns: 4, offset: true }
   return base
 }
 

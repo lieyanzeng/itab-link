@@ -25,14 +25,13 @@ const spanSize = (cols, rows) => ({
   height: rows * CELL_HEIGHT + (rows - 1) * CELL_GAP,
 })
 
-/** 右键菜单可选的布局尺寸：1x1 与图标等大，其余按图标单元成倍扩展 */
+/** 右键菜单可选的布局尺寸（仅这 5 种）：1x1 / 2x1 / 1x2 / 2x2 / 4x2，1x1 与图标等大 */
 export const WIDGET_SIZES = [
   { key: '1x1', label: '1x1', visual: 'mini', ...spanSize(1, 1) },
+  { key: '2x1', label: '2x1', visual: 'bar', ...spanSize(2, 1) },
+  { key: '1x2', label: '1x2', visual: 'column', ...spanSize(1, 2) },
   { key: '2x2', label: '2x2', visual: '1x1', ...spanSize(2, 2) },
   { key: '4x2', label: '4x2', visual: '2x1', ...spanSize(4, 2) },
-  { key: '2x4', label: '2x4', visual: '1x2', ...spanSize(2, 4) },
-  { key: '4x4', label: '4x4', visual: '2x2', ...spanSize(4, 4) },
-  { key: '8x2', label: '8x2', visual: '4x2', ...spanSize(8, 2) },
 ]
 
 export const WIDGET_SIZE_KEYS = new Set(WIDGET_SIZES.map((item) => item.key))
@@ -42,23 +41,32 @@ const LEGACY_SIZE_ALIASES = {
   2: '4x2',
   4: '4x2',
   full: '4x2',
-  '2x3': '4x4',
-  '4x3': '8x2',
-  '6x3': '8x2',
+  '2x3': '4x2',
+  '4x3': '4x2',
+  '6x3': '4x2',
+  /** 上一版 6 档尺寸（2x4 / 4x4 / 8x2）收敛到 5 种合法尺寸 */
+  '2x4': '1x2',
+  '4x4': '4x2',
+  '8x2': '4x2',
 }
 
 /**
  * 旧版尺寸（1 格 = 150px）→ 图标单元尺寸（1 格 = 56px）：
- * 旧 1x1 方卡（150×150）= 新 2x2，旧 2x1 宽卡（330×150）= 新 4x2，旧 2x2 大方卡（330×330）= 新 4x4。
+ * 旧 1x1 方卡（150×150）= 新 2x2，旧 2x1 宽卡（330×150）= 新 4x2，旧 2x2 大方卡（330×330）收敛为新 4x2。
  * 仅用于旧配置一次性迁移，避免把新格式的 1x1（56×56）误映射成 2x2。
  */
 export const LEGACY_TO_ICON_SIZE = {
   '1x1': '2x2',
   '2x1': '4x2',
-  '1x2': '2x4',
-  '2x2': '4x4',
-  '4x2': '8x2',
-  ...LEGACY_SIZE_ALIASES,
+  '1x2': '1x2',
+  '2x2': '4x2',
+  '4x2': '4x2',
+  2: '4x2',
+  4: '4x2',
+  full: '4x2',
+  '2x3': '4x2',
+  '4x3': '4x2',
+  '6x3': '4x2',
 }
 
 /** 把任意历史尺寸 key 归一化为 5 种合法 key 之一；无法识别时返回 null 交由调用方兜底 */
@@ -76,13 +84,13 @@ export const WIDGET_CATEGORIES = ['全部', '效率', '工具', '生活', '资�
  * category / emoji / hue 仅用于「添加图标」弹窗里的小组件卡片展示（分类筛选与预览配色）。
  */
 export const WIDGETS = [
-  { key: 'weather', name: '天气预报', desc: '实时天气、最高最低温与未来六天趋势', className: 'w-weather', layout: '4x4', size: { cols: 4, height: 314 }, category: '生活', emoji: '🌤️', hue: 205 },
+  { key: 'weather', name: '天气预报', desc: '实时天气、最高最低温与未来六天趋势', className: 'w-weather', layout: '4x2', size: { cols: 4, height: 142 }, category: '生活', emoji: '🌤️', hue: 205 },
   { key: 'hot', name: '热搜榜', desc: '微信 / 抖音 / 微博 / 百度 / 知乎 热榜聚合', className: 'w-hot', layout: '4x2', size: { cols: 4, height: 142 }, category: '资讯', emoji: '🔥', hue: 14 },
   { key: 'countdown', name: '下班倒计时', desc: '下班倒计时、发薪日、节气与今日收入', className: 'w-countdown', layout: '4x2', size: { cols: 4, height: 142 }, category: '效率', emoji: '⏳', hue: 32 },
   { key: 'almanac', name: '旧历', desc: '公历日期、周次与农历日期', className: 'w-almanac', layout: '2x2', size: { cols: 2, height: 142 }, category: '生活', emoji: '📅', hue: 4 },
   { key: 'dock', name: '图标 Dock', desc: '书签管理、分类文件夹、云端与固定站点', className: 'w-dock', layout: '2x2', size: { cols: 2, height: 142 }, category: '工具', emoji: '🧩', hue: 262 },
   { key: 'bookmarks', name: '网页收藏', desc: '收藏常用网站，支持自定义图标与分类管理', className: 'w-bookmarks', layout: '2x2', size: { cols: 2, height: 142 }, category: '效率', emoji: '📚', hue: 222 },
-  { key: 'calendar', name: '日历', desc: '月历视图与当日信息', className: 'w-calendar', layout: '4x4', size: { cols: 4, height: 314 }, category: '效率', emoji: '🗓️', hue: 152 },
+  { key: 'calendar', name: '日历', desc: '月历视图与当日信息', className: 'w-calendar', layout: '4x2', size: { cols: 4, height: 142 }, category: '效率', emoji: '🗓️', hue: 152 },
   { key: 'memo', name: '备忘录', desc: '随手记录灵感与待办，支持搜索、新建与编辑', className: 'w-memo', layout: '2x2', size: { cols: 2, height: 142 }, category: '效率', emoji: '📝', hue: 38 },
   { key: 'quick', name: '快捷操作', desc: '极简模式、壁纸与配置导入导出', className: 'w-quick', layout: '2x2', size: { cols: 2, height: 142 }, category: '工具', emoji: '⚡', hue: 48 },
   { key: 'world', name: '世界时钟', desc: '四座城市时区实时对照', className: 'w-world', layout: '2x2', size: { cols: 2, height: 142 }, category: '工具', emoji: '🌍', hue: 190 },

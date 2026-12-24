@@ -7,17 +7,17 @@ import { dayLabel } from '../../services/almanac'
 import { WEEK_SHORT, WEEK_TEXT } from '../../utils/format'
 
 /**
- * 布局 → 视图（1x1 = 56×56 图标大小迷你卡，2x2 = 142×142 方卡，4x2 = 314×142 宽卡，4x4 = 314×314 大方卡）：
- * 4x4 / 8x2 放得下月历；2x4 用纵向周视图；2x2 与 4x2 只留「今天」，
- * 1x1 迷你卡仅显示日期数字。
+ * 布局 → 视图（1x1 = 56×56 图标大小迷你卡，2x1 = 142×56 横条卡，1x2 = 56×142 竖条卡，
+ * 2x2 = 142×142 方卡，4x2 = 314×142 宽卡）：
+ * 1x1 仅显示日期数字，2x1 横排日期与年月/星期，1x2 竖排日期/年月/星期/农历，
+ * 2x2 / 4x2 展示今日日期、年月、星期与农历。
  */
 function calendarPlan(size) {
   const key = size?.visual || size?.key || ''
   if (key === 'mini') return { view: 'today', title: false, meta: false, sub: false, mini: true }
-  if (key === '2x2' || key === '4x2' || key === '8x2') return { view: 'month', title: true }
-  if (key === '1x1') return { view: 'today', title: false, meta: true, sub: true }
-  if (key === '2x1') return { view: 'today', title: false, meta: true, sub: true }
-  if (key === '1x2') return { view: 'week', orient: 'list', title: false, sub: true }
+  if (key === 'bar') return { view: 'today', title: false, meta: true, sub: false, bar: true }
+  if (key === 'column') return { view: 'today', title: false, meta: true, sub: true, column: true }
+  if (key === '1x1' || key === '2x1') return { view: 'today', title: false, meta: true, sub: true }
   return { view: 'week', orient: 'strip', title: false, sub: true }
 }
 

@@ -8,19 +8,19 @@ import { emit } from '../../utils/events'
 import { getActiveGroup } from '../../utils/groups'
 
 /**
- * 布局 → 内容计划（1x1 = 56×56 图标大小迷你卡，2x2 = 142×142 方卡，4x2 = 314×142 宽卡）：
- * 1x1 迷你卡只显示一个文件夹图标；2x2 方卡仿参考「文件夹」展示 2×2 宫格（文件夹 + 固定站点 + 添加入口）；
- * 4x2 宽卡展示两行紧凑无名称图标；更大尺寸保留完整 Dock。
+ * 布局 → 内容计划（1x1 = 56×56 图标大小迷你卡，2x1 = 142×56 横条卡，1x2 = 56×142 竖条卡，
+ * 2x2 = 142×142 方卡，4x2 = 314×142 宽卡）：
+ * 1x1 只显示一个文件夹图标；2x1 横排 3 个图标、1x2 竖排 2 个图标；
+ * 2x2 仿参考「文件夹」展示 2×2 宫格（文件夹 + 固定站点 + 添加入口）；4x2 展示两行紧凑无名称图标。
  */
 function dockPlan(size) {
   const key = size?.visual || size?.key || ''
-  const base = { names: true, manage: true, folders: 99, cloud: true, pinned: 99, addFirst: false, add: true, mini: false }
+  const base = { names: true, manage: true, folders: 99, cloud: true, pinned: 99, addFirst: false, add: true, mini: false, bar: false, column: false }
   if (key === 'mini') return { names: false, manage: false, folders: 1, cloud: false, pinned: 0, addFirst: false, add: false, mini: true }
+  if (key === 'bar') return { names: false, manage: false, folders: 1, cloud: false, pinned: 2, addFirst: false, add: false, bar: true }
+  if (key === 'column') return { names: false, manage: false, folders: 1, cloud: false, pinned: 1, addFirst: false, add: false, column: true }
   if (key === '1x1') return { names: true, manage: false, folders: 1, cloud: false, pinned: 2, addFirst: false }
   if (key === '2x1') return { names: false, manage: false, folders: 2, cloud: false, pinned: 4, addFirst: false }
-  if (key === '1x2') return { ...base, names: false, folders: 2, cloud: false, pinned: 1 }
-  if (key === '2x2') return { ...base, manage: false, folders: 2, cloud: false, pinned: 2 }
-  if (key === '4x2') return { ...base, folders: 4, pinned: 8 }
   return base
 }
 

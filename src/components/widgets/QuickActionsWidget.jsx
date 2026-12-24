@@ -6,16 +6,18 @@ import Widget from '../Widget'
 import { useConfig } from '../../store/ConfigContext'
 import { downloadConfig, readConfigFile } from '../../utils/sync'
 
-/** 布局 → 内容计划：按卡片可容纳的行列数决定标题、按钮数量、列数与说明文字 */
+/** 布局 → 内容计划（1x1 = 56×56 图标大小迷你卡，2x1 = 142×56 横条卡，1x2 = 56×142 竖条卡，2x2 = 142×142 方卡，4x2 = 314×142 宽卡） */
 function quickPlan(size) {
   const key = size?.visual || size?.key || ''
-  const base = { title: false, hint: false, foot: false, buttons: 4, columns: 2, desc: false, text: true, mini: false }
+  const base = { title: false, hint: false, foot: false, buttons: 4, columns: 2, desc: false, text: true, mini: false, bar: false, column: false }
   /** 1x1 = 56×56 图标大小迷你卡：只显示第一个操作图标 */
   if (key === 'mini') return { ...base, buttons: 1, columns: 1, text: false, mini: true }
+  /** 2x1 = 142×56 横条卡：横排 2 个图标 */
+  if (key === 'bar') return { ...base, buttons: 2, columns: 2, text: false, bar: true }
+  /** 1x2 = 56×142 竖条卡：竖排 2 个图标 */
+  if (key === 'column') return { ...base, buttons: 2, columns: 1, text: false, column: true }
   /** 2x2 = 142×142 方卡：2×2 图标在上文字在下（对齐参考「媒体工具箱」宫格卡） */
   if (key === '1x1' || key === '2x1') return base
-  if (key === '1x2') return { ...base, buttons: 6, columns: 2 }
-  if (key === '2x2') return { ...base, buttons: 6, columns: 3 }
   return { ...base, buttons: 8, columns: 4, text: true, desc: true }
 }
 

@@ -4081,8 +4081,8 @@ body[data-theme='light'] .cd-config {
 
 .wcm-layout-grid {
   display: grid;
-  /* 布局尺寸 6 种（1x1 / 2x2 / 4x2 / 2x4 / 4x4 / 8x2），3 列两排整齐展示 */
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* 布局尺寸仅 5 种（1x1 / 2x1 / 1x2 / 2x2 / 4x2），一排整齐展示 */
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 6px;
 }
 
@@ -8163,8 +8163,8 @@ body[data-theme='dark'] .ad-w-preview-line {
 }
 
 /* ============ 1x1 迷你卡（56×56，与图标等大） ============ */
-/* 迷你卡下方标题列宽仅 56px，字号收紧到 11px 让 5 个汉字也能完整显示 */
-.widget-slot.is-mini-cell .widget-caption {
+/* 1x1 迷你卡与 1x2 竖条卡列宽仅 56px，字号收紧到 11px 让 5 个汉字也能完整显示 */
+.widget-slot.is-narrow-cell .widget-caption {
   font-size: 11px;
   letter-spacing: 0;
 }
@@ -8381,4 +8381,537 @@ body[data-theme='dark'] .ad-w-preview-line {
   font-size: 11px;
   line-height: 1;
   letter-spacing: 0;
+}
+
+/* ============ 2x1 横条卡（142×56）与 1x2 竖条卡（56×142） ============ */
+.widget.is-bar {
+  gap: 0;
+  padding: 8px 10px;
+  border-radius: 16px;
+}
+
+.widget.is-column {
+  gap: 0;
+  padding: 8px;
+  border-radius: 16px;
+}
+
+.widget.is-bar .widget-body,
+.widget.is-column .widget-body {
+  gap: 0;
+}
+
+/* 天气：2x1 横排城市/温度/天气；1x2 竖排城市/温度/天气 */
+.weather-widget.is-bar .weather-now {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+}
+
+.weather-widget.is-bar .weather-head {
+  flex: none;
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: 4px;
+  width: auto;
+}
+
+.weather-widget.is-bar .weather-city {
+  font-size: 10px;
+}
+
+.weather-widget.is-bar .weather-temp {
+  margin-top: 0;
+  font-size: 22px;
+}
+
+.weather-widget.is-bar .weather-temp span {
+  font-size: 11px;
+}
+
+.weather-widget.is-bar .weather-meta {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: auto;
+  text-align: right;
+}
+
+.weather-widget.is-bar .weather-text {
+  gap: 3px;
+  font-size: 10.5px;
+}
+
+.weather-widget.is-column {
+  padding: 8px 4px;
+}
+
+.weather-widget.is-column .weather-now {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+}
+
+.weather-widget.is-column .weather-head {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  width: 100%;
+}
+
+.weather-widget.is-column .weather-city {
+  font-size: 10px;
+}
+
+.weather-widget.is-column .weather-temp {
+  margin-top: 0;
+  font-size: 20px;
+}
+
+.weather-widget.is-column .weather-temp span {
+  font-size: 10px;
+}
+
+.weather-widget.is-column .weather-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  text-align: center;
+}
+
+.weather-widget.is-column .weather-text {
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 10px;
+}
+
+/* 热搜榜：2x1 两条榜单；1x2 五条单列榜单 */
+.hot-widget.is-bar {
+  padding: 6px 8px;
+}
+
+.hot-widget.is-bar .hot-list,
+.hot-widget.is-column .hot-list {
+  gap: 0;
+}
+
+.hot-widget.is-bar .hot-item a {
+  gap: 4px;
+  padding: 2px;
+}
+
+.hot-widget.is-bar .hot-rank {
+  width: 12px;
+  font-size: 10px;
+}
+
+.hot-widget.is-bar .hot-title {
+  font-size: 10.5px;
+  line-height: 17px;
+}
+
+.hot-widget.is-column {
+  padding: 6px 5px;
+}
+
+.hot-widget.is-column .hot-item a {
+  gap: 0;
+  padding: 2px 1px;
+}
+
+.hot-widget.is-column .hot-title {
+  font-size: 10px;
+  line-height: 18px;
+}
+
+/* 下班倒计时：2x1 标题 + 时分横排；1x2 标题 + 时分竖排 */
+.countdown-widget.is-bar .widget-body {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+}
+
+.countdown-widget.is-bar .cd-main {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+}
+
+.countdown-widget.is-bar .cd-label {
+  font-size: 10px;
+  letter-spacing: 0;
+}
+
+.countdown-widget.is-bar .cd-value {
+  gap: 0;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.countdown-widget.is-bar .cd-value em {
+  font-size: 12px;
+}
+
+.countdown-widget.is-column .widget-body {
+  justify-content: center;
+}
+
+.countdown-widget.is-column .cd-main {
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+}
+
+.countdown-widget.is-column .cd-label {
+  font-size: 10px;
+  letter-spacing: 0;
+}
+
+.countdown-widget.is-column .cd-value {
+  gap: 0;
+  font-size: 13px;
+  line-height: 1;
+}
+
+.countdown-widget.is-column .cd-value em {
+  font-size: 10px;
+}
+
+/* 旧历：2x1 日期 + 农历横排；1x2 竖排 */
+.almanac-widget.is-bar .alm-body {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0;
+}
+
+.almanac-widget.is-bar .alm-day {
+  font-size: 22px;
+}
+
+.almanac-widget.is-bar .alm-lunar {
+  font-size: 10px;
+}
+
+.almanac-widget.is-column .alm-body {
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 0;
+}
+
+.almanac-widget.is-column .alm-day {
+  font-size: 24px;
+}
+
+.almanac-widget.is-column .alm-lunar {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 10px;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 日历：2x1 日期 + 年月横排；1x2 日期 / 年月 / 农历竖排 */
+.calendar-widget.is-bar .cal-today {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.calendar-widget.is-bar .cal-today-day {
+  font-size: 22px;
+}
+
+.calendar-widget.is-bar .cal-today-meta {
+  flex-direction: column;
+  gap: 1px;
+  font-size: 9px;
+  text-align: left;
+}
+
+.calendar-widget.is-column .cal-today {
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+
+.calendar-widget.is-column .cal-today-day {
+  font-size: 22px;
+}
+
+.calendar-widget.is-column .cal-today-meta {
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  font-size: 9px;
+}
+
+.calendar-widget.is-column .cal-today-sub {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 9.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 图标 Dock：2x1 横排 3 图标；1x2 竖排 2 图标 */
+.dock-widget.is-bar,
+.dock-widget.is-column {
+  padding: 8px;
+}
+
+.dock-widget.is-bar .dock-row {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0;
+  overflow: hidden;
+}
+
+.dock-widget.is-column .dock-row {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0;
+  overflow: hidden;
+}
+
+.dock-widget.is-bar .dock-item,
+.dock-widget.is-column .dock-item {
+  width: auto;
+  gap: 0;
+}
+
+.dock-widget.is-bar .dock-icon,
+.dock-widget.is-bar .dock-site,
+.dock-widget.is-column .dock-icon,
+.dock-widget.is-column .dock-site {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+}
+
+.dock-widget.is-bar .dock-site,
+.dock-widget.is-column .dock-site {
+  --bm-size: 36px;
+  --bm-radius: 10px;
+}
+
+.dock-widget.is-bar .dock-icon.is-folder,
+.dock-widget.is-column .dock-icon.is-folder {
+  gap: 2px;
+  padding: 6px;
+  --bm-size: 10px;
+  --bm-radius: 3px;
+}
+
+/* 网页收藏：2x1 横排 3 图标；1x2 竖排 2 图标 */
+.bookmarks-widget.is-bar {
+  padding: 8px 10px;
+}
+
+.bookmarks-widget.is-bar .widget-body,
+.bookmarks-widget.is-column .widget-body {
+  justify-content: center;
+}
+
+.bookmarks-widget.is-bar .bm-grid {
+  grid-template-columns: repeat(3, 1fr) !important;
+  justify-items: center;
+  align-content: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.bookmarks-widget.is-column .bm-grid {
+  grid-template-columns: 1fr !important;
+  justify-items: center;
+  align-content: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.bookmarks-widget.is-bar .bm-item,
+.bookmarks-widget.is-column .bm-item {
+  width: auto;
+  gap: 0;
+  padding: 0;
+  border-radius: 10px;
+}
+
+/* 备忘录：2x1 单条摘要；1x2 图标 + 标题 */
+.memo-widget.is-bar {
+  padding: 8px 10px;
+}
+
+.memo-widget.is-bar .widget-body {
+  justify-content: center;
+}
+
+.memo-widget.is-bar .memo-bar {
+  gap: 7px;
+}
+
+.memo-widget.is-bar .memo-badge {
+  width: 24px;
+  height: 24px;
+  font-size: 12px;
+}
+
+.memo-widget.is-bar .memo-bar-text strong {
+  font-size: 11px;
+}
+
+.memo-widget.is-bar .memo-bar-text em {
+  font-size: 9.5px;
+}
+
+.memo-widget.is-column .memo-tile {
+  gap: 6px;
+  padding: 0 4px;
+}
+
+.memo-widget.is-column .memo-badge {
+  width: 26px;
+  height: 26px;
+  font-size: 13px;
+}
+
+.memo-widget.is-column .memo-tile-title {
+  font-size: 10px;
+  line-height: 1.3;
+}
+
+/* 快捷操作：2x1 横排 2 图标；1x2 竖排 2 图标 */
+.quick-widget.is-bar {
+  padding: 8px 10px;
+}
+
+.quick-widget.is-column {
+  padding: 8px;
+}
+
+.quick-widget.is-bar .widget-body,
+.quick-widget.is-column .widget-body {
+  justify-content: center;
+}
+
+.quick-widget.is-bar .quick-grid,
+.quick-widget.is-column .quick-grid {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 8px;
+  overflow: hidden;
+}
+
+.quick-widget.is-bar .quick-btn,
+.quick-widget.is-column .quick-btn {
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 0;
+  background: transparent;
+}
+
+.quick-widget.is-bar .quick-btn:hover,
+.quick-widget.is-column .quick-btn:hover {
+  transform: none;
+}
+
+.quick-widget.is-bar .quick-icon,
+.quick-widget.is-column .quick-icon {
+  width: 28px;
+  height: 28px;
+  font-size: 13px;
+}
+
+/* 世界时钟：2x1 横排 2 城；1x2 竖排 2 城 */
+.world-widget.is-bar {
+  padding: 8px 6px;
+}
+
+.world-widget.is-column {
+  padding: 8px 4px;
+}
+
+.world-widget.is-bar .widget-body,
+.world-widget.is-column .widget-body {
+  justify-content: center;
+}
+
+.world-widget.is-bar .world-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  align-content: center;
+}
+
+.world-widget.is-column .world-grid {
+  grid-template-columns: 1fr;
+  gap: 6px;
+  align-content: center;
+}
+
+.world-widget.is-bar .world-item,
+.world-widget.is-column .world-item {
+  align-items: center;
+  gap: 0;
+  padding: 3px 2px;
+  border-radius: 8px;
+}
+
+.world-widget.is-bar .world-city,
+.world-widget.is-column .world-city {
+  justify-content: center;
+  font-size: 9px;
+}
+
+.world-widget.is-bar .world-time {
+  font-size: 12px;
+}
+
+.world-widget.is-column .world-time {
+  font-size: 13px;
+}
+
+/* 2x2 方卡（142×142）比旧 150 方卡略矮：旧历收紧内边距与字号，避免农历行被裁切 */
+.almanac-widget.is-1x1 .alm-band {
+  padding: 5px 8px;
+  font-size: 12px;
+}
+
+.almanac-widget.is-1x1 .alm-body {
+  gap: 3px;
+  padding: 4px 6px 6px;
+}
+
+.almanac-widget.is-1x1 .alm-day {
+  font-size: 42px;
+}
+
+.almanac-widget.is-1x1 .alm-lunar {
+  font-size: 11px;
 }

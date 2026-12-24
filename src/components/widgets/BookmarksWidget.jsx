@@ -9,18 +9,20 @@ import { useConfig } from '../../store/ConfigContext'
 import { BOOKMARK_ICON_SIZE, resolveBookmarkRadius } from '../../config/defaults'
 import { on } from '../../utils/events'
 
-/** 布局 → 内容计划：按卡片可容纳的行列数决定标题、分类、图标列数与条目上限 */
+/** 布局 → 内容计划（1x1 = 56×56 图标大小迷你卡，2x1 = 142×56 横条卡，1x2 = 56×142 竖条卡，2x2 = 142×142 方卡，4x2 = 314×142 宽卡） */
 function bookmarkPlan(size) {
   const key = size?.visual || size?.key || ''
-  const base = { title: false, count: false, add: false, chips: false, columns: 3, items: 6, names: true, iconSize: 34, chipLimit: 99, mini: false }
+  const base = { title: false, count: false, add: false, chips: false, columns: 3, items: 6, names: true, iconSize: 34, chipLimit: 99, mini: false, bar: false, column: false }
   /** 1x1 = 56×56 图标大小迷你卡：只显示第一个收藏图标 */
   if (key === 'mini') return { ...base, columns: 1, items: 1, names: false, iconSize: 40, mini: true }
+  /** 2x1 = 142×56 横条卡：横排 3 个图标 */
+  if (key === 'bar') return { ...base, columns: 3, items: 3, names: false, iconSize: 36, bar: true }
+  /** 1x2 = 56×142 竖条卡：竖排 2 个图标 */
+  if (key === 'column') return { ...base, columns: 1, items: 2, names: false, iconSize: 40, column: true }
   /** 2x2 = 142×142 方卡：纯 3×2 图标宫格（名称在卡片下方，内部留给图标） */
   if (key === '1x1') return base
   /** 4x2 = 314×142 宽卡：一行 6 个图标 */
   if (key === '2x1') return { ...base, columns: 6, items: 6, iconSize: 40, names: false }
-  if (key === '1x2') return { ...base, columns: 2, items: 8, iconSize: 36 }
-  if (key === '2x2') return { ...base, columns: 4, items: 8, iconSize: 38 }
   return { ...base, count: true, add: true, chips: true, columns: 6, items: 12, iconSize: 40 }
 }
 
