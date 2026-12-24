@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { App, Skeleton } from 'antd'
+import { EnvironmentOutlined } from '@ant-design/icons'
 import Widget from '../Widget'
 import WeatherIcon from '../WeatherIcon'
 import WeatherDetailModal from '../WeatherDetailModal'
@@ -15,15 +16,16 @@ const LOCATION_ID = 'my-location'
  * 布局 → 内容计划（1x1 = 56×56 图标大小迷你卡，2x1 = 142×56 横条卡，1x2 = 56×142 竖条卡，
  * 2x2 = 142×142 方卡，4x2 = 314×142 宽卡）：
  * 1x1 只保留温度，2x1 横排城市/温度/天气，1x2 竖排城市/温度/天气，
- * 2x2 展示城市 + 温度 + 天气状况 + 高低温，4x2 补三天横排预报。
+ * 2x2 为蓝色渐变方卡（square）：顶部城市 + 定位图标与天气状况，中部大号温度与天气图标，底部 AQI 与高低温，
+ * 4x2 展示城市 + 温度 + 天气状况 + 高低温 + 三天横排预报。
  */
 function weatherPlan(size) {
   const key = size?.visual || size?.key || ''
-  const base = { title: false, cityBtn: false, city: true, text: true, range: true, region: true, days: 6, stack: false, narrow: false, iconSize: 22, skeletonRows: 3, mini: false, bar: false, column: false }
+  const base = { title: false, cityBtn: false, city: true, text: true, range: true, region: true, days: 6, stack: false, narrow: false, iconSize: 22, skeletonRows: 3, mini: false, bar: false, column: false, square: false }
   if (key === 'mini') return { ...base, city: false, text: false, range: false, region: false, days: 0, iconSize: 0, skeletonRows: 0, mini: true }
   if (key === 'bar') return { ...base, range: false, region: false, days: 0, iconSize: 16, skeletonRows: 1, bar: true }
   if (key === 'column') return { ...base, range: false, region: false, days: 0, stack: true, narrow: true, iconSize: 16, skeletonRows: 1, column: true }
-  if (key === '1x1') return { ...base, region: false, days: 0, iconSize: 20, skeletonRows: 2 }
+  if (key === '1x1') return { ...base, region: false, days: 0, iconSize: 20, skeletonRows: 2, square: true }
   if (key === '2x1') return { ...base, region: false, days: 3, iconSize: 20, skeletonRows: 2 }
   return { ...base, iconSize: 24 }
 }
@@ -395,6 +397,36 @@ export default function WeatherWidget({ delay, size }) {
         {loading && !data && !plan.mini && !plan.bar && !plan.column ? (
           <div className="weather-loading">
             <Skeleton active paragraph={{ rows: plan.skeletonRows }} title={false} />
+          </div>
+        ) : plan.square ? (
+          /* 2x2 方卡：蓝色渐变卡片，顶部城市（含定位图标）+ 天气状况，中部大号温度 + 天气图标，底部 AQI + 高低温 */
+          <div className="weather-square">
+            <div className="ws-head">
+              <div className="ws-city">
+                <span className="ws-city-name">{data?.city || city}</span>
+                <EnvironmentOutlined className="ws-pin" />
+              </div>
+              <div className="ws-text">{data?.text || '--'}</div>
+            </div>
+            <div className="ws-main">
+              <div className="ws-temp">
+                {data?.temp ?? '--'}
+                <span>°</span>
+              </div>
+              <div className="ws-icon">
+                <WeatherIcon type={data?.icon || 'partly'} size={36} />
+              </div>
+            </div>
+            <div className="ws-foot">
+              {data?.air && (
+                <div className={`ws-aqi ${String(data.air.text || '').length > 2 ? 'is-long' : ''}`}>
+                  AQI {data.air.text}/{data.air.aqi}
+                </div>
+              )}
+              <div className="ws-range">
+                最高{today?.max ?? '--'}° 最低{today?.min ?? '--'}°
+              </div>
+            </div>
           </div>
         ) : (
           <>
