@@ -70,6 +70,7 @@
 ```powershell
 npm install
 npm run dev       # 开发服务器 http://localhost:5179
+npm run dev:5178  # 备用端口开发服务器 http://localhost:5178
 npm run build     # 生产构建，产物在 dist/
 npm run preview   # 预览构建产物 http://localhost:4173
 npm run build:ext # 构建 + 校验 + 打包 Chrome 扩展 → release/itab-newtab-chrome-v{version}.zip

@@ -1,6 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { CONFIG_VERSION, STORAGE_KEY, createDefaultConfig, resolveGroupSidebar } from '../config/defaults'
+import { HOT_DEFAULT_SUBSCRIPTIONS } from '../config/hotCatalog'
 import { LEGACY_TO_ICON_SIZE } from '../config/widgets'
+import { normalizeSubscriptions } from '../services/hotList'
 import { migrateLegacyGroups, normalizeGroups } from '../utils/groups'
 
 const ConfigContext = createContext(null)
@@ -125,12 +127,29 @@ function migrateIconGridUnit(config) {
   return next
 }
 
+/**
+ * 热搜榜订阅迁移：旧版内置平台 key（weixin / douyin / …）映射为公开接口平台 id，
+ * 去重并剔除目录中不存在的平台；全部失效时回退默认订阅（用户主动清空的空数组保持为空）。
+ */
+function migrateHotSubscriptions(config) {
+  const list = config.hotList?.subscriptions
+  if (!Array.isArray(list)) return config
+  const next = normalizeSubscriptions(list)
+  if (!next.length && list.length) {
+    return { ...config, hotList: { ...config.hotList, subscriptions: [...HOT_DEFAULT_SUBSCRIPTIONS] } }
+  }
+  const same = next.length === list.length && next.every((item, index) => item === list[index])
+  return same ? config : { ...config, hotList: { ...config.hotList, subscriptions: next } }
+}
+
 /** 旧配置迁移 + 默认值合并 + 分组规整，导入 / 读取共用 */
 function prepareConfig(raw) {
   /** 先按旧语义升级天气默认尺寸，再统一迁移到图标单元尺寸，最后才进入分组规整（避免旧 key 被提前当作新 key 保留） */
   const migrated = migrateIconGridUnit(upgradeWeatherDefaultSize(raw))
   const merged = dropLegacyMemoSample(
-    dropLegacyBookmarkIconSize(normalizeGroups(mergeConfig(createDefaultConfig(), migrateLegacyGroups(migrated)))),
+    dropLegacyBookmarkIconSize(
+      migrateHotSubscriptions(normalizeGroups(mergeConfig(createDefaultConfig(), migrateLegacyGroups(migrated)))),
+    ),
   )
   return applyRememberGroup(merged)
 }

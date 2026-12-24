@@ -1,14 +1,10 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import Widget from '../Widget'
 import HotListModal from '../HotListModal'
-import { HOT_LISTS, HOT_PLATFORMS } from '../../config/defaults'
+import { HOT_BRAND_STYLES, HOT_DEFAULT_SUBSCRIPTIONS } from '../../config/hotCatalog'
+import { getCatalogSync, getHotSnapshot, loadCatalog, loadHotList, normalizeSubscriptions } from '../../services/hotList'
 import { useConfig } from '../../store/ConfigContext'
 import '@/styles/HotListWidget.css'
-
-/** 标签顺序：先按 HOT_PLATFORMS 排，再追加其余平台；新增平台只需补充数据 */
-const PLATFORMS = [...HOT_PLATFORMS, ...Object.keys(HOT_LISTS).filter((key) => !HOT_PLATFORMS.includes(key))]
-  .filter((key) => HOT_LISTS[key])
-  .map((key) => ({ key, label: HOT_LISTS[key].name }))
 
 /**
  * 布局 → 内容计划（1x1 = 56×56 图标大小迷你卡，2x1 = 142×56 横条卡，1x2 = 56×142 竖条卡，
@@ -29,11 +25,53 @@ function hotPlan(size) {
 
 export default function HotListWidget({ delay, size }) {
   const { config, patchConfig } = useConfig()
-  const [platform, setPlatform] = useState(PLATFORMS[0].key)
+  const [catalog, setCatalog] = useState(() => getCatalogSync())
+  const [platform, setPlatform] = useState(HOT_DEFAULT_SUBSCRIPTIONS[0])
   const [modalOpen, setModalOpen] = useState(false)
-  const current = HOT_LISTS[platform] || HOT_LISTS[PLATFORMS[0].key]
+  const [listState, setListState] = useState(() => {
+    const snapshot = getHotSnapshot(HOT_DEFAULT_SUBSCRIPTIONS[0])
+    return { id: HOT_DEFAULT_SUBSCRIPTIONS[0], items: snapshot?.items || [], loading: true }
+  })
   const plan = useMemo(() => hotPlan(size), [size])
-  const subscriptions = Array.isArray(config.hotList?.subscriptions) ? config.hotList.subscriptions : HOT_PLATFORMS
+  const catalogMap = useMemo(() => new Map(catalog.map((item) => [item.id, item])), [catalog])
+
+  const subscriptions = Array.isArray(config.hotList?.subscriptions)
+    ? config.hotList.subscriptions
+    : HOT_DEFAULT_SUBSCRIPTIONS
+  const subs = useMemo(() => normalizeSubscriptions(subscriptions, catalog), [subscriptions, catalog])
+  /** 卡片胶囊展示订阅平台；全部取消订阅时临时回退到默认平台，保证卡片仍有内容 */
+  const displayKeys = subs.length ? subs : HOT_DEFAULT_SUBSCRIPTIONS
+  const activeKey = displayKeys.includes(platform) ? platform : displayKeys[0]
+  const current = catalogMap.get(activeKey)
+  const currentStyle = HOT_BRAND_STYLES[activeKey]
+
+  /** 拉取最新平台目录（失败时保持内置离线快照） */
+  useEffect(() => {
+    let alive = true
+    loadCatalog().then((items) => {
+      if (alive && Array.isArray(items) && items.length) setCatalog(items)
+    })
+    return () => {
+      alive = false
+    }
+  }, [])
+
+  /** 拉取当前平台榜单：先展示缓存 / 离线示例，再替换为实时数据 */
+  useEffect(() => {
+    let alive = true
+    const snapshot = getHotSnapshot(activeKey)
+    setListState({ id: activeKey, items: snapshot?.items || [], loading: true })
+    loadHotList(activeKey).then((result) => {
+      if (!alive) return
+      setListState({ id: activeKey, items: result.items || [], loading: false })
+    })
+    return () => {
+      alive = false
+    }
+  }, [activeKey])
+
+  const items = listState.id === activeKey ? listState.items : []
+  const chips = displayKeys.slice(0, plan.chipLimit ?? displayKeys.length)
 
   return (
     <>
@@ -42,7 +80,7 @@ export default function HotListWidget({ delay, size }) {
         delay={delay}
         size={size}
         onClick={() => setModalOpen(true)}
-        extra={!plan.chips && plan.hint ? <span className="widget-hint">{current.name}</span> : null}
+        extra={!plan.chips && plan.hint ? <span className="widget-hint">{current?.name || ''}</span> : null}
       >
         {plan.mini ? (
           <div className="hot-mini" aria-hidden="true">
@@ -52,44 +90,57 @@ export default function HotListWidget({ delay, size }) {
           <>
             {plan.chips && (
               <div className="chips">
-                {PLATFORMS.slice(0, plan.chipLimit ?? PLATFORMS.length).map((item) => (
-                  <button
-                    type="button"
-                    key={item.key}
-                    className={`chip ${platform === item.key ? 'is-active' : ''}`}
-                    onClick={(event) => {
-                      event.stopPropagation()
-                      setPlatform(item.key)
-                    }}
-                  >
-                    {item.label}
-                  </button>
-                ))}
+                {chips.map((key) => {
+                  const data = catalogMap.get(key)
+                  if (!data) return null
+                  return (
+                    <button
+                      type="button"
+                      key={key}
+                      className={`chip ${activeKey === key ? 'is-active' : ''}`}
+                      onClick={(event) => {
+                        event.stopPropagation()
+                        setPlatform(key)
+                      }}
+                    >
+                      {data.name}
+                    </button>
+                  )
+                })}
               </div>
             )}
 
-            <ol className="hot-list">
-              {current.items.slice(0, plan.items).map((item, index) => (
-                <li key={item.title} className="hot-item">
-                  <a href={item.url} target="_self" rel="noreferrer" onClick={(event) => event.stopPropagation()}>
-                    {plan.rank && <span className={`hot-rank rank-${index + 1}`}>{index + 1}</span>}
-                    <span className="hot-title">{item.title}</span>
-                    {plan.value && (
-                      <span className="hot-value" style={{ color: index === 0 ? current.color : undefined }}>
-                        {item.hot}
-                      </span>
-                    )}
-                  </a>
-                </li>
-              ))}
-            </ol>
+            {items.length > 0 ? (
+              <ol className="hot-list">
+                {items.slice(0, plan.items).map((item, index) => (
+                  <li key={`${item.title}-${index}`} className="hot-item">
+                    <a
+                      href={item.url || undefined}
+                      target="_self"
+                      rel="noreferrer"
+                      onClick={(event) => event.stopPropagation()}
+                    >
+                      {plan.rank && <span className={`hot-rank rank-${index + 1}`}>{index + 1}</span>}
+                      <span className="hot-title">{item.title}</span>
+                      {plan.value && item.hot && (
+                        <span className="hot-value" style={{ color: index === 0 ? currentStyle?.color : undefined }}>
+                          {item.hot}
+                        </span>
+                      )}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <div className="hot-empty">{listState.loading ? '加载中…' : '暂无热搜'}</div>
+            )}
           </>
         )}
       </Widget>
 
       <HotListModal
         open={modalOpen}
-        initialPlatform={platform}
+        initialPlatform={activeKey}
         subscriptions={subscriptions}
         onChangeSubscriptions={(next) => patchConfig({ hotList: { subscriptions: next } })}
         onClose={() => setModalOpen(false)}

@@ -44,6 +44,11 @@
   --hl-card-hover-border: #cfe0fb;
   --hl-card-hover-shadow: 0 8px 18px -12px rgba(37, 99, 235, 0.35);
   --hl-divider: #e7e9ed;
+  --hl-notice-bg: #fff8e6;
+  --hl-notice-border: #f5e2b3;
+  --hl-notice-text: #8a5a00;
+  --hl-skeleton: #eceef2;
+  --hl-skeleton-hi: #f6f7f9;
 }
 
 /* 深色主题：深灰蓝面板 + 亮字，品牌色与排名徽章保持高饱和 */
@@ -90,6 +95,11 @@ body[data-theme='dark'] .hot-list-modal {
   --hl-card-hover-border: rgba(91, 155, 255, 0.55);
   --hl-card-hover-shadow: 0 10px 22px -12px rgba(0, 0, 0, 0.6);
   --hl-divider: rgba(255, 255, 255, 0.09);
+  --hl-notice-bg: rgba(245, 178, 30, 0.12);
+  --hl-notice-border: rgba(245, 178, 30, 0.28);
+  --hl-notice-text: #f2c66d;
+  --hl-skeleton: #262c38;
+  --hl-skeleton-hi: #303748;
 }
 
 /* ============ 弹窗外壳 ============ */
@@ -150,6 +160,20 @@ body[data-theme='dark'] .hot-list-modal {
   display: block;
   width: 76%;
   height: 76%;
+}
+
+/* 使用接口目录返回的平台图标图片时去掉品牌色底 */
+.hp-icon.is-img {
+  background: transparent;
+}
+
+.hp-icon img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+  pointer-events: none;
 }
 
 .hp-weixin {
@@ -771,6 +795,103 @@ body[data-theme='dark'] .hot-list-modal {
   color: var(--hl-text-3);
   font-size: 13.5px;
   text-align: center;
+}
+
+/* 加载失败 / 离线回退提示条 */
+.hl-notice {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 8px 10px 0;
+  padding: 7px 12px;
+  border: 1px solid var(--hl-notice-border);
+  border-radius: 9px;
+  background: var(--hl-notice-bg);
+  color: var(--hl-notice-text);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.hl-notice button {
+  flex: none;
+  height: 24px;
+  padding: 0 10px;
+  border: 1px solid currentColor;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: opacity 0.16s ease;
+}
+
+.hl-notice button:hover {
+  opacity: 0.78;
+}
+
+.hl-notice button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* 首次加载骨架屏 */
+.hl-loading {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  padding: 12px 14px;
+  overflow: hidden;
+}
+
+.hl-skeleton-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 25px;
+}
+
+.hl-skeleton-rank,
+.hl-skeleton-line,
+.hl-skeleton-hot {
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--hl-skeleton) 25%, var(--hl-skeleton-hi) 37%, var(--hl-skeleton) 63%);
+  background-size: 400% 100%;
+  animation: hlShimmer 1.3s ease infinite;
+}
+
+.hl-skeleton-rank {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+}
+
+.hl-skeleton-line {
+  height: 12px;
+}
+
+.hl-skeleton-hot {
+  flex: none;
+  width: 44px;
+  height: 12px;
+  margin-left: auto;
+}
+
+@keyframes hlShimmer {
+  0% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0 50%;
+  }
+}
+
+.hl-row:not([href]),
+.hl-card:not([href]) {
+  cursor: default;
 }
 
 /* ============ 管理订阅浮层 ============ */

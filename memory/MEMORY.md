@@ -16,7 +16,7 @@
 
 **复用模式入口**：第 7 章共 18 条（7.2 三触点注册制 / 7.4 5 尺寸与 visual 视觉档位 / 7.5 AddIconDialog 与 boardIcons / 7.9 请求降级 / 7.12 导入导出与 WebDAV / 7.14 看板分组数据层 / 7.15 主题色与跟随系统 / 7.16 自定义搜索引擎 / 7.17 Chrome 扩展打包 / 7.18 组件级 CSS 拆分 / 7.19 网格瀑布流与 FLIP 拖拽）。
 
-**捷径**：扩展打包 `npm run build:ext`（校验 + 输出 `release/itab-newtab-chrome-v1.0.0.zip`）；主题色/深浅色一律走 `src/utils/theme.js` + `var(--accent*)`；尺寸/旧尺寸换算一律走 `src/config/widgets.js` + `src/utils/widgetSize.js`；本地测试端口固定 `5179`（`vite.config.js` 的 `server.port: 5179` + `strictPort: true`，`npm run dev` 即启动 `http://localhost:5179`）。
+**捷径**：扩展打包 `npm run build:ext`（校验 + 输出 `release/itab-newtab-chrome-v1.0.0.zip`）；主题色/深浅色一律走 `src/utils/theme.js` + `var(--accent*)`；尺寸/旧尺寸换算一律走 `src/config/widgets.js` + `src/utils/widgetSize.js`；本地测试端口固定 `5179`（`vite.config.js` 的 `server.port: 5179` + `strictPort: true`，`npm run dev` 即启动 `http://localhost:5179`）；备用端口 `5178` 用 `npm run dev:5178`（`vite --port 5178`）。
 
 **生成时间**：2026-12-24 16:20（全量复核重建），状态：已校验（含 1 项 ⚠️ 推断，见 9.2；基线 HEAD `91e9bad` + 已暂存 `vite.config.js`/`README.md`；`npm run build` 2026-12-24 实测通过：3096 modules，JS 1,207.70kB / gzip 389.76kB，CSS 153.69kB / gzip 25.69kB）。本轮覆盖：FLIP 拖拽 / 56px 网格瀑布流 / 5 种尺寸与 visual 视觉档位 / 19 个组件级 CSS 拆分与 `@` 别名 / `CONFIG_VERSION=3` 多阶段迁移。
 

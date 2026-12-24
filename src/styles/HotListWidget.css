@@ -16,6 +16,17 @@
   cursor: pointer;
 }
 
+/* 榜单为空 / 首次加载中占位 */
+.hot-empty {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  color: var(--text-3);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
 /* ============ 热搜榜 ============ */
 .hot-list {
   display: flex;

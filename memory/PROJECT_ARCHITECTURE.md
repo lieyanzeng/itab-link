@@ -15,6 +15,7 @@
 cd D:\project\person\itab-link
 npm install
 npm run dev       # http://localhost:5179（server.host=0.0.0.0、port=5179、strictPort=true，不自动开浏览器）
+npm run dev:5178  # 备用端口：http://localhost:5178（vite --port 5178，CLI 覆盖 config 的 port）
 npm run build     # 产物在 dist/ — 2026-12-24 实测通过（vite 5.4.21，3096 modules，10.37s；CSS 153.69kB / gzip 25.69kB，JS 1,207.70kB / gzip 389.76kB；Vite 有 >500kB 警告）
 npm run build:ext # Chrome 扩展打包：vite build → 校验 dist → release/itab-newtab-chrome-v1.0.0.zip（--skip-build 可跳过构建）
 npm run preview   # http://localhost:4173

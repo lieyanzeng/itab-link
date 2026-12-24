@@ -1,6 +1,7 @@
-import { HOT_LISTS } from '../config/defaults'
+import { useEffect, useState } from 'react'
+import { HOT_BRAND_STYLES } from '../config/hotCatalog'
 
-/** 品牌图标（白色图形）：微信 / 抖音 / 微博 / 百度 / 哔哩哔哩 */
+/** 品牌图标（白色图形）：微信 / 抖音 / 微博 / 百度 / 哔哩哔哩（图标图片加载失败时回退） */
 const BRAND_GLYPHS = {
   weixin: (
     <svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true">
@@ -45,28 +46,61 @@ const BRAND_GLYPHS = {
   ),
 }
 
+const FALLBACK_COLORS = ['#4f7cff', '#ff6a3d', '#12a594', '#8b5cf6', '#e5484d', '#f59e0b', '#0ea5e9', '#ec4899']
+
+/** 没有品牌配置的平台：按名称哈希取一个稳定的底色 */
+function fallbackColor(seed) {
+  let hash = 0
+  const text = String(seed || '')
+  for (let i = 0; i < text.length; i += 1) hash = (hash * 31 + text.charCodeAt(i)) >>> 0
+  return FALLBACK_COLORS[hash % FALLBACK_COLORS.length]
+}
+
+/** 文字图标：英文 / 数字开头取前两位（36氪 → 36、IT之家 → IT），其余取首字 */
+function shortGlyph(name) {
+  const text = String(name || '').trim()
+  const match = /^[A-Za-z0-9]{1,2}/.exec(text)
+  if (match) return match[0].toUpperCase()
+  return text.slice(0, 1) || '热'
+}
+
 /**
- * 热搜平台图标：圆角方形品牌色底 + 白色品牌图形（主流平台）或简称文字（其余平台）。
- * 尺寸由 size 控制，圆角按比例缩放，供弹窗侧栏 / 标题 / 管理订阅列表复用。
+ * 热搜平台图标：优先展示接口目录返回的平台图标（img），加载失败或缺失时回退到
+ * 品牌色圆角底 + 白色矢量 / 文字图标（内置兜底，离线也能正常显示）。
  */
 export default function HotPlatformIcon({ platform, size = 24, className = '' }) {
-  const data = HOT_LISTS[platform]
-  if (!data) return null
-  const brand = BRAND_GLYPHS[platform]
-  const style = {
+  const [failed, setFailed] = useState(false)
+  const id = platform?.id || ''
+
+  useEffect(() => {
+    setFailed(false)
+  }, [id])
+
+  if (!platform) return null
+
+  const style = HOT_BRAND_STYLES[id] || {}
+  const brand = style.key ? BRAND_GLYPHS[style.key] : null
+  const glyph = style.glyph || shortGlyph(platform.name)
+  const showImg = Boolean(platform.icon) && !failed
+  const boxStyle = {
     width: size,
     height: size,
     borderRadius: Math.max(6, Math.round(size * 0.3)),
-    fontSize: Math.max(9, Math.round(size * (String(data.glyph || '').length > 1 ? 0.42 : 0.52))),
-    ...(brand ? {} : { backgroundColor: data.color }),
+    fontSize: Math.max(9, Math.round(size * (String(glyph).length > 1 ? 0.42 : 0.52))),
+    ...(showImg ? {} : { backgroundColor: style.color || fallbackColor(platform.name || id) }),
   }
+
   return (
     <span
-      className={`hp-icon hp-${platform}${brand ? ' is-brand' : ''}${className ? ` ${className}` : ''}`}
-      style={style}
+      className={`hp-icon hp-${style.key || 'generic'}${showImg ? ' is-img' : ''}${className ? ` ${className}` : ''}`}
+      style={boxStyle}
       aria-hidden="true"
     >
-      {brand || data.glyph || data.name.slice(0, 1)}
+      {showImg ? (
+        <img src={platform.icon} alt="" loading="lazy" draggable={false} onError={() => setFailed(true)} />
+      ) : (
+        brand || glyph
+      )}
     </span>
   )
 }
