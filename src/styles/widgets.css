@@ -8915,3 +8915,101 @@ body[data-theme='dark'] .ad-w-preview-line {
 .almanac-widget.is-1x1 .alm-lunar {
   font-size: 11px;
 }
+
+/* 天气：2x2（142×142）与 4x2（314×142）比旧尺寸略小，收紧温度行/预报格避免溢出 */
+.weather-widget.is-1x1 .weather-meta {
+  gap: 4px;
+}
+
+.weather-widget.is-1x1 .weather-text {
+  gap: 3px;
+  font-size: 11px;
+}
+
+.weather-widget.is-1x1 .weather-text svg {
+  width: 16px;
+  height: 16px;
+}
+
+.weather-widget.is-1x1 .weather-range {
+  font-size: 9px;
+}
+
+.weather-widget.is-2x1 {
+  padding: 8px 12px;
+}
+
+.weather-widget.is-2x1 .widget-body {
+  gap: 6px;
+}
+
+.weather-widget.is-2x1 .weather-day {
+  gap: 2px;
+  padding: 2px;
+}
+
+.weather-widget.is-bar .weather-temp,
+.weather-widget.is-bar .weather-text {
+  line-height: 1;
+}
+
+/* 旧历：卡片内边距归零（红幅年月条通栏贴边），并收紧 4x2 / 2x2 纵向间距避免农历行裁切 */
+.almanac-widget.is-1x1,
+.almanac-widget.is-2x1 {
+  gap: 0;
+  padding: 0;
+}
+
+.almanac-widget.is-2x1 .alm-band {
+  padding: 5px 10px;
+  font-size: 12px;
+}
+
+.almanac-widget.is-2x1 .alm-body {
+  gap: 2px;
+  padding: 4px 8px 6px;
+}
+
+.almanac-widget.is-2x1 .alm-day {
+  font-size: 40px;
+}
+
+.almanac-widget.is-2x1 .alm-weeks {
+  font-size: 10px;
+}
+
+.almanac-widget.is-2x1 .alm-lunar {
+  font-size: 11px;
+}
+
+.almanac-widget.is-1x1 .alm-body {
+  gap: 2px;
+  padding: 4px 6px 2px;
+}
+
+.almanac-widget.is-1x1 .alm-day {
+  font-size: 40px;
+}
+
+/* 倒计时 1x2 竖条卡：加宽内边距并缩小标题字号，避免「下班还有」横向溢出 1px */
+.countdown-widget.is-column {
+  padding: 8px 4px;
+}
+
+.countdown-widget.is-column .cd-label {
+  font-size: 9.5px;
+}
+
+/* 网页收藏 1x1 迷你卡：左右 6px 内边距让 40px 图标完整落在 56px 卡内 */
+.bookmarks-widget.is-mini {
+  padding: 6px;
+}
+
+/* 天气 2x1 横条卡：上下 6px 内边距给 20px 温度行留足空间 */
+.weather-widget.is-bar {
+  padding: 6px 8px;
+}
+
+.weather-widget.is-bar .weather-temp {
+  font-size: 20px;
+}
