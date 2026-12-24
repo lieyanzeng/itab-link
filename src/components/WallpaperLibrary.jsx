@@ -640,6 +640,7 @@ export default function WallpaperLibrary({ open, onClose }) {
                 className={`wl-nav-item${category === item.key ? ' is-active' : ''}`}
                 onClick={() => setCategory(item.key)}
                 aria-current={category === item.key ? 'true' : undefined}
+                aria-label={item.label}
               >
                 <span className="wl-nav-icon" aria-hidden="true">
                   {item.icon}
@@ -653,6 +654,7 @@ export default function WallpaperLibrary({ open, onClose }) {
             className={`wl-nav-item wl-params-entry${category === 'params' ? ' is-active' : ''}`}
             onClick={() => setCategory('params')}
             aria-current={category === 'params' ? 'true' : undefined}
+            aria-label="参数设置"
           >
             <span className="wl-nav-icon" aria-hidden="true">
               <SettingOutlined />

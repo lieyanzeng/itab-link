@@ -41,15 +41,15 @@ export default function App() {
   // 必应「每日自动更新」壁纸：跨天后自动拉取当天必应图，失败时保留当前图片
   useEffect(() => {
     const wp = config.wallpaper || {}
-    if (wp.type !== 'bing') return undefined
+    if (wp.type !== 'bing') return
     const today = formatBingDate()
-    if (wp.image && wp.bingDate === today) return undefined
-    if (bingAttemptRef.current === today) return undefined
+    if (wp.image && wp.bingDate === today) return
+    if (bingAttemptRef.current === today) return
     bingAttemptRef.current = today
-    let cancelled = false
+    // 不因 StrictMode 的模拟卸载丢弃请求结果：patch 是幂等的，attemptRef 保证同一天只请求一次
     fetchBingToday()
       .then((item) => {
-        if (cancelled || !item) return
+        if (!item) return
         patchConfig({
           wallpaper: {
             type: 'bing',
@@ -60,9 +60,6 @@ export default function App() {
         })
       })
       .catch(() => {})
-    return () => {
-      cancelled = true
-    }
   }, [config.wallpaper?.type, config.wallpaper?.bingDate, config.wallpaper?.image, patchConfig])
 
   // 跟随系统开关打开时，深浅色由系统偏好决定；否则以 config.theme 为准
