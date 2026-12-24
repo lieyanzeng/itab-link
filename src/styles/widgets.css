@@ -558,7 +558,7 @@ body[data-theme='dark'] .gs-preview-line {
   height: var(--w-height, auto);
 }
 
-/* 小组件下方标题：绝对定位挂在卡片正下方，落在看板 30px 行间距内（参考布局行距不被标题撑开） */
+/* 小组件下方标题：绝对定位挂在卡片正下方，落在行尾 30px 标题间距区内（距卡片 5px、距下一行顶部 9px，归属清晰） */
 .widget-caption {
   position: absolute;
   top: 100%;
@@ -4078,8 +4078,9 @@ body[data-theme='light'] .cd-config {
 
 .wcm-layout-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+  /* 布局尺寸仅 5 种（1x1 / 2x1 / 1x2 / 2x2 / 4x2），一排整齐展示 */
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
 }
 
 .wcm-size {
@@ -4978,7 +4979,7 @@ body[data-theme='dark'] .cd-config .cd-time-box .ant-picker.cd-time-range .ant-p
   /* 拖拽预览通过槽位内联 order 调整顺序，固定添加按钮始终排在所有卡片之后（dense 下同样参与空隙回填） */
   order: 1000;
   grid-column: span 1;
-  grid-row: span 9;
+  grid-row: span 18;
   justify-self: center;
   display: inline-grid;
   place-items: center;

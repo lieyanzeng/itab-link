@@ -75,6 +75,19 @@ const SWAP_SLIDE_EASING = 'cubic-bezier(0.2, 0.75, 0.25, 1)'
 /** 连续 dragover 防抖：间隔过短且指针几乎未动时不重复换位，避免边界抖动 */
 const SWAP_MIN_INTERVAL = 80
 const SWAP_MIN_MOVE = 8
+/** 看板网格行轨道高度（px）：行跨度以 10px 为一档，小组件与图标共用同一 180px 行网格，避免图标压卡、半行错位与标题串行 */
+const ROW_TRACK_HEIGHT = 10
+/** 卡片下方标题区间预算（px）：5px 上边距 + 16px 标题行高 + 9px 下方留白（全部落在 30px 行间距内） */
+const ROW_TITLE_SPACE = 30
+/** 基础行跨度（span 单位）：180px = 150px 单行卡片 + 30px 标题/间距区；图标行与双行卡均按它的整数倍对齐 */
+const ROW_SPAN_UNIT = 18
+
+/** 小组件 grid-row 跨度：恒为 ROW_SPAN_UNIT 的整数倍，330px 双行卡 → span 36（360px = 2×180），零累积误差 */
+function resolveCardRowSpan(height) {
+  const spanPx = ROW_TRACK_HEIGHT * ROW_SPAN_UNIT
+  if (typeof height !== 'number' || Number.isNaN(height)) return ROW_SPAN_UNIT * 2
+  return Math.max(ROW_SPAN_UNIT, Math.ceil((height + ROW_TITLE_SPACE) / spanPx) * ROW_SPAN_UNIT)
+}
 
 function arraysEqual(a, b) {
   return a.length === b.length && a.every((item, index) => item === b[index])
@@ -249,19 +262,38 @@ export default function WidgetBoard({ onOpenSettings }) {
     slotAnimationsRef.current.clear()
   }, [])
 
-  /** 兜底：非固定像素高度的卡片按实际内容高度同步 grid-row 跨度，防止瀑布流回填时重叠（固定像素卡片不触发） */
+  /** 防重叠兜底：按槽位与内部卡片的实际较高者同步 grid-row 跨度（向上对齐到 180px 网格整数倍），内容意外撑高也不压下方元素 */
   useEffect(() => {
     const board = boardRef.current
     if (!board || typeof ResizeObserver !== 'function') return undefined
     const syncSpan = (node) => {
-      const span = Math.max(9, Math.ceil((node.offsetHeight + 30) / 10))
+      const card = node.querySelector(':scope > .widget')
+      const contentHeight = Math.max(node.offsetHeight, card ? card.offsetHeight : 0)
+      const span = resolveCardRowSpan(contentHeight)
       const next = `span ${span}`
       if (node.style.gridRow !== next) node.style.gridRow = next
     }
+    const targets = board.querySelectorAll('[data-auto-span="true"]')
+    targets.forEach((node) => syncSpan(node))
     const observer = new ResizeObserver((entries) => entries.forEach((entry) => syncSpan(entry.target)))
-    board.querySelectorAll('[data-auto-span="true"]').forEach((node) => observer.observe(node))
+    targets.forEach((node) => observer.observe(node))
     return () => observer.disconnect()
   }, [groupId, visible.length, groupLayout?.sizes])
+
+  /** 窄屏（≤760px）下显式列轨道数有限，4x2 等宽卡改用整行跨度，避免 span 8 撑出隐式列造成横向裁切 */
+  const [isNarrowBoard, setIsNarrowBoard] = useState(() =>
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia('(max-width: 760px)').matches
+      : false
+  )
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return undefined
+    const media = window.matchMedia('(max-width: 760px)')
+    const onChange = (event) => setIsNarrowBoard(event.matches)
+    setIsNarrowBoard(media.matches)
+    media.addEventListener('change', onChange)
+    return () => media.removeEventListener('change', onChange)
+  }, [])
 
   const markEntered = (keys) => {
     if (!keys.length) return
@@ -727,25 +759,26 @@ export default function WidgetBoard({ onOpenSettings }) {
         ]
           .filter(Boolean)
           .join(' ')
-        /** 网格跨度：1 图标列轨道 ≈ 60px，卡片 1 格宽（150px）占 2 条轨道、2 格宽（330px）占 4 条轨道（每轨间 30px 间距）；
-         *  grid-auto-rows 为 10px，行跨度额外预留 30px 容纳卡片下方标题，图标固定占 9 行（90px 图标行距） */
+        /** 网格跨度：卡片 1 格宽（150px）占 2 条列轨道（2 个图标位 + 30px 列距），4x2 占 8 条（窄屏整行）；
+         *  行跨度统一为 180px（span 18）的整数倍：单行卡与图标同为 span 18、双行卡 span 36，
+         *  所有元素严格落在同一行网格线上，图标永不压卡片半腰，图标名称与卡片标题也各归其行。 */
         const isWidget = cell.kind === 'widget'
         const cardHeight = size.height
-        const gridColumn = isWidget
-          ? size.key === 'full'
-            ? '1 / -1'
+        const gridColumn = !isWidget
+          ? 'span 1'
+          : isNarrowBoard
+            ? (size.cols ?? 1) >= 4
+              ? '1 / -1'
+              : (size.cols ?? 1) >= 2
+                ? 'span 4'
+                : 'span 2'
             : `span ${Math.max(2, (size.cols ?? 1) * 2)}`
-          : 'span 1'
-        const gridRow = isWidget
-          ? typeof cardHeight === 'number'
-            ? `span ${Math.max(9, Math.ceil((cardHeight + 30) / 10))}`
-            : 'span 36'
-          : 'span 9'
+        const gridRow = isWidget ? `span ${resolveCardRowSpan(cardHeight)}` : `span ${ROW_SPAN_UNIT}`
         return (
           <div
             key={cell.key}
             data-key={cell.key}
-            data-auto-span={isWidget && typeof cardHeight !== 'number' ? 'true' : undefined}
+            data-auto-span={isWidget ? 'true' : undefined}
             className={slotClass}
             style={{
               order: previewOrderMap ? previewOrderMap.get(cell.key) ?? 0 : undefined,

@@ -21,12 +21,10 @@ function weatherPlan(size) {
   const rows = size?.rows ?? 1
   const base = { title: false, cityBtn: false, city: true, text: true, range: true, region: true, days: 6, stack: false, narrow: false, iconSize: 22, skeletonRows: 3 }
   /** 旧配置的「通栏一行」（无预设 key 且宽 ≥ 5 格）横向排三天预报 */
-  if (key === "full" || (!key && rows <= 1 && cols >= 5)) return { ...base, region: false, days: 0, iconSize: 20 }
   if (key === '1x1' || (cols <= 1 && rows <= 1)) return { ...base, region: false, days: 0, iconSize: 20, skeletonRows: 2 }
   if (key === '2x1' || (rows <= 1 && cols <= 2)) return { ...base, region: false, days: 3, iconSize: 20, skeletonRows: 2 }
   if (cols <= 1) return { ...base, region: false, days: 4, stack: true, narrow: true, iconSize: 20 }
   if (key === '2x2' || (cols <= 2 && rows <= 2)) return { ...base, region: false, days: 4, iconSize: 20 }
-  if (key === '2x3') return { ...base, region: false, days: 6, stack: true, iconSize: 20 }
   return { ...base, iconSize: 24 }
 }
 

@@ -12,15 +12,12 @@ function quickPlan(size) {
   const cols = size?.cols ?? 2
   const rows = size?.rows ?? 1
   const base = { title: false, hint: false, foot: false, buttons: 4, columns: 2, desc: false, text: true }
-  /** 旧配置的「通栏一行」（无预设 key 且宽 ≥ 5 格）四个按钮横向一行 */
-  if (key === "full" || (!key && rows <= 1 && cols >= 5)) return { ...base, buttons: 4, columns: 4 }
   /** 1x1 = 150×150 方卡：2×2 图标在上文字在下（对齐参考「媒体工具箱」宫格卡） */
   if (key === '1x1' || (cols <= 1 && rows <= 1)) return base
   /** 2x1 = 330×150 宽卡：2×2 横向图标+文字按钮 */
   if (key === '2x1' || rows <= 1) return base
-  if (cols <= 1) return { ...base, buttons: 6, columns: 1 }
+  if (cols <= 1) return { ...base, buttons: 6, columns: 2 }
   if (key === '2x2') return { ...base, buttons: 6, columns: 3 }
-  if (key === '2x3') return { ...base, buttons: 8, columns: 2 }
   return { ...base, buttons: 8, columns: 4, text: true, desc: true }
 }
 

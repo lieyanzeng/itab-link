@@ -33,13 +33,9 @@ function memoPlan(size) {
     items: 3,
   }
   /** 旧配置的「通栏一行」（无预设 key 且 cols >= 5）保留完整双栏 */
-  if (key === 'full' || (!key && rows <= 1 && cols >= 5)) {
-    return { ...base, items: 3 }
-  }
   if (key === '1x1' || key === '2x1' || (rows <= 1 && cols <= 2)) return base
   if (key === '1x2' || cols <= 1) return { ...base, items: 6 }
   if (key === '2x2' || (cols <= 2 && rows <= 2)) return { ...base, items: 6, search: true, expand: true }
-  if (key === '2x3') return { ...base, items: 10, search: true, time: true, expand: true }
   return { ...base, view: 'split', search: true, time: true, preview: true, footer: true, expand: true, count: true, items: 99 }
 }
 

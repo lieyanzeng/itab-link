@@ -17,11 +17,11 @@ function dockPlan(size) {
   const cols = size?.cols ?? 1
   const rows = size?.rows ?? 1
   const base = { names: true, manage: true, folders: 99, cloud: true, pinned: 99, addFirst: false }
-  if (key === "full" || (!key && rows <= 1 && cols >= 5)) return base
   if (key === '1x1' || (cols <= 1 && rows <= 1)) return { names: true, manage: false, folders: 1, cloud: false, pinned: 2, addFirst: false }
   if (key === '2x1' || rows <= 1) return { names: false, manage: false, folders: 2, cloud: false, pinned: 4, addFirst: false }
   if (cols <= 1) return { ...base, names: false, folders: 2, cloud: false, pinned: 1 }
   if (key === '2x2') return { ...base, manage: false, folders: 2, cloud: false, pinned: 2 }
+  if (key === '4x2') return { ...base, folders: 4, pinned: 8 }
   return base
 }
 

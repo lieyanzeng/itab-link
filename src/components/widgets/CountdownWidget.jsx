@@ -85,12 +85,10 @@ function countdownPlan(size) {
   const cols = size?.cols ?? 2
   const rows = size?.rows ?? 1
   const base = { tiles: 4, seconds: true, days: true, tileCols: 4, narrow: false }
-  if (key === "full" || (!key && rows <= 1 && cols >= 5)) return { ...base, tiles: 0, seconds: true }
   if (key === '1x1' || (cols <= 1 && rows <= 1)) return { ...base, tiles: 2, seconds: false, tileCols: 2, narrow: true }
   if (key === '2x1' || rows <= 1) return { ...base, tiles: 4, tileCols: 4, seconds: true, narrow: false }
   if (cols <= 1) return { ...base, tiles: 2, seconds: false, tileCols: 1, narrow: true }
   if (key === '2x2') return { ...base, tiles: 4, tileCols: 2, seconds: true }
-  if (key === '2x3') return { ...base, tileCols: 2 }
   return base
 }
 

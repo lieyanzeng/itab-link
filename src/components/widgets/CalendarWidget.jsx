@@ -16,10 +16,8 @@ function calendarPlan(size) {
   const key = size?.key || ''
   const cols = size?.cols ?? 2
   const rows = size?.rows ?? 2
-  /** 2x2 (330×330) 及以上方形/宽大方卡展示月历 */
-  if (key === '2x2' || key === '2x3' || key === '4x3' || key === '6x3' || (cols >= 3 && rows >= 3)) return { view: 'month', title: true }
-  /** 旧配置的「通栏一行」（无预设 key 且宽 ≥ 5 格）保留完整的今日信息 */
-  if (key === 'full' || (!key && rows <= 1 && cols >= 5)) return { view: 'today', title: false, meta: true, sub: true }
+  /** 2x2 (330×330) 方卡与 4x2 宽卡展示月历 */
+  if (key === '2x2' || key === '4x2' || (cols >= 3 && rows >= 3)) return { view: 'month', title: true }
   if (key === '1x1' || (cols <= 1 && rows <= 1)) return { view: 'today', title: false, meta: true, sub: true }
   if (key === '2x1' || rows <= 1) return { view: 'today', title: false, meta: true, sub: true }
   if (cols <= 1) return { view: 'week', orient: 'list', title: false, sub: true }

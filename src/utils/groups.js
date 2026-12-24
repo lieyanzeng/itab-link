@@ -1,4 +1,15 @@
-import { WIDGETS } from '../config/widgets'
+import { normalizeWidgetSizeKey, WIDGETS } from '../config/widgets'
+
+/** 规整分组的尺寸表：只保留 5 种合法尺寸 key（1x1/2x1/1x2/2x2/4x2），旧尺寸 key 自动归一化 */
+function normalizeLayoutSizes(sizes, baseSizes) {
+  return Object.fromEntries(
+    WIDGETS.map((item) => {
+      const fallbackKey = baseSizes[item.key] || item.layout
+      const raw = sizes && typeof sizes === 'object' ? sizes[item.key] : undefined
+      return [item.key, normalizeWidgetSizeKey(raw) || fallbackKey]
+    })
+  )
+}
 
 /** 分组图标候选：新增 / 编辑分组弹窗里的快捷选择 */
 export const GROUP_ICON_PRESETS = ['🏠', '💼', '📚', '🎨', '🎮', '🛒', '✈️', '💡', '📁', '⭐', '🧩', '🚀']
@@ -37,7 +48,7 @@ export function createGroup({ id = createGroupId(), name = '新分组', icon = '
       ...baseLayout,
       ...(layout || {}),
       order: Array.isArray(layout?.order) ? layout.order : [],
-      sizes: { ...baseLayout.sizes, ...(layout?.sizes || {}) },
+      sizes: normalizeLayoutSizes(layout?.sizes, baseLayout.sizes),
       icons: layout?.icons && typeof layout.icons === 'object' ? { ...layout.icons } : {},
     },
     widgets: { ...createWidgetsMap(true), ...(widgets || {}) },
@@ -85,10 +96,7 @@ export function normalizeGroups(config) {
             ...fallback.layout,
             ...(group.layout && typeof group.layout === 'object' ? group.layout : {}),
             order: Array.isArray(group.layout?.order) ? group.layout.order : [],
-            sizes: {
-              ...fallback.layout.sizes,
-              ...(group.layout?.sizes && typeof group.layout.sizes === 'object' ? group.layout.sizes : {}),
-            },
+            sizes: normalizeLayoutSizes(group.layout?.sizes, fallback.layout.sizes),
             icons: group.layout?.icons && typeof group.layout.icons === 'object' ? { ...group.layout.icons } : {},
           },
           widgets: {

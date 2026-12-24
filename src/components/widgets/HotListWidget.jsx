@@ -17,13 +17,11 @@ function hotPlan(size) {
   const cols = size?.cols ?? 2
   const rows = size?.rows ?? 1
   const base = { title: false, chips: true, chipLimit: 5, hint: false, items: 4, value: true, rank: true }
-  /** 旧配置的「通栏一行」（无预设 key 且 cols >= 5）保持四行榜单 */
-  if (key === "full" || (!key && rows <= 1 && cols >= 5)) return { ...base, items: 3 }
   if (key === '1x1' || (cols <= 1 && rows <= 1)) return { ...base, chipLimit: 3, items: 4, value: false }
   if (key === '2x1' || (rows <= 1 && cols <= 2)) return { ...base, chipLimit: 5, items: 4, value: true }
   if (cols <= 1) return { ...base, chips: false, hint: true, items: 8, value: false }
   if (key === '2x2') return { ...base, chipLimit: 3, items: 9, value: true }
-  return { ...base, chipLimit: 5, items: 10, value: true }
+  return { ...base, chipLimit: 5, items: 8, value: true }
 }
 
 export default function HotListWidget({ delay, size }) {

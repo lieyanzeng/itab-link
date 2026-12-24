@@ -31,11 +31,10 @@ function worldPlan(size) {
   const cols = size?.cols ?? 2
   const rows = size?.rows ?? 1
   const base = { cities: 4, city: true, offset: false, day: false, title: false, hint: false, columns: 2 }
-  /** 旧配置的「通栏一行」（无预设 key 且宽 ≥ 5 格）四座城市排成一行 */
-  if (key === "full" || (!key && rows <= 1 && cols >= 5)) return { ...base, columns: 4, offset: true, day: true }
   /** 1x1 = 150×150 方卡：2×2 城市时间宫格；2x1 = 330×150 宽卡：四城横向一排 */
   if (key === '2x1' || (rows <= 1 && cols >= 2)) return { ...base, columns: 4 }
   if (cols <= 1 && rows >= 2) return { ...base, cities: 4, columns: 1, offset: true, day: true }
+  if (key === '4x2' || cols >= 4) return { ...base, columns: 4, offset: true }
   return base
 }
 

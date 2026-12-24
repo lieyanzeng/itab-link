@@ -15,16 +15,13 @@ function bookmarkPlan(size) {
   const cols = size?.cols ?? 1
   const rows = size?.rows ?? 1
   const base = { title: false, count: false, add: false, chips: false, columns: 3, items: 6, names: true, iconSize: 34, chipLimit: 99 }
-  /** 旧配置的「通栏一行」（无预设 key 且宽 ≥ 5 格）横向铺开一行图标 */
-  if (key === "full" || (!key && rows <= 1 && cols >= 5)) return { ...base, columns: 8, items: 8, names: false, iconSize: 38 }
   /** 1x1 = 150×150 方卡：纯 3×2 图标宫格（名称在卡片下方，内部留给图标） */
   if (key === '1x1' || (cols <= 1 && rows <= 1)) return base
   /** 2x1 = 330×150 宽卡：一行 6 个图标 */
   if (key === '2x1' || (rows <= 1 && cols >= 2)) return { ...base, columns: 6, items: 6, iconSize: 40, names: false }
   if (cols <= 1) return { ...base, columns: 2, items: 8, iconSize: 36 }
   if (key === '2x2' || (cols <= 2 && rows <= 2)) return { ...base, columns: 4, items: 8, iconSize: 38 }
-  if (key === '2x3') return { ...base, columns: 4, items: 12, iconSize: 38 }
-  return { ...base, count: true, add: true, chips: true, columns: key === '6x3' ? 8 : 6, items: key === '6x3' ? 16 : 12, iconSize: 40 }
+  return { ...base, count: true, add: true, chips: true, columns: 6, items: 12, iconSize: 40 }
 }
 
 export default function BookmarksWidget({ delay, size }) {

@@ -23,22 +23,32 @@ const spanSize = (cols, rows) => ({
   height: rows * CELL_HEIGHT + (rows - 1) * CELL_GAP,
 })
 
-/** 右键菜单可选的布局尺寸 */
+/** 右键菜单可选的布局尺寸（仅这 5 种）：1x1 / 2x1 / 1x2 / 2x2 / 4x2 */
 export const WIDGET_SIZES = [
   { key: '1x1', label: '1x1', ...spanSize(1, 1) },
   { key: '2x1', label: '2x1', ...spanSize(2, 1) },
   { key: '1x2', label: '1x2', ...spanSize(1, 2) },
   { key: '2x2', label: '2x2', ...spanSize(2, 2) },
-  { key: '2x3', label: '2x3', ...spanSize(2, 3) },
   { key: '4x2', label: '4x2', ...spanSize(4, 2) },
-  { key: '4x3', label: '4x3', ...spanSize(4, 3) },
-  { key: '6x3', label: '6x3', ...spanSize(6, 3) },
 ]
 
-/** 兼容旧配置里保存的尺寸 key：2 为中等宽卡（映射 2x1 = 330×150），4 为通栏 1 行（is-full 专属样式） */
-export const LEGACY_WIDGET_SIZES = {
-  '2': { key: '2x1', tier: 'md', ...spanSize(2, 1) },
-  '4': { key: 'full', cols: 12, rows: 1, tier: 'lg', width: null, height: ROW_HEIGHT },
+export const WIDGET_SIZE_KEYS = new Set(WIDGET_SIZES.map((item) => item.key))
+
+/** 已废弃尺寸 key → 最接近的合法尺寸：旧版数字 key、通栏 full 与 2x3/4x3/6x3 统一收敛到上述 5 种 */
+const LEGACY_SIZE_ALIASES = {
+  2: '2x1',
+  4: '2x1',
+  full: '2x1',
+  '2x3': '2x2',
+  '4x3': '4x2',
+  '6x3': '4x2',
+}
+
+/** 把任意历史尺寸 key 归一化为 5 种合法 key 之一；无法识别时返回 null 交由调用方兜底 */
+export function normalizeWidgetSizeKey(key) {
+  if (WIDGET_SIZE_KEYS.has(key)) return key
+  const alias = LEGACY_SIZE_ALIASES[key]
+  return alias && WIDGET_SIZE_KEYS.has(alias) ? alias : null
 }
 
 /** 「添加图标 → 小组件」面板的分类标签，顺序即展示顺序 */
