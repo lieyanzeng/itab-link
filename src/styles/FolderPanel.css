@@ -1,4 +1,4 @@
-/* 文件夹展开面板：点击看板上的文件夹后弹出 */
+/* 文件夹展开面板（参考 iTab）：标题在面板外上方居中，下方宽幅浅色毛玻璃面板 */
 
 .folder-panel-mask {
   position: fixed;
@@ -7,164 +7,125 @@
   display: grid;
   place-items: center;
   padding: 24px;
-  background: rgba(8, 12, 20, 0.34);
-  backdrop-filter: blur(3px);
-  -webkit-backdrop-filter: blur(3px);
-  animation: folderMaskIn 0.18s ease both;
+  background: rgba(8, 12, 20, 0.26);
+  backdrop-filter: blur(12px) saturate(1.1);
+  -webkit-backdrop-filter: blur(12px) saturate(1.1);
+  animation: folderMaskIn 0.2s ease both;
 }
 
-.folder-panel {
+.folder-panel-stage {
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 14px;
-  width: min(420px, 100%);
-  max-height: min(72vh, 520px);
-  padding: 16px 16px 18px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 22px;
-  background: rgba(31, 35, 42, 0.92);
-  color: #f7f9fc;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei',
-    sans-serif;
-  box-shadow: 0 28px 70px -18px rgba(0, 0, 0, 0.65);
-  backdrop-filter: blur(28px) saturate(1.35);
-  -webkit-backdrop-filter: blur(28px) saturate(1.35);
-  animation: folderPanelIn 0.22s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+  width: min(820px, calc(100vw - 48px));
+  max-height: calc(100vh - 48px);
 }
 
-body[data-theme='light'] .folder-panel {
-  border-color: rgba(17, 24, 39, 0.08);
-  background: rgba(255, 255, 255, 0.95);
-  color: #111827;
-  box-shadow: 0 28px 70px -24px rgba(28, 40, 68, 0.45);
-}
-
+/* 标题区：固定高度，标题与重命名输入框原地切换，面板不跳动 */
 .folder-panel-head {
   display: flex;
   align-items: center;
-  gap: 10px;
+  justify-content: center;
   flex: none;
-}
-
-.folder-panel-badge {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 11px;
-  background: rgba(255, 255, 255, 0.12);
-  color: #f7f9fc;
-  font-size: 16px;
-}
-
-body[data-theme='light'] .folder-panel-badge {
-  background: rgba(17, 24, 39, 0.06);
-  color: #374151;
+  width: 100%;
+  height: 44px;
 }
 
 .folder-panel-title {
-  display: flex;
-  flex: 1;
-  min-width: 0;
+  display: inline-flex;
   align-items: center;
-  gap: 6px;
+  justify-content: center;
+  max-width: 100%;
 }
 
 .folder-panel-title h3 {
   max-width: 100%;
   margin: 0;
+  padding: 4px 10px;
   overflow: hidden;
-  color: inherit;
-  font-size: 15px;
-  font-weight: 600;
+  color: #fff;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei',
+    sans-serif;
+  font-size: 20px;
+  font-weight: 500;
   line-height: 1.4;
+  letter-spacing: 0.04em;
+  text-align: center;
   text-overflow: ellipsis;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.45);
   white-space: nowrap;
-  cursor: text;
+  cursor: pointer;
+  border-radius: 8px;
+  user-select: none;
+  transition: background 0.16s ease;
 }
 
-.folder-panel-count {
-  flex: none;
-  margin-left: 2px;
-  color: rgba(247, 249, 252, 0.52);
-  font-size: 11.5px;
-  white-space: nowrap;
+.folder-panel-title h3:hover {
+  background: rgba(255, 255, 255, 0.14);
 }
 
-body[data-theme='light'] .folder-panel-count {
-  color: #6b7280;
+body[data-theme='light'] .folder-panel-title h3 {
+  color: #111827;
+  text-shadow: 0 1px 10px rgba(255, 255, 255, 0.55);
 }
 
-.folder-panel-edit {
-  display: flex;
-  flex: 1;
-  min-width: 0;
-  align-items: center;
-  gap: 6px;
+body[data-theme='light'] .folder-panel-title h3:hover {
+  background: rgba(17, 24, 39, 0.06);
 }
 
+/* 重命名输入框：与标题同位置，深色半透明圆角框，白字居中 */
 .folder-panel-input {
-  flex: 1;
-  min-width: 0;
-  height: 32px;
-  padding: 0 10px;
-  border: 1px solid rgba(var(--accent-rgb), 0.85);
-  border-radius: 9px;
-  background: rgba(255, 255, 255, 0.08);
-  color: inherit;
-  font-family: inherit;
-  font-size: 13.5px;
+  width: min(210px, 72vw);
+  height: 42px;
+  padding: 0 14px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 10px;
+  background: rgba(40, 44, 51, 0.74);
+  color: #fff;
+  caret-color: #fff;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei',
+    sans-serif;
+  font-size: 19px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-align: center;
   outline: none;
+  box-shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
 }
 
 body[data-theme='light'] .folder-panel-input {
-  background: #fff;
-}
-
-.folder-panel-iconbtn {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  border: none;
-  border-radius: 8px;
-  background: transparent;
-  color: rgba(247, 249, 252, 0.62);
-  font-size: 13px;
-  cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
-}
-
-.folder-panel-iconbtn:hover {
-  background: rgba(255, 255, 255, 0.12);
-  color: #fff;
-}
-
-.folder-panel-iconbtn.is-confirm {
-  color: var(--accent-soft);
-}
-
-body[data-theme='light'] .folder-panel-iconbtn {
-  color: #6b7280;
-}
-
-body[data-theme='light'] .folder-panel-iconbtn:hover {
-  background: rgba(17, 24, 39, 0.06);
+  border-color: rgba(17, 24, 39, 0.14);
+  background: rgba(255, 255, 255, 0.92);
   color: #111827;
+  caret-color: #111827;
+  box-shadow: 0 10px 28px -14px rgba(28, 40, 68, 0.4);
 }
 
-.folder-panel-close {
-  margin-left: auto;
+/* 宽幅浅色毛玻璃面板 */
+.folder-panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 220px;
+  max-height: min(62vh, 520px);
+  padding: 26px 26px 24px;
+  border: 1px solid rgba(255, 255, 255, 0.66);
+  border-radius: 30px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.6));
+  box-shadow: 0 26px 64px -26px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(34px) saturate(1.5);
+  -webkit-backdrop-filter: blur(34px) saturate(1.5);
+  animation: folderPanelIn 0.24s cubic-bezier(0.2, 0.8, 0.3, 1) both;
 }
 
 .folder-panel-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px 6px;
-  padding: 4px 2px 2px;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  align-content: start;
+  gap: 16px 8px;
   overflow-y: auto;
   scrollbar-width: thin;
 }
@@ -173,22 +134,18 @@ body[data-theme='light'] .folder-panel-iconbtn:hover {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   min-width: 0;
-  padding: 8px 4px 6px;
-  border-radius: 12px;
-  color: inherit;
+  padding: 6px 4px 7px;
+  border-radius: 14px;
+  color: #2f3640;
   text-decoration: none;
   transition: background 0.16s ease, transform 0.16s ease;
 }
 
 .folder-panel-item:hover {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.42);
   transform: translateY(-2px);
-}
-
-body[data-theme='light'] .folder-panel-item:hover {
-  background: rgba(17, 24, 39, 0.05);
 }
 
 .folder-panel-icon {
@@ -200,10 +157,14 @@ body[data-theme='light'] .folder-panel-item:hover {
 .folder-panel-name {
   width: 100%;
   overflow: hidden;
-  font-size: 11.5px;
+  color: #3a414b;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei',
+    sans-serif;
+  font-size: 12px;
   line-height: 1.4;
   text-align: center;
   text-overflow: ellipsis;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
   white-space: nowrap;
 }
 
@@ -219,7 +180,7 @@ body[data-theme='light'] .folder-panel-item:hover {
 @keyframes folderPanelIn {
   from {
     opacity: 0;
-    transform: translateY(10px) scale(0.96);
+    transform: translateY(12px) scale(0.97);
   }
   to {
     opacity: 1;
@@ -228,7 +189,36 @@ body[data-theme='light'] .folder-panel-item:hover {
 }
 
 @media (max-width: 760px) {
+  .folder-panel-mask {
+    padding: 16px;
+  }
+
+  .folder-panel-stage {
+    width: calc(100vw - 32px);
+    gap: 10px;
+  }
+
+  .folder-panel-head {
+    height: 40px;
+  }
+
+  .folder-panel-title h3 {
+    font-size: 18px;
+  }
+
+  .folder-panel-input {
+    height: 38px;
+    font-size: 17px;
+  }
+
+  .folder-panel {
+    min-height: 180px;
+    padding: 18px 16px 16px;
+    border-radius: 24px;
+  }
+
   .folder-panel-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+    gap: 12px 6px;
   }
 }

@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { CheckOutlined, CloseOutlined, EditOutlined, FolderOpenOutlined } from '@ant-design/icons'
 import BookmarkIcon, { iconSignature } from './BookmarkIcon'
 import { FOLDER_NAME_MAX } from '../utils/folders'
 import '@/styles/FolderPanel.css'
 
 /**
- * 文件夹展开面板：点击看板上的文件夹后弹出，展示文件夹内图标（点击直接打开），
- * 标题支持点击铅笔按钮或双击重命名，点击遮罩 / 按 Esc / 右上角关闭。
+ * 文件夹展开面板（参考 iTab 文件夹面板）：
+ * 标题在面板外上方居中，重命名时标题原地变为输入框；下方为宽幅浅色毛玻璃面板，
+ * 内部图标按网格排列，点击直接打开。点击遮罩 / 按 Esc 关闭。
  */
 export default function FolderPanel({ folder, iconRadius, onClose, onRename }) {
   const [editing, setEditing] = useState(false)
@@ -62,78 +62,59 @@ export default function FolderPanel({ folder, iconRadius, onClose, onRename }) {
         if (event.target === event.currentTarget) onClose()
       }}
     >
-      <div className="folder-panel" role="dialog" aria-modal="true" aria-label={folder.name}>
+      <div className="folder-panel-stage" role="dialog" aria-modal="true" aria-label={folder.name}>
         <div className="folder-panel-head">
-          <span className="folder-panel-badge">
-            <FolderOpenOutlined />
-          </span>
           {editing ? (
-            <div className="folder-panel-edit">
-              <input
-                ref={inputRef}
-                className="folder-panel-input"
-                value={draft}
-                maxLength={FOLDER_NAME_MAX}
-                aria-label="文件夹名称"
-                onChange={(event) => setDraft(event.target.value)}
-                onBlur={() => finishEdit(true)}
-                onKeyDown={(event) => {
-                  event.stopPropagation()
-                  if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
-                    event.preventDefault()
-                    finishEdit(true)
-                  } else if (event.key === 'Escape') {
-                    event.preventDefault()
-                    finishEdit(false)
-                  }
-                }}
-              />
-              <button
-                type="button"
-                className="folder-panel-iconbtn is-confirm"
-                aria-label="保存名称"
-                onMouseDown={(event) => event.preventDefault()}
-                onClick={() => finishEdit(true)}
-              >
-                <CheckOutlined />
-              </button>
-            </div>
+            <input
+              ref={inputRef}
+              className="folder-panel-input"
+              value={draft}
+              maxLength={FOLDER_NAME_MAX}
+              aria-label="文件夹名称"
+              onChange={(event) => setDraft(event.target.value)}
+              onBlur={() => finishEdit(true)}
+              onKeyDown={(event) => {
+                event.stopPropagation()
+                if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
+                  event.preventDefault()
+                  finishEdit(true)
+                } else if (event.key === 'Escape') {
+                  event.preventDefault()
+                  finishEdit(false)
+                }
+              }}
+            />
           ) : (
             <div className="folder-panel-title">
-              <h3 title="双击重命名" onDoubleClick={startEdit}>
+              <h3 title="点击重命名" onClick={startEdit}>
                 {folder.name}
               </h3>
-              <button type="button" className="folder-panel-iconbtn" aria-label="重命名文件夹" onClick={startEdit}>
-                <EditOutlined />
-              </button>
-              <span className="folder-panel-count">{children.length} 个图标</span>
             </div>
           )}
-          <button type="button" className="folder-panel-iconbtn folder-panel-close" aria-label="关闭" onClick={onClose}>
-            <CloseOutlined />
-          </button>
         </div>
 
-        <div className="folder-panel-grid">
-          {children.map((child) => (
-            <a
-              key={child.id}
-              className="folder-panel-item"
-              href={child.url}
-              target="_self"
-              rel="noreferrer"
-              title={child.name}
-              onClick={onClose}
-            >
-              <span
-                className="folder-panel-icon"
-                style={{ '--bm-size': '48px', '--bm-radius': iconRadius || '12px' }}
+        <div className="folder-panel">
+          <div className="folder-panel-grid">
+            {children.map((child) => (
+              <a
+                key={child.id}
+                className="folder-panel-item"
+                href={child.url}
+                target="_self"
+                rel="noreferrer"
+                title={child.name}
+                onClick={onClose}
               >
-                <BookmarkIcon key={iconSignature(child.icon, child.url)} item={child} />
-              </span>
-              <span className="folder-panel-name">{child.name}</span>
-            </a>
-          ))}
+                <span
+                  className="folder-panel-icon"
+                  style={{ '--bm-size': '56px', '--bm-radius': iconRadius || '10px' }}
+                >
+                  <BookmarkIcon key={iconSignature(child.icon, child.url)} item={child} />
+                </span>
+                <span className="folder-panel-name">{child.name}</span>
+              </a>
+            ))}
+          </div>
         </div>
       </div>
     </div>,
