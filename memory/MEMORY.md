@@ -2,8 +2,8 @@
 
 ## 项目架构记忆（必读）
 
-本项目的架构约定与复用模式记录于：`.workbuddy/memory/PROJECT_ARCHITECTURE.md`
-绝对路径：`D:\project\person\itab-link\.workbuddy\memory\PROJECT_ARCHITECTURE.md`
+本项目的架构约定与复用模式记录于：`memory/PROJECT_ARCHITECTURE.md`
+绝对路径：`D:\project\person\itab-link\memory\PROJECT_ARCHITECTURE.md`
 
 **项目定位**：纯前端小组件式浏览器新标签页 itab-newtab（React 18 + Vite 5 + antd 5，可打包为 Chrome MV3 扩展）；10 个小组件（天气含多城市列表/自动定位/详情弹窗）+ 面板自定义图标卡片 + 56px 图标单元 5 尺寸（1x1/2x1/1x2/2x2/4x2）网格瀑布流多分组看板（GroupBar + FLIP 拖拽 + 分组侧边栏配置）+ 自定义搜索引擎 + 备忘录，无后端无路由，配置只存 localStorage，支持深浅色/跟随系统/主题色、JSON 导入导出 / `ITAB1-` 同步码 / WebDAV 备份。
 
