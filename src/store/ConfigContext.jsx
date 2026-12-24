@@ -49,9 +49,19 @@ function applyRememberGroup(config) {
   return { ...config, activeGroupId: first.id }
 }
 
+/** 图标大小设置已移除：清理旧配置 bookmarkStyle.iconSize，避免旧缓存或导入配置残留该字段 */
+function dropLegacyBookmarkIconSize(config) {
+  const style = config.bookmarkStyle
+  if (!style || !('iconSize' in style)) return config
+  const nextStyle = { ...style }
+  delete nextStyle.iconSize
+  return { ...config, bookmarkStyle: nextStyle }
+}
+
 /** 旧配置迁移 + 默认值合并 + 分组规整，导入 / 读取共用 */
 function prepareConfig(raw) {
-  return applyRememberGroup(dropLegacyMemoSample(normalizeGroups(mergeConfig(createDefaultConfig(), migrateLegacyGroups(raw)))))
+  const merged = dropLegacyMemoSample(dropLegacyBookmarkIconSize(normalizeGroups(mergeConfig(createDefaultConfig(), migrateLegacyGroups(raw)))))
+  return applyRememberGroup(merged)
 }
 
 function loadConfig() {

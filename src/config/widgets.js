@@ -8,10 +8,10 @@
 export const ROW_HEIGHT = 242
 export const ROW_GAP = 16
 
-/** 布局单元：1x1 = 70px × 80px，跨格时每多一格加一个单元和 20px 间距 */
+/** 布局单元：1x1 = 70px × 80px，跨格时每多一格加一个单元和 16px 间距（与看板 gap: 16px 一致） */
 const CELL_WIDTH = 70
 const CELL_HEIGHT = 80
-const CELL_GAP = 20
+const CELL_GAP = 16
 
 const spanSize = (cols, rows) => ({
   cols,

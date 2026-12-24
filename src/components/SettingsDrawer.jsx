@@ -15,7 +15,7 @@ import {
   ReloadOutlined,
   UploadOutlined,
 } from '@ant-design/icons'
-import { BOOKMARK_SHAPES, BOOKMARK_ICON_SIZE, CLOCK_COLORS, CLOCK_FONTS, SEARCH_ENGINES, SOLID_COLORS, THEME_COLORS, WALLPAPERS, resolveBookmarkIconSize } from '../config/defaults'
+import { BOOKMARK_SHAPES, CLOCK_COLORS, CLOCK_FONTS, SEARCH_ENGINES, SOLID_COLORS, THEME_COLORS, WALLPAPERS } from '../config/defaults'
 import { WIDGETS } from '../config/widgets'
 import { useConfig } from '../store/ConfigContext'
 import {
@@ -81,7 +81,6 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose }) {
 
   const wallpaper = config.wallpaper || {}
   const bookmarkStyle = config.bookmarkStyle || {}
-  const iconSize = resolveBookmarkIconSize(bookmarkStyle)
   const clock = config.clock || {}
   const webdav = config.webdav || {}
   const activeGroup = getActiveGroup(config)
@@ -452,18 +451,6 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose }) {
           value={bookmarkStyle.shape || 'soft'}
           onChange={(value) => patchConfig({ bookmarkStyle: { shape: value } })}
           options={BOOKMARK_SHAPES}
-        />
-        <div className="setting-head">
-          <span>图标大小</span>
-          <small>{iconSize}px · 30~50</small>
-        </div>
-        <Slider
-          min={BOOKMARK_ICON_SIZE.min}
-          max={BOOKMARK_ICON_SIZE.max}
-          step={1}
-          value={iconSize}
-          onChange={(value) => patchConfig({ bookmarkStyle: { iconSize: value } })}
-          tooltip={{ open: false }}
         />
         <small className="setting-tip">每个收藏还能单独设置图标：自动抓取、上传图片、Emoji 或文字。</small>
       </div>

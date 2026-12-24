@@ -480,6 +480,7 @@ body[data-theme='dark'] .gs-preview-line {
 
 /* ============ 组件栅格 ============ */
 .widget-board {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-content: flex-start;
@@ -553,6 +554,42 @@ body[data-theme='dark'] .gs-preview-line {
   height: var(--w-height, auto);
 }
 
+/* 小组件槽位：卡片在上、标题在下（对齐图标「图形 + 下方名称」的结构），卡片高度仍由 --w-card-height 决定 */
+.widget-slot.is-widget-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.widget-slot.is-widget-cell > .widget {
+  flex: none;
+  width: 100%;
+  height: var(--w-card-height, auto);
+  min-height: 0;
+}
+
+/* 小组件下方标题：风格对齐图标名称（.bm-name），居中单行省略，悬停提亮 */
+.widget-caption {
+  flex: none;
+  max-width: 100%;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--text-2);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  user-select: none;
+  cursor: grab;
+  animation: widgetIn 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  transition: color 0.2s ease, opacity 0.2s ease;
+}
+
+.widget-slot:hover > .widget-caption {
+  color: var(--text-1);
+}
+
 /* ============ 卡片基础 ============ */
 .widget {
   position: relative;
@@ -588,6 +625,16 @@ body[data-theme='dark'] .gs-preview-line {
 }
 
 /* 拖拽排序 */
+/* widgetIn 只作初次入场：入场结束或开始拖拽后标记 is-entered，换位重排只走槽位 FLIP 滑动，不再先隐藏再显示 */
+.widget-slot.is-entered > .widget,
+.widget-slot.is-entered > .widget-caption,
+.widget-slot.is-entered > .board-icon-card,
+.widget-board.is-sorting .widget,
+.widget-board.is-sorting .widget-caption,
+.widget-board.is-sorting .board-icon-card {
+  animation: none;
+}
+
 .widget-slot[draggable='true'] .widget {
   cursor: grab;
 }
@@ -599,6 +646,10 @@ body[data-theme='dark'] .gs-preview-line {
 .widget-slot.is-dragging .widget {
   opacity: 0.4;
   transform: scale(0.98);
+}
+
+.widget-slot.is-dragging .widget-caption {
+  opacity: 0.4;
 }
 
 .widget-slot.is-over .widget {
@@ -781,8 +832,8 @@ body[data-theme='dark'] .gs-preview-line {
   position: relative;
   display: grid;
   place-items: center;
-  width: var(--bm-size, 48px);
-  height: var(--bm-size, 48px);
+  width: var(--bm-size, 56px);
+  height: var(--bm-size, 56px);
   border-radius: var(--bm-radius, 10px);
   background: rgba(255, 255, 255, 0.92);
   box-shadow: 0 8px 18px -12px rgba(0, 0, 0, 0.9);
@@ -792,8 +843,8 @@ body[data-theme='dark'] .gs-preview-line {
 
 .bm-icon img {
   display: block;
-  width: calc(var(--bm-size, 48px) * 0.62);
-  height: calc(var(--bm-size, 48px) * 0.62);
+  width: calc(var(--bm-size, 56px) * 0.62);
+  height: calc(var(--bm-size, 56px) * 0.62);
   border-radius: 22%;
   object-fit: contain;
 }
@@ -812,13 +863,13 @@ body[data-theme='dark'] .gs-preview-line {
   align-items: center;
   justify-content: center;
   color: #fff;
-  font-size: calc(var(--bm-size, 48px) * 0.47);
+  font-size: calc(var(--bm-size, 56px) * 0.47);
   font-weight: 600;
   letter-spacing: 0.02em;
 }
 
 .bm-emoji {
-  font-size: calc(var(--bm-size, 48px) * 0.54);
+  font-size: calc(var(--bm-size, 56px) * 0.54);
   line-height: 1;
 }
 
@@ -3289,7 +3340,7 @@ body[data-theme='light'] .dp-chip {
 
 @media (max-width: 760px) {
   .widget-board {
-    gap: 14px;
+    gap: 16px;
     padding: 0 16px;
     margin-top: 26px;
   }
@@ -4886,12 +4937,17 @@ body[data-theme='dark'] .cd-config .cd-time-box .ant-picker.cd-time-range .ant-p
   gap: 6px;
   width: 100%;
   height: 100%;
-  padding: 8px 4px 6px;
+  padding: 8px 0 6px;
   color: var(--text-1);
   text-decoration: none;
   overflow: hidden;
   animation: widgetIn 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   transition: transform 0.2s ease, box-shadow 0.28s ease;
+}
+
+/* 图标槽宽度等于 --bm-size，禁止收缩且不留左右内边距，让看板 gap: 16px 直接成为视觉间距 */
+.board-icon-card .bm-icon {
+  flex-shrink: 0;
 }
 
 .board-icon-card:hover {
@@ -4917,6 +4973,8 @@ body[data-theme='dark'] .cd-config .cd-time-box .ant-picker.cd-time-range .ant-p
 
 /* 添加图标入口卡 */
 .widget-add-slot {
+  /* 拖拽预览通过槽位内联 order 调整顺序，固定添加按钮始终排在所有卡片之后 */
+  order: 1000;
   display: inline-grid;
   place-items: center;
   align-content: center;
@@ -6267,11 +6325,22 @@ body[data-theme='light'] .memo-modal .ant-modal-content {
   padding: 4px 2px;
 }
 
-/* 宽卡两行图标墙：收紧条目内边距，让两行 48px 图标完整落在卡片内 */
+/* 宽卡两行图标墙：收紧卡片与条目纵向间距，让两行 56px 图标完整落在卡片内不滚动 */
+.widget.bookmarks-widget.is-4x3,
+.widget.bookmarks-widget.is-6x3 {
+  gap: 10px;
+  padding: 12px 20px;
+}
+
+.widget.bookmarks-widget.is-4x3 .widget-body,
+.widget.bookmarks-widget.is-6x3 .widget-body {
+  gap: 8px;
+}
+
 .widget.is-4x3 .bm-item,
 .widget.is-6x3 .bm-item {
   gap: 4px;
-  padding: 4px 6px 2px;
+  padding: 2px 6px;
 }
 
 /* ---- 快捷操作 ---- */

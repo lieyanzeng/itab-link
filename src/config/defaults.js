@@ -91,15 +91,8 @@ export const BOOKMARK_SHAPES = [
   { value: 'square', label: '方形' },
 ]
 
-/** 收藏图标尺寸可调范围（px）：设置滑杆与运行时钳制共用 */
-export const BOOKMARK_ICON_SIZE = { min: 30, max: 50, default: 48 }
-
-/** 读取收藏图标尺寸：空值 / 非法值回退默认 48，并钳制在 30~50 */
-export function resolveBookmarkIconSize(style) {
-  const value = Number(style?.iconSize)
-  if (!Number.isFinite(value) || value <= 0) return BOOKMARK_ICON_SIZE.default
-  return Math.min(BOOKMARK_ICON_SIZE.max, Math.max(BOOKMARK_ICON_SIZE.min, Math.round(value)))
-}
+/** 收藏 / 面板图标默认尺寸（px）：固定 56，不再提供设置项 */
+export const BOOKMARK_ICON_SIZE = 56
 
 /** 收藏图标形状 → 圆角值：网页收藏与面板图标共用 */
 export const BOOKMARK_SHAPE_RADIUS = { soft: '10px', circle: '50%', square: '6px' }
@@ -302,7 +295,7 @@ export function createDefaultConfig() {
     clock: { showDate: true, showWeek: true, showLunar: true, hour24: true, showSeconds: true, size: 100, font: 'system', color: '', bold: false },
     memos: [],
     bookmarks: BOOKMARKS,
-    bookmarkStyle: { shape: 'soft', iconSize: BOOKMARK_ICON_SIZE.default },
+    bookmarkStyle: { shape: 'soft' },
     dock: { pinned: ['b1', 'b2', 'b6', 'b4'] },
     groupSidebar: { ...GROUP_SIDEBAR_DEFAULTS },
     activeGroupId: 'g-default',

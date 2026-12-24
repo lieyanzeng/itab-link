@@ -6,7 +6,7 @@ import Widget from '../Widget'
 import BookmarkIcon, { iconSignature } from '../BookmarkIcon'
 import IconFormDialog from '../IconFormDialog'
 import { useConfig } from '../../store/ConfigContext'
-import { resolveBookmarkIconSize, resolveBookmarkRadius } from '../../config/defaults'
+import { BOOKMARK_ICON_SIZE, resolveBookmarkRadius } from '../../config/defaults'
 import { on } from '../../utils/events'
 
 /** 布局 → 内容计划：按卡片可容纳的行列数决定标题、分类、图标列数与条目上限 */
@@ -54,7 +54,7 @@ export default function BookmarksWidget({ delay, size }) {
   const bookmarkStyle = config.bookmarkStyle || {}
   const iconVars = {
     '--bm-radius': resolveBookmarkRadius(bookmarkStyle),
-    '--bm-size': `${plan.iconSize ?? resolveBookmarkIconSize(bookmarkStyle)}px`,
+    '--bm-size': `${plan.iconSize ?? BOOKMARK_ICON_SIZE}px`,
   }
 
   const categories = useMemo(

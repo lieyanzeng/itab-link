@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { App, Button, ConfigProvider as AntConfigProvider, Input, Modal, theme } from 'antd'
 import { AppstoreOutlined, DeleteOutlined, EditOutlined, HomeOutlined, PlusOutlined } from '@ant-design/icons'
 import { useConfig } from '../store/ConfigContext'
-import { resolveBookmarkIconSize, resolveBookmarkRadius, resolveGroupSidebar } from '../config/defaults'
+import { BOOKMARK_ICON_SIZE, resolveBookmarkRadius, resolveGroupSidebar } from '../config/defaults'
 import { WIDGETS, WIDGET_SIZES } from '../config/widgets'
 import { resolveWidgetSize } from '../utils/widgetSize'
 import { getActiveGroup, patchGroup } from '../utils/groups'
@@ -69,10 +69,91 @@ function resolveSize(item, sizes) {
   return resolveWidgetSize(raw, { cols: item.size.cols, height: item.size.height })
 }
 
+/** 拖拽换位滑动动效参数 */
+const SWAP_SLIDE_DURATION = 280
+const SWAP_SLIDE_EASING = 'cubic-bezier(0.2, 0.75, 0.25, 1)'
+/** 连续 dragover 防抖：间隔过短且指针几乎未动时不重复换位，避免边界抖动 */
+const SWAP_MIN_INTERVAL = 80
+const SWAP_MIN_MOVE = 8
+
+function arraysEqual(a, b) {
+  return a.length === b.length && a.every((item, index) => item === b[index])
+}
+
+/** 把 sourceKey 移到 beforeKey 之前（beforeKey 为 null 时放到最后一个可见项之后），隐藏组件相对位置不变 */
+function insertKeyBefore(currentOrder, sourceKey, beforeKey, visibleKeys) {
+  const next = currentOrder.filter((key) => key !== sourceKey)
+  if (beforeKey && beforeKey !== sourceKey) {
+    const targetIndex = next.indexOf(beforeKey)
+    if (targetIndex >= 0) {
+      next.splice(targetIndex, 0, sourceKey)
+      return next
+    }
+  }
+  let insertAt = next.length
+  for (let index = next.length - 1; index >= 0; index -= 1) {
+    if (visibleKeys.has(next[index])) {
+      insertAt = index + 1
+      break
+    }
+  }
+  next.splice(insertAt, 0, sourceKey)
+  return next
+}
+
+/**
+ * 按指针坐标计算插入锚点（插到哪个可见项之前；null = 可见区末尾；undefined = 无可参考项保持现状）。
+ * 使用 offsetLeft/offsetTop 布局坐标而非 getBoundingClientRect，避免进行中的滑动动画位移干扰命中而反复横跳。
+ */
+function findInsertBeforeKey(board, order, sourceKey, visibleKeys, x, y) {
+  const slotNodes = new Map()
+  board.querySelectorAll('.widget-slot').forEach((node) => {
+    if (node.dataset.key) slotNodes.set(node.dataset.key, node)
+  })
+
+  const items = []
+  order.forEach((key) => {
+    if (key === sourceKey || !visibleKeys.has(key)) return
+    const node = slotNodes.get(key)
+    if (!node) return
+    items.push({
+      key,
+      left: node.offsetLeft,
+      top: node.offsetTop,
+      width: node.offsetWidth,
+      height: node.offsetHeight,
+    })
+  })
+  if (!items.length) return undefined
+
+  /** 同一 flex 行内元素 top 一致（看板 align-items: flex-start），按行聚合后用行中线划分上下行 */
+  const rows = []
+  items.forEach((item) => {
+    const row = rows[rows.length - 1]
+    if (row && Math.abs(item.top - row.top) <= 4) {
+      row.items.push(item)
+      row.bottom = Math.max(row.bottom, item.top + item.height)
+    } else {
+      rows.push({ top: item.top, bottom: item.top + item.height, items: [item] })
+    }
+  })
+
+  for (let index = 0; index < rows.length; index += 1) {
+    const row = rows[index]
+    const centerY = row.top + (row.bottom - row.top) / 2
+    if (y >= centerY) continue
+    const rowItems = [...row.items].sort((a, b) => a.left - b.left)
+    const hit = rowItems.find((item) => x < item.left + item.width / 2)
+    if (hit) return hit.key
+    return rows[index + 1]?.items[0]?.key || null
+  }
+  return null
+}
+
 export default function WidgetBoard({ onOpenSettings }) {
   const { config, update } = useConfig()
   const { message } = App.useApp()
-  const iconSize = resolveBookmarkIconSize(config.bookmarkStyle)
+  const iconSize = BOOKMARK_ICON_SIZE
   const iconRadius = resolveBookmarkRadius(config.bookmarkStyle)
   /** 当前分组：面板图标、布局与小组件显隐都按分组独立存储 */
   const activeGroup = getActiveGroup(config)
@@ -91,6 +172,11 @@ export default function WidgetBoard({ onOpenSettings }) {
   const wheelStateRef = useRef({ locked: false, lastAt: 0, timer: 0 })
   const [dragKey, setDragKey] = useState('')
   const [overKey, setOverKey] = useState('')
+  /** 拖拽预览顺序：仅通过 flex order 改变视觉位置，拖拽期间 DOM 顺序不变，避免原生拖拽中断与重播入场动画 */
+  const [previewOrder, setPreviewOrder] = useState(null)
+  /** 已完成入场的卡片 key（必须走 React className 声明式渲染，手动改 classList 会被 is-dragging 等类名更新覆盖） */
+  const [enteredState, setEnteredState] = useState(() => ({ groupId, keys: new Set() }))
+  const enteredKeys = enteredState.groupId === groupId ? enteredState.keys : null
   const [menu, setMenu] = useState(null)
   const [iconEditor, setIconEditor] = useState(null)
   const [iconDraft, setIconDraft] = useState('')
@@ -100,6 +186,14 @@ export default function WidgetBoard({ onOpenSettings }) {
   const [iconToken, setIconToken] = useState(0)
   const dragFrame = useRef(0)
   const menuRef = useRef(null)
+  const boardRef = useRef(null)
+  /** 以下 ref 与拖拽 state 同步：原生 dragover/drop/dragend 高频触发时可同步读取最新值，不受闭包滞后影响 */
+  const dragKeyRef = useRef('')
+  const previewOrderRef = useRef(null)
+  const committedDropRef = useRef(false)
+  const lastSwapRef = useRef({ at: 0, x: 0, y: 0 })
+  const firstRectsRef = useRef(null)
+  const slotAnimationsRef = useRef(new Map())
 
   /** 栅格单元 = 小组件 + 当前分组的单个图标（key 前缀 bi:），统一参与拖拽排序 */
   const cells = useMemo(() => {
@@ -111,7 +205,7 @@ export default function WidgetBoard({ onOpenSettings }) {
       data,
       className: 'w-board-icon',
       layout: '1x1',
-      size: { cols: 1, height: 90 },
+      size: { cols: 1, height: 100 },
     }))
     const known = [...widgetCells, ...iconCells]
     const saved = (groupLayout?.order || []).filter((key) => known.some((item) => item.key === key))
@@ -126,9 +220,84 @@ export default function WidgetBoard({ onOpenSettings }) {
   /** 切换分组时收起残留的右键菜单与拖拽态 */
   useEffect(() => {
     setMenu(null)
+    cancelAnimationFrame(dragFrame.current)
+    dragKeyRef.current = ''
+    previewOrderRef.current = null
+    committedDropRef.current = false
     setDragKey('')
     setOverKey('')
+    setPreviewOrder(null)
   }, [groupId])
+
+  useEffect(() => () => {
+    cancelAnimationFrame(dragFrame.current)
+    slotAnimationsRef.current.forEach((animation) => animation.cancel())
+    slotAnimationsRef.current.clear()
+  }, [])
+
+  const markEntered = (keys) => {
+    if (!keys.length) return
+    setEnteredState((current) => {
+      const base = current.groupId === groupId ? current.keys : new Set()
+      const next = new Set(base)
+      keys.forEach((key) => next.add(key))
+      return next.size === base.size ? current : { groupId, keys: next }
+    })
+  }
+
+  /** 兜底：入场动画若因后台节流等原因未触发 animationend，超时后也标记已入场，确保后续换位只滑动不闪隐 */
+  useEffect(() => {
+    const keys = visible.map((item) => item.key)
+    const timer = window.setTimeout(() => markEntered(keys), visible.length * 60 + 700)
+    return () => window.clearTimeout(timer)
+  }, [groupId, visible.length])
+
+  /** 记录当前屏幕视觉位置（含未播完的位移变换），作为下一轮 FLIP 起点 */
+  const prepareSlotFlip = () => {
+    const board = boardRef.current
+    if (!board) return
+    const rects = new Map()
+    board.querySelectorAll('.widget-slot').forEach((node) => {
+      const rect = node.getBoundingClientRect()
+      rects.set(node.dataset.key, { left: rect.left, top: rect.top })
+    })
+    firstRectsRef.current = rects
+  }
+
+  /** FLIP 播放：DOM 提交后、浏览器绘制前完成旧动画取消与新动画启动，连续换位衔接顺滑无跳帧 */
+  useLayoutEffect(() => {
+    const firstRects = firstRectsRef.current
+    firstRectsRef.current = null
+    const board = boardRef.current
+    if (!firstRects || !board) return
+
+    slotAnimationsRef.current.forEach((animation) => animation.cancel())
+    slotAnimationsRef.current.clear()
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+
+    board.querySelectorAll('.widget-slot').forEach((node) => {
+      const key = node.dataset.key
+      const first = firstRects.get(key)
+      if (!first || typeof node.animate !== 'function') return
+      const last = node.getBoundingClientRect()
+      const dx = first.left - last.left
+      const dy = first.top - last.top
+      if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) return
+      const animation = node.animate(
+        [
+          { transform: `translate3d(${dx}px, ${dy}px, 0)` },
+          { transform: 'translate3d(0, 0, 0)' },
+        ],
+        { duration: SWAP_SLIDE_DURATION, easing: SWAP_SLIDE_EASING },
+      )
+      slotAnimationsRef.current.set(key, animation)
+      const cleanup = () => {
+        if (slotAnimationsRef.current.get(key) === animation) slotAnimationsRef.current.delete(key)
+      }
+      animation.onfinish = cleanup
+      animation.oncancel = cleanup
+    })
+  })
 
   /** 按分组在列表中的上下位置决定看板滑动方向：切到下方分组 → 上滑，切到上方分组 → 下滑 */
   useLayoutEffect(() => {
@@ -208,9 +377,15 @@ export default function WidgetBoard({ onOpenSettings }) {
     'widget-board',
     visible.length ? '' : 'is-empty',
     slideDir ? `is-switch-${slideDir}` : '',
+    dragKey ? 'is-sorting' : '',
   ]
     .filter(Boolean)
     .join(' ')
+
+  const previewOrderMap = useMemo(() => {
+    if (!previewOrder) return null
+    return new Map(previewOrder.map((key, index) => [key, index]))
+  }, [previewOrder])
 
   /** 修改当前分组（拖拽排序 / 尺寸 / 图标编辑 / 删除等），写回 config.groups */
   const patchActiveGroup = (patch) =>
@@ -242,14 +417,17 @@ export default function WidgetBoard({ onOpenSettings }) {
     }
   }, [menu])
 
-  /** 把被拖拽的卡片（小组件或单个图标）插入到目标卡片所在位置 */
-  const moveWidget = (fromKey, toKey) => {
-    const keys = cells.map((item) => item.key)
-    const from = keys.indexOf(fromKey)
-    const to = keys.indexOf(toKey)
-    if (from < 0 || to < 0 || from === to) return
-    keys.splice(to, 0, keys.splice(from, 1)[0])
-    patchActiveGroup({ layout: { order: keys } })
+  /** 按指针当前位置计算预览顺序；顺序无变化时返回 null */
+  const resolvePreviewOrder = (board, sourceKey, clientX, clientY) => {
+    const currentOrder = previewOrderRef.current || cells.map((item) => item.key)
+    const visibleKeys = new Set(visible.map((item) => item.key))
+    const boardRect = board.getBoundingClientRect()
+    const x = clientX - boardRect.left - board.clientLeft + board.scrollLeft
+    const y = clientY - boardRect.top - board.clientTop + board.scrollTop
+    const beforeKey = findInsertBeforeKey(board, currentOrder, sourceKey, visibleKeys, x, y)
+    if (beforeKey === undefined) return null
+    const nextOrder = insertKeyBefore(currentOrder, sourceKey, beforeKey, visibleKeys)
+    return arraysEqual(nextOrder, currentOrder) ? null : nextOrder
   }
 
   const handleDragStart = (event, key) => {
@@ -260,32 +438,80 @@ export default function WidgetBoard({ onOpenSettings }) {
     }
     event.dataTransfer.effectAllowed = 'move'
     event.dataTransfer.setData('text/plain', key)
-    // 延后一帧再标记拖拽态，避免部分浏览器在 dragstart 期间重绘导致拖拽中断
+    // ref 同步写入供紧随其后的 dragover/drop 读取；拖拽态类名延后一帧再加，保证原生拖拽残影截取的是完整卡片
+    dragKeyRef.current = key
+    previewOrderRef.current = null
+    committedDropRef.current = false
+    lastSwapRef.current = { at: 0, x: 0, y: 0 }
+    // 拖拽一开始即锁定所有可见卡片的已入场状态，杜绝换位与松手时重播 widgetIn 造成先隐藏再显示
+    markEntered(visible.map((item) => item.key))
+    cancelAnimationFrame(dragFrame.current)
     dragFrame.current = requestAnimationFrame(() => setDragKey(key))
   }
 
-  const handleDragOver = (event, key) => {
+  const handleBoardDragOver = (event) => {
+    const sourceKey = dragKeyRef.current
+    if (!sourceKey) return
     event.preventDefault()
-    event.dataTransfer.dropEffect = 'move'
-    if (overKey !== key) setOverKey(key)
+    if (event.dataTransfer) event.dataTransfer.dropEffect = 'move'
+    // Chrome 偶发派发 (0,0) 的合成 dragover，忽略以免把卡片瞬移到首位
+    if (!event.clientX && !event.clientY) return
+
+    const hoveredKey = event.target.closest?.('.widget-slot')?.dataset.key || ''
+    setOverKey((current) => (current === hoveredKey ? current : hoveredKey))
+    if (slideDir) return
+
+    const now = performance.now()
+    const last = lastSwapRef.current
+    if (now - last.at < SWAP_MIN_INTERVAL && Math.hypot(event.clientX - last.x, event.clientY - last.y) < SWAP_MIN_MOVE) return
+
+    const board = boardRef.current
+    if (!board) return
+    const nextOrder = resolvePreviewOrder(board, sourceKey, event.clientX, event.clientY)
+    if (!nextOrder) return
+
+    lastSwapRef.current = { at: now, x: event.clientX, y: event.clientY }
+    prepareSlotFlip()
+    previewOrderRef.current = nextOrder
+    setPreviewOrder(nextOrder)
   }
 
-  const handleDragLeave = (event, key) => {
-    if (!event.currentTarget.contains(event.relatedTarget)) {
-      setOverKey((current) => (current === key ? '' : current))
+  const handleBoardDragLeave = (event) => {
+    if (!event.currentTarget.contains(event.relatedTarget)) setOverKey('')
+  }
+
+  const handleBoardDrop = (event) => {
+    const sourceKey = dragKeyRef.current || event.dataTransfer?.getData('text/plain')
+    // 只处理看板内组件 / 图标换位；外部拖入文本或链接时交给浏览器默认行为，不改动布局
+    if (!sourceKey || !cells.some((item) => item.key === sourceKey)) return
+    event.preventDefault()
+
+    const board = boardRef.current
+    const dropPreview = board ? resolvePreviewOrder(board, sourceKey, event.clientX, event.clientY) : null
+    const nextOrder = dropPreview || previewOrderRef.current || cells.map((item) => item.key)
+    committedDropRef.current = true
+
+    prepareSlotFlip()
+    if (!arraysEqual(nextOrder, cells.map((item) => item.key))) {
+      patchActiveGroup({ layout: { order: nextOrder } })
     }
-  }
-
-  const handleDragEnd = () => {
-    cancelAnimationFrame(dragFrame.current)
+    dragKeyRef.current = ''
+    previewOrderRef.current = null
+    setPreviewOrder(null)
     setDragKey('')
     setOverKey('')
   }
 
-  const handleDrop = (event, key) => {
-    event.preventDefault()
-    moveWidget(dragKey || event.dataTransfer.getData('text/plain'), key)
-    handleDragEnd()
+  const handleDragEnd = () => {
+    cancelAnimationFrame(dragFrame.current)
+    // 未触发有效 drop（如按 Esc 取消或拖到看板外）：不写配置，其余卡片平滑滑回原位
+    if (!committedDropRef.current && previewOrderRef.current) prepareSlotFlip()
+    committedDropRef.current = false
+    dragKeyRef.current = ''
+    previewOrderRef.current = null
+    setDragKey('')
+    setOverKey('')
+    setPreviewOrder(null)
   }
 
   const openContextMenu = (event, item) => {
@@ -441,42 +667,71 @@ export default function WidgetBoard({ onOpenSettings }) {
   }
 
   return (
-    <div key={groupId} className={boardClass} onAnimationEnd={handleBoardAnimEnd} onWheel={handleBoardWheel}>
+    <div
+      key={groupId}
+      ref={boardRef}
+      className={boardClass}
+      onAnimationEnd={handleBoardAnimEnd}
+      onWheel={handleBoardWheel}
+      onDragOver={handleBoardDragOver}
+      onDragLeave={handleBoardDragLeave}
+      onDrop={handleBoardDrop}
+    >
       {visible.map((cell, index) => {
         const Component = cell.kind === 'widget' ? NODES[cell.key] : null
         const badge = cell.kind === 'widget' ? groupLayout?.icons?.[cell.key] : null
-        /** 面板图标格固定 70×90，不走 1x1 预设（80px 装不下 48px 图标 + 名称） */
+        /** 面板图标格宽度对齐图标图形本身（高度 100 容纳 56px 图标 + 名称），避免透明留白撑大图标与相邻卡片的视觉间距 */
         const size = cell.kind === 'icon'
-          ? { key: '', width: null, height: cell.size.height, cols: cell.size.cols }
+          ? { key: '', width: iconSize, height: cell.size.height, cols: cell.size.cols }
           : resolveSize(cell, groupLayout?.sizes)
         const dragState = [
+          enteredKeys?.has(cell.key) ? 'is-entered' : '',
           dragKey === cell.key ? 'is-dragging' : '',
           overKey === cell.key && dragKey !== cell.key ? 'is-over' : '',
+        ]
+          .filter(Boolean)
+          .join(' ')
+        const slotClass = [
+          'widget-slot',
+          cell.className,
+          cell.kind === 'widget' ? 'is-widget-cell' : '',
+          dragState,
         ]
           .filter(Boolean)
           .join(' ')
         return (
           <div
             key={cell.key}
-            className={`widget-slot ${cell.className} ${dragState}`.trim()}
+            data-key={cell.key}
+            className={slotClass}
             style={{
+              order: previewOrderMap ? previewOrderMap.get(cell.key) ?? 0 : undefined,
               width: size.width ? `${size.width}px` : undefined,
               ...(size.width
                 ? { height: typeof size.height === 'number' ? `${size.height}px` : size.height }
                 : { '--w-height': typeof size.height === 'number' ? `${size.height}px` : size.height }),
+              // 小组件卡片自身高度保持原尺寸，槽位高度由「卡片 + 下方标题」自然撑开，避免压缩卡片内部布局
+              ...(cell.kind === 'widget'
+                ? { height: 'auto', '--w-card-height': typeof size.height === 'number' ? `${size.height}px` : 'auto' }
+                : null),
               '--w-cols': size.cols ?? undefined,
             }}
             draggable
             onContextMenu={(event) => openContextMenu(event, cell)}
             onDragStart={(event) => handleDragStart(event, cell.key)}
-            onDragOver={(event) => handleDragOver(event, cell.key)}
-            onDragLeave={(event) => handleDragLeave(event, cell.key)}
-            onDrop={(event) => handleDrop(event, cell.key)}
             onDragEnd={handleDragEnd}
+            onAnimationEnd={(event) => {
+              if (event.animationName === 'widgetIn') markEntered([cell.key])
+            }}
           >
             {badge && <span className="widget-icon-badge">{badge}</span>}
             {cell.kind === 'widget' ? (
-              <Component delay={index * 60} size={size} onOpenSettings={onOpenSettings} />
+              <>
+                <Component delay={index * 60} size={size} onOpenSettings={onOpenSettings} />
+                <span className="widget-caption" style={{ animationDelay: `${index * 60}ms` }}>
+                  {cell.name}
+                </span>
+              </>
             ) : (
               <a
                 className="board-icon-card"
