@@ -34,6 +34,13 @@
 ### 外观与个性化
 - 深色 / 浅色主题，支持**跟随系统**；9 种预设**主题色** + 自定义取色，CSS 与 antd 控件同步生效
 - 壁纸：内置渐变、纯色、自定义图片上传（自动压缩到 1920px 宽），支持遮罩与模糊；粘贴 Bing 缩略图链接自动改用高清图
+- **壁纸库**（设置 → 外观 →「更换壁纸」；顶栏壁纸按钮与快捷操作「更换壁纸」也可直接打开）：左侧分类栏 + 右侧缩略图网格，点击卡片即刻应用、心形图标收藏、选中卡片显示对勾，支持最大化与深浅主题、移动端侧栏转为顶部横向滚动
+  - **必应壁纸**：今日大图（点击即启用「每日自动更新」，跨天自动拉取当天必应图）+ 近 7 天历史壁纸，展示版权文案与 4K 原图下载链接
+  - **官方壁纸 / 动态壁纸 / 纯色**：内置渐变、6 款 CSS 流动渐变动态壁纸、6 个预设纯色 + 自定义取色
+  - **Wallhaven**：16:9 排行榜公开 API，支持「换一批」翻页（最多 5 页）
+  - **Deepin**：来自 `linuxdeepin/deepin-wallpapers` 官方仓库的 16 张开源壁纸
+  - **自定义壁纸 / 我的收藏 / 参数设置**：本地上传或在线地址、收藏列表（`config.wallpaper.favorites`）、遮罩与模糊滑杆及恢复默认壁纸
+  - 远程壁纸列表在 localStorage（`itab.wallpaper.cache.v1`）缓存 6 小时，接口不可用时回退过期缓存并给出可重试的错误提示
 - 时钟字体 / 颜色 / 字号 / 加粗、日期组成等详细开关
 - 收藏图标形状（圆角 / 圆形 / 方形）可调，图标默认尺寸 56px
 - 极简模式、页脚开关、响应式布局
@@ -109,10 +116,10 @@ itab-link/
 ├─ scripts/                # build-icons.mjs（生成图标）、pack-extension.mjs（扩展校验与打包）
 ├─ release/                # 扩展打包产物（zip）
 ├─ src/
-│  ├─ components/          # 页面与共享组件（SettingsDrawer、WidgetBoard、GroupBar、AddIconDialog 等）
+│  ├─ components/          # 页面与共享组件（SettingsDrawer、WallpaperLibrary、WidgetBoard、GroupBar、AddIconDialog 等）
 │  │  └─ widgets/          # 10 个小组件（Weather / HotList / Countdown / Almanac / Dock / Bookmarks / Calendar / Memo / QuickActions / WorldClock）
-│  ├─ config/              # defaults.js 默认配置、widgets.js 小组件注册表与尺寸预设、icons.js、sites.js 推荐站点目录
-│  ├─ services/            # weather.js（Open-Meteo 天气）、almanac.js（农历 / 节气 / 黄历纯计算）
+│  ├─ config/              # defaults.js 默认配置、wallpapers.js 动态壁纸与 Deepin 壁纸清单、widgets.js 小组件注册表与尺寸预设、icons.js、sites.js 推荐站点目录
+│  ├─ services/            # weather.js（Open-Meteo 天气）、almanac.js（农历 / 节气 / 黄历纯计算）、hotList.js（热搜榜）、wallpapers.js（必应 / Wallhaven 壁纸）
 │  ├─ store/               # ConfigContext.jsx 全局配置 Context（加载 / 迁移 / 持久化）
 │  ├─ styles/              # global.css、widgets.css
 │  ├─ utils/               # sync（导入导出 / 同步码 / WebDAV）、groups（分组）、folders（图标文件夹）、theme（主题色 / 跟随系统）、searchEngines、widgetSize、format、image、events
@@ -126,7 +133,8 @@ itab-link/
 ## 数据存储与隐私
 
 - 所有配置（布局、小组件设置、书签、壁纸、备忘录、分组等）保存在当前浏览器的 localStorage，键名 `itab.newtab.config.v1`，不会上传到任何服务器。
-- 外部请求仅发生在：天气（Open-Meteo，公共免费接口，无密钥）、热搜榜（今日热榜公开接口 `api.codelife.cc` 与平台图标 CDN `files.itab.link`）、站点图标（Google s2 favicon）、以及你主动配置的 WebDAV 服务。
+- 外部请求仅发生在：天气（Open-Meteo，公共免费接口，无密钥）、热搜榜（今日热榜公开接口 `api.codelife.cc` 与平台图标 CDN `files.itab.link`）、壁纸库（必应壁纸 `bing.biturl.top`（失败回退 `api.codelife.cc`）、Wallhaven `wallhaven.cc`、Deepin 壁纸 `cdn.jsdelivr.net` 与缩略图裁剪 `images.weserv.nl`）、站点图标（Google s2 favicon）、以及你主动配置的 WebDAV 服务。
+- 壁纸库的远程列表缓存在 localStorage 键 `itab.wallpaper.cache.v1`（有效期 6 小时）；收藏的壁纸（仅保存远程地址 / 内置预设 / 颜色，不保存本地图片数据）记录在配置 `wallpaper.favorites`；「必应每日壁纸」在配置中记录当天日期 `wallpaper.bingDate`，跨天后启动时自动拉取当天壁纸。
 - 热搜榜通过公开接口实时拉取 81 个平台的榜单（平台目录 `/api/top/category`、榜单 `/api/top/list`），本地缓存 5 分钟、点击刷新强制更新；接口不可用或离线时回退到过期缓存与内置离线示例数据。弹窗中的订阅平台与顺序保存在本地配置 `hotList.subscriptions`（旧版平台 key 自动迁移为接口平台 id）。
 - JSON 导出与同步码会自动剥离壁纸条目与 WebDAV 密码；云端备份文件保留在你自己配置的 WebDAV 目录（`itab/itab-config.json`）。
 - 大图（壁纸、自定义图标、倒计时背景）以 dataURL 形式存于 localStorage，接近容量上限时会提示「本地存储空间不足」，建议压缩图片或导出备份。

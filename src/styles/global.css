@@ -200,72 +200,34 @@ body[data-theme='light'] {
   min-height: 0;
 }
 
-/* ============ 顶栏 ============ */
-.topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  width: 100%;
-  max-width: 1560px;
-  margin: 0 auto;
-  padding: 18px clamp(20px, 3vw, 44px);
-}
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.brand-logo {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 3px;
-  width: 32px;
-  height: 32px;
-  padding: 7px;
-  border-radius: 10px;
-  background: linear-gradient(140deg, var(--accent-soft), var(--accent-strong));
-  box-shadow: 0 10px 22px -12px rgba(var(--accent-rgb), 0.95);
-}
-
-.brand-logo i {
-  border-radius: 2px;
-  background: rgba(255, 255, 255, 0.95);
-}
-.brand-logo i:nth-child(2),
-.brand-logo i:nth-child(3) {
-  opacity: 0.72;
-}
-.brand-logo i:nth-child(4) {
-  opacity: 0.46;
-}
-
-.brand-text {
-  display: flex;
-  align-items: baseline;
-  gap: 7px;
-  color: var(--text-1);
-}
-
-.brand-text strong {
-  font-size: 15px;
-  font-weight: 650;
-  letter-spacing: 0.02em;
-}
-
-.brand-text em {
-  font-style: normal;
-  font-size: 11px;
-  color: var(--text-3);
-  letter-spacing: 0.14em;
-}
-
+/* ============ 右上角悬浮操作栏 ============ */
 .topbar-actions {
+  position: fixed;
+  top: 0;
+  right: 0;
+  z-index: 60;
   display: flex;
   align-items: center;
   gap: 8px;
+  padding: 18px clamp(20px, 3vw, 44px);
+  transition: opacity 0.24s ease;
+}
+
+/* 闭眼（自动隐藏）：按钮组隐藏，只有鼠标触碰右上角区域才浮现 */
+.topbar-actions.is-auto-hide {
+  opacity: 0;
+}
+
+.topbar-actions.is-auto-hide:hover,
+.topbar-actions.is-auto-hide:has(:focus-visible) {
+  opacity: 1;
+}
+
+/* 无悬停能力的触屏设备：轻触按钮获得焦点时同样可唤出 */
+@media (hover: none) {
+  .topbar-actions.is-auto-hide:active {
+    opacity: 1;
+  }
 }
 
 .icon-btn {
@@ -1390,12 +1352,8 @@ body[data-theme='light'] {
 }
 
 @media (max-width: 760px) {
-  .topbar {
-    padding: 16px 16px;
-  }
-
-  .brand-text em {
-    display: none;
+  .topbar-actions {
+    padding: 16px;
   }
 
   .icon-btn {
@@ -1406,7 +1364,8 @@ body[data-theme='light'] {
   }
 
   .hero {
-    padding-top: 20px;
+    /* 预留右上角悬浮按钮的高度，避免时钟与按钮重叠 */
+    padding-top: 64px;
   }
 
   .clock {

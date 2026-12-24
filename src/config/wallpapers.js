@@ -52,10 +52,10 @@ const DEEPIN_RAW_PATHS = [
   { id: 'deepin-flow-light', name: '流体·昼', path: 'deepin/flow-light.png' },
   { id: 'deepin-square-dark', name: '几何方块·夜', path: 'deepin/square-dark.jpg' },
   { id: 'deepin-square-light', name: '几何方块·昼', path: 'deepin/square-light.jpg' },
-  { id: 'deepin-unsplash-mist', name: '山间薄雾', path: 'nonfree/unsplash.com/kyaw-tun-k6BHLfw_jUg-unsplash.jpg' },
-  { id: 'deepin-unsplash-lake', name: '湖畔晨光', path: 'nonfree/unsplash.com/willian-justen-de-vasconcellos-ASKGjAeIY_U-unsplash.jpg' },
-  { id: 'deepin-unsplash-road', name: '旷野公路', path: 'nonfree/unsplash.com/marian-kroell-qElMHWePpok-unsplash.jpg' },
-  { id: 'deepin-unsplash-valley', name: '山谷暮色', path: 'nonfree/unsplash.com/joshua-coleman-KzPefInJW58-unsplash.jpg' },
+  { id: 'deepin-unsplash-ice', name: '幽蓝冰岩', path: 'nonfree/unsplash.com/kyaw-tun-k6BHLfw_jUg-unsplash.jpg' },
+  { id: 'deepin-unsplash-jelly', name: '水母秘境', path: 'nonfree/unsplash.com/willian-justen-de-vasconcellos-ASKGjAeIY_U-unsplash.jpg' },
+  { id: 'deepin-unsplash-peak', name: '云巅山峰', path: 'nonfree/unsplash.com/marian-kroell-qElMHWePpok-unsplash.jpg' },
+  { id: 'deepin-unsplash-pyramid', name: '几何建筑', path: 'nonfree/unsplash.com/joshua-coleman-KzPefInJW58-unsplash.jpg' },
 ]
 
 export const DEEPIN_WALLPAPERS = DEEPIN_RAW_PATHS.map((item) => ({
