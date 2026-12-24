@@ -15,18 +15,18 @@ const LOCATION_ID = 'my-location'
 /**
  * 布局 → 内容计划（1x1 = 56×56 图标大小迷你卡，2x1 = 142×56 横条卡，1x2 = 56×142 竖条卡，
  * 2x2 = 142×142 方卡，4x2 = 314×142 宽卡）：
- * 1x1 只保留温度，2x1 横排城市/温度/天气，1x2 竖排城市/温度/天气，
- * 2x2 为蓝色渐变方卡（square）：顶部城市 + 定位图标与天气状况，中部大号温度与天气图标，底部 AQI 与高低温，
- * 4x2 展示城市 + 温度 + 天气状况 + 高低温 + 三天横排预报。
+ * 1x1 只保留温度；2x1 横排城市 / 温度 / 天气；1x2 竖排城市 / 温度 / 天气；
+ * 2x2 为蓝色渐变方卡（square）：顶部城市 + 定位图标与天气状况，中部大号温度与天气图标，底部 AQI 与高低温；
+ * 4x2 左侧城市 + 定位图标 + 大号温度，右侧天气状况 / 高低温 / AQI，底部六天横排预报。
  */
 function weatherPlan(size) {
   const key = size?.visual || size?.key || ''
-  const base = { title: false, cityBtn: false, city: true, text: true, range: true, region: true, days: 6, stack: false, narrow: false, iconSize: 22, skeletonRows: 3, mini: false, bar: false, column: false, square: false }
+  const base = { title: false, cityBtn: false, city: true, text: true, range: true, region: true, aqi: false, pin: false, days: 6, stack: false, narrow: false, iconSize: 22, skeletonRows: 3, mini: false, bar: false, column: false, square: false }
   if (key === 'mini') return { ...base, city: false, text: false, range: false, region: false, days: 0, iconSize: 0, skeletonRows: 0, mini: true }
-  if (key === 'bar') return { ...base, range: false, region: false, days: 0, iconSize: 16, skeletonRows: 1, bar: true }
-  if (key === 'column') return { ...base, range: false, region: false, days: 0, stack: true, narrow: true, iconSize: 16, skeletonRows: 1, column: true }
+  if (key === 'bar') return { ...base, range: false, region: false, days: 0, iconSize: 18, skeletonRows: 1, bar: true }
+  if (key === 'column') return { ...base, range: false, region: false, days: 0, stack: true, narrow: true, iconSize: 20, skeletonRows: 1, column: true }
   if (key === '1x1') return { ...base, region: false, days: 0, iconSize: 20, skeletonRows: 2, square: true }
-  if (key === '2x1') return { ...base, region: false, days: 3, iconSize: 20, skeletonRows: 2 }
+  if (key === '2x1') return { ...base, region: false, aqi: true, pin: true, days: 6, iconSize: 18, skeletonRows: 2 }
   return { ...base, iconSize: 24 }
 }
 
@@ -414,7 +414,7 @@ export default function WeatherWidget({ delay, size }) {
                 <span>°</span>
               </div>
               <div className="ws-icon">
-                <WeatherIcon type={data?.icon || 'partly'} size={36} />
+                <WeatherIcon type={data?.icon || 'partly'} size={34} />
               </div>
             </div>
             <div className="ws-foot">
@@ -432,13 +432,18 @@ export default function WeatherWidget({ delay, size }) {
           <>
             <div className="weather-now">
               <div className="weather-head">
-                {plan.city && <div className="weather-city">{data?.city || city}</div>}
+                {plan.city && (
+                  <div className="weather-city">
+                    <span className="weather-city-name">{data?.city || city}</span>
+                    {plan.pin && <EnvironmentOutlined className="weather-pin" />}
+                  </div>
+                )}
                 <div className="weather-temp">
                   {data?.temp ?? '--'}
                   <span>°</span>
                 </div>
               </div>
-              {(plan.text || plan.range || plan.region) && (
+              {(plan.text || plan.range || plan.region || plan.aqi) && (
                 <div className="weather-meta">
                   {plan.text && (
                     <div className="weather-text">
@@ -448,7 +453,12 @@ export default function WeatherWidget({ delay, size }) {
                   )}
                   {plan.range && (
                     <div className="weather-range">
-                      最低 {today?.min ?? '--'}° 最高 {today?.max ?? '--'}°
+                      最高{today?.max ?? '--'}° 最低{today?.min ?? '--'}°
+                    </div>
+                  )}
+                  {plan.aqi && data?.air && (
+                    <div className="weather-aqi">
+                      AQI {data.air.text}/{data.air.aqi}
                     </div>
                   )}
                   {plan.region && <div className="weather-region">{regionText}</div>}
@@ -463,7 +473,7 @@ export default function WeatherWidget({ delay, size }) {
                     <span className="day-label">{day.label}</span>
                     <WeatherIcon type={day.icon} size={plan.iconSize} />
                     <span className="day-temp">
-                      {day.min}-{day.max}
+                      {day.max}°/{day.min}°
                     </span>
                   </div>
                 ))}
