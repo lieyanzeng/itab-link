@@ -4,14 +4,17 @@
  * 本文件只放纯数据，不引用组件，避免与 defaults.js 形成循环依赖。
  */
 
-/** 行高单位与栅格间距：1 行 = 242px，2 行 = 242 × 2 + 16 */
-export const ROW_HEIGHT = 242
-export const ROW_GAP = 16
+/** 行高单位与栅格间距（参考 iTab 卡片网格）：1 行 = 150px，行/列间距统一 30px（下方标题落在行间距内） */
+export const ROW_HEIGHT = 150
+export const ROW_GAP = 30
 
-/** 布局单元：1x1 = 70px × 80px，跨格时每多一格加一个单元和 16px 间距（与看板 gap: 16px 一致） */
-const CELL_WIDTH = 70
-const CELL_HEIGHT = 80
-const CELL_GAP = 16
+/**
+ * 卡片尺寸单元（参考布局）：1 格 = 150px × 150px 方卡，每多一格加一个单元和 30px 间距。
+ * 1x1 = 150×150 方卡，2x1 = 330×150 宽卡（与参考布局的方卡 / 宽卡尺寸一致），保留原 key 兼容已有配置。
+ */
+const CELL_WIDTH = 150
+const CELL_HEIGHT = 150
+const CELL_GAP = 30
 
 const spanSize = (cols, rows) => ({
   cols,
@@ -32,10 +35,10 @@ export const WIDGET_SIZES = [
   { key: '6x3', label: '6x3', ...spanSize(6, 3) },
 ]
 
-/** 兼容旧配置里保存的尺寸 key：2 等价于 4x2，4 为通栏 1 行 */
+/** 兼容旧配置里保存的尺寸 key：2 为中等宽卡（映射 2x1 = 330×150），4 为通栏 1 行（is-full 专属样式） */
 export const LEGACY_WIDGET_SIZES = {
-  '2': { key: '4x2', tier: 'md', ...spanSize(4, 2) },
-  '4': { key: '', cols: 12, rows: 1, tier: 'lg', width: null, height: ROW_HEIGHT },
+  '2': { key: '2x1', tier: 'md', ...spanSize(2, 1) },
+  '4': { key: 'full', cols: 12, rows: 1, tier: 'lg', width: null, height: ROW_HEIGHT },
 }
 
 /** 「添加图标 → 小组件」面板的分类标签，顺序即展示顺序 */
@@ -46,14 +49,14 @@ export const WIDGET_CATEGORIES = ['全部', '效率', '工具', '生活', '资�
  * category / emoji / hue 仅用于「添加图标」弹窗里的小组件卡片展示（分类筛选与预览配色）。
  */
 export const WIDGETS = [
-  { key: 'weather', name: '天气预报', desc: '实时天气、最高最低温与未来六天趋势', className: 'w-weather', layout: '4x3', size: { cols: 3, height: 242 }, category: '生活', emoji: '🌤️', hue: 205 },
-  { key: 'hot', name: '热搜榜', desc: '微信 / 抖音 / 微博 / 百度 / 知乎 热榜聚合', className: 'w-hot', layout: '6x3', size: { cols: 4, height: 242 }, category: '资讯', emoji: '🔥', hue: 14 },
-  { key: 'countdown', name: '下班倒计时', desc: '下班倒计时、发薪日、节气与今日收入', className: 'w-countdown', layout: '4x3', size: { cols: 3, height: 242 }, category: '效率', emoji: '⏳', hue: 32 },
-  { key: 'almanac', name: '旧历', desc: '公历日期、周次与农历日期', className: 'w-almanac', layout: '4x3', size: { cols: 2, height: 242 }, category: '生活', emoji: '📅', hue: 4 },
-  { key: 'dock', name: '图标 Dock', desc: '书签管理、分类文件夹、云端与固定站点', className: 'w-dock', layout: '6x3', size: { cols: 12, height: 'auto' }, category: '工具', emoji: '🧩', hue: 262 },
-  { key: 'bookmarks', name: '网页收藏', desc: '收藏常用网站，支持自定义图标与分类管理', className: 'w-bookmarks', layout: '6x3', size: { cols: 4, height: 412 }, category: '效率', emoji: '📚', hue: 222 },
-  { key: 'calendar', name: '日历', desc: '月历视图与当日信息', className: 'w-calendar', layout: '6x3', size: { cols: 4, height: 412 }, category: '效率', emoji: '🗓️', hue: 152 },
-  { key: 'memo', name: '备忘录', desc: '随手记录灵感与待办，支持搜索、新建与编辑', className: 'w-memo', layout: '6x3', size: { cols: 4, height: 412 }, category: '效率', emoji: '📝', hue: 38 },
-  { key: 'quick', name: '快捷操作', desc: '极简模式、壁纸与配置导入导出', className: 'w-quick', layout: '6x3', size: { cols: 4, height: 412 }, category: '工具', emoji: '⚡', hue: 48 },
-  { key: 'world', name: '世界时钟', desc: '四座城市时区实时对照', className: 'w-world', layout: '6x3', size: { cols: 12, height: 'auto' }, category: '工具', emoji: '🌍', hue: 190 },
+  { key: 'weather', name: '天气预报', desc: '实时天气、最高最低温与未来六天趋势', className: 'w-weather', layout: '1x1', size: { cols: 1, height: 150 }, category: '生活', emoji: '🌤️', hue: 205 },
+  { key: 'hot', name: '热搜榜', desc: '微信 / 抖音 / 微博 / 百度 / 知乎 热榜聚合', className: 'w-hot', layout: '2x1', size: { cols: 2, height: 150 }, category: '资讯', emoji: '🔥', hue: 14 },
+  { key: 'countdown', name: '下班倒计时', desc: '下班倒计时、发薪日、节气与今日收入', className: 'w-countdown', layout: '2x1', size: { cols: 2, height: 150 }, category: '效率', emoji: '⏳', hue: 32 },
+  { key: 'almanac', name: '旧历', desc: '公历日期、周次与农历日期', className: 'w-almanac', layout: '1x1', size: { cols: 1, height: 150 }, category: '生活', emoji: '📅', hue: 4 },
+  { key: 'dock', name: '图标 Dock', desc: '书签管理、分类文件夹、云端与固定站点', className: 'w-dock', layout: '1x1', size: { cols: 1, height: 150 }, category: '工具', emoji: '🧩', hue: 262 },
+  { key: 'bookmarks', name: '网页收藏', desc: '收藏常用网站，支持自定义图标与分类管理', className: 'w-bookmarks', layout: '1x1', size: { cols: 1, height: 150 }, category: '效率', emoji: '📚', hue: 222 },
+  { key: 'calendar', name: '日历', desc: '月历视图与当日信息', className: 'w-calendar', layout: '2x2', size: { cols: 2, height: 330 }, category: '效率', emoji: '🗓️', hue: 152 },
+  { key: 'memo', name: '备忘录', desc: '随手记录灵感与待办，支持搜索、新建与编辑', className: 'w-memo', layout: '1x1', size: { cols: 1, height: 150 }, category: '效率', emoji: '📝', hue: 38 },
+  { key: 'quick', name: '快捷操作', desc: '极简模式、壁纸与配置导入导出', className: 'w-quick', layout: '1x1', size: { cols: 1, height: 150 }, category: '工具', emoji: '⚡', hue: 48 },
+  { key: 'world', name: '世界时钟', desc: '四座城市时区实时对照', className: 'w-world', layout: '1x1', size: { cols: 1, height: 150 }, category: '工具', emoji: '🌍', hue: 190 },
 ]

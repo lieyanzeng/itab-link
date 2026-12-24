@@ -8,24 +8,20 @@ import { downloadConfig, readConfigFile } from '../../utils/sync'
 
 /** 布局 → 内容计划：按卡片可容纳的行列数决定标题、按钮数量、列数与说明文字 */
 function quickPlan(size) {
-  const cols = size?.cols ?? 4
-  const rows = size?.rows ?? 3
-  const base = { title: true, hint: true, foot: true, buttons: 4, columns: 2, desc: true, text: true }
-  /** 旧配置的「通栏一行」（cols 12 / rows 1）实际高度充足，四个按钮排成一行 */
-  if (rows <= 1 && cols >= 5) return { ...base, columns: 4, desc: false, foot: false }
-  if (cols <= 1 && rows <= 1) {
-    return { ...base, title: false, hint: false, foot: false, buttons: 1, columns: 1, desc: false, text: false }
-  }
-  if (cols <= 1) {
-    return { ...base, title: false, hint: false, foot: false, buttons: 4, columns: 1, desc: false, text: false }
-  }
-  if (rows <= 1) {
-    return { ...base, title: false, hint: false, foot: false, buttons: 3, columns: 3, desc: false, text: false }
-  }
-  if (cols <= 2 && rows <= 2) return { ...base, hint: false, foot: false, columns: 2, desc: false }
-  if (cols <= 2) return { ...base, hint: false, foot: false, columns: 1, desc: false }
-  if (rows <= 2) return { ...base, foot: false, columns: 2 }
-  return base
+  const key = size?.key || ''
+  const cols = size?.cols ?? 2
+  const rows = size?.rows ?? 1
+  const base = { title: false, hint: false, foot: false, buttons: 4, columns: 2, desc: false, text: true }
+  /** 旧配置的「通栏一行」（无预设 key 且宽 ≥ 5 格）四个按钮横向一行 */
+  if (key === "full" || (!key && rows <= 1 && cols >= 5)) return { ...base, buttons: 4, columns: 4 }
+  /** 1x1 = 150×150 方卡：2×2 图标在上文字在下（对齐参考「媒体工具箱」宫格卡） */
+  if (key === '1x1' || (cols <= 1 && rows <= 1)) return base
+  /** 2x1 = 330×150 宽卡：2×2 横向图标+文字按钮 */
+  if (key === '2x1' || rows <= 1) return base
+  if (cols <= 1) return { ...base, buttons: 6, columns: 1 }
+  if (key === '2x2') return { ...base, buttons: 6, columns: 3 }
+  if (key === '2x3') return { ...base, buttons: 8, columns: 2 }
+  return { ...base, buttons: 8, columns: 4, text: true, desc: true }
 }
 
 export default function QuickActionsWidget({ delay, size, onOpenSettings }) {
@@ -87,10 +83,8 @@ export default function QuickActionsWidget({ delay, size, onOpenSettings }) {
   return (
     <Widget
       className="quick-widget"
-      title={plan.title ? '快捷操作' : ''}
       delay={delay}
       size={size}
-      extra={plan.hint ? <span className="widget-hint">本地优先</span> : null}
     >
       <div
         className="quick-grid"

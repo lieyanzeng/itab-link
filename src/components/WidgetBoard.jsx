@@ -102,8 +102,8 @@ function insertKeyBefore(currentOrder, sourceKey, beforeKey, visibleKeys) {
 }
 
 /**
- * 按指针坐标计算插入锚点（插到哪个可见项之前；null = 可见区末尾；undefined = 无可参考项保持现状）。
- * 使用 offsetLeft/offsetTop 布局坐标而非 getBoundingClientRect，避免进行中的滑动动画位移干扰命中而反复横跳。
+ * 瀑布流网格下按指针坐标计算插入锚点（插到哪个可见项之前；null = 可见区末尾；undefined = 无可参考项保持现状）。
+ * 使用 offsetLeft/offsetTop 布局坐标而非 getBoundingClientRect，避免进行中的 FLIP 滑动动画位移干扰命中而反复横跳。
  */
 function findInsertBeforeKey(board, order, sourceKey, visibleKeys, x, y) {
   const slotNodes = new Map()
@@ -116,38 +116,52 @@ function findInsertBeforeKey(board, order, sourceKey, visibleKeys, x, y) {
     if (key === sourceKey || !visibleKeys.has(key)) return
     const node = slotNodes.get(key)
     if (!node) return
+    const isWidget = node.classList.contains('is-widget-cell')
     items.push({
       key,
       left: node.offsetLeft,
       top: node.offsetTop,
       width: node.offsetWidth,
-      height: node.offsetHeight,
+      // 小组件命中区向下覆盖到下方标题底部，指针停在标题文字上也能稳定命中该卡片
+      height: node.offsetHeight + (isWidget ? 22 : 0),
     })
   })
   if (!items.length) return undefined
 
-  /** 同一 flex 行内元素 top 一致（看板 align-items: flex-start），按行聚合后用行中线划分上下行 */
-  const rows = []
-  items.forEach((item) => {
-    const row = rows[rows.length - 1]
-    if (row && Math.abs(item.top - row.top) <= 4) {
-      row.items.push(item)
-      row.bottom = Math.max(row.bottom, item.top + item.height)
-    } else {
-      rows.push({ top: item.top, bottom: item.top + item.height, items: [item] })
+  /** 返回 order 中 targetKey 之后下一个可见项的 key（插到 target 之后 = 插到该项之前）；无则 null 放末尾 */
+  const nextVisibleKeyAfter = (targetKey) => {
+    const start = order.indexOf(targetKey)
+    for (let index = start + 1; index < order.length; index += 1) {
+      const key = order[index]
+      if (key !== sourceKey && visibleKeys.has(key)) return key
     }
-  })
-
-  for (let index = 0; index < rows.length; index += 1) {
-    const row = rows[index]
-    const centerY = row.top + (row.bottom - row.top) / 2
-    if (y >= centerY) continue
-    const rowItems = [...row.items].sort((a, b) => a.left - b.left)
-    const hit = rowItems.find((item) => x < item.left + item.width / 2)
-    if (hit) return hit.key
-    return rows[index + 1]?.items[0]?.key || null
+    return null
   }
-  return null
+
+  // 1) 指针落在某个槽位（含下方标题区）内：按指针相对中心的归一化偏移判断插到前/后
+  const hit = items.find(
+    (item) => x >= item.left && x <= item.left + item.width && y >= item.top && y <= item.top + item.height,
+  )
+  if (hit) {
+    const nx = (x - hit.left) / Math.max(1, hit.width) - 0.5
+    const ny = (y - hit.top) / Math.max(1, hit.height) - 0.5
+    const after = Math.abs(ny) > Math.abs(nx) * 0.8 ? ny > 0 : nx > 0
+    return after ? nextVisibleKeyAfter(hit.key) : hit.key
+  }
+
+  // 2) 指针在卡片间隙或看板边缘：找距离最近的槽位，按纵向位置决定插到其前或其后
+  let nearest = items[0]
+  let bestDist = Infinity
+  for (const item of items) {
+    const dx = x - (item.left + item.width / 2)
+    const dy = y - (item.top + item.height / 2)
+    const dist = Math.hypot(dx * 1.2, dy)
+    if (dist < bestDist) {
+      bestDist = dist
+      nearest = item
+    }
+  }
+  return y < nearest.top + nearest.height / 2 ? nearest.key : nextVisibleKeyAfter(nearest.key)
 }
 
 export default function WidgetBoard({ onOpenSettings }) {
@@ -172,7 +186,7 @@ export default function WidgetBoard({ onOpenSettings }) {
   const wheelStateRef = useRef({ locked: false, lastAt: 0, timer: 0 })
   const [dragKey, setDragKey] = useState('')
   const [overKey, setOverKey] = useState('')
-  /** 拖拽预览顺序：仅通过 flex order 改变视觉位置，拖拽期间 DOM 顺序不变，避免原生拖拽中断与重播入场动画 */
+  /** 拖拽预览顺序：仅通过网格 order 改变视觉位置，拖拽期间 DOM 顺序不变，避免原生拖拽中断与重播入场动画 */
   const [previewOrder, setPreviewOrder] = useState(null)
   /** 已完成入场的卡片 key（必须走 React className 声明式渲染，手动改 classList 会被 is-dragging 等类名更新覆盖） */
   const [enteredState, setEnteredState] = useState(() => ({ groupId, keys: new Set() }))
@@ -205,7 +219,7 @@ export default function WidgetBoard({ onOpenSettings }) {
       data,
       className: 'w-board-icon',
       layout: '1x1',
-      size: { cols: 1, height: 100 },
+      size: { cols: 1, height: 86 },
     }))
     const known = [...widgetCells, ...iconCells]
     const saved = (groupLayout?.order || []).filter((key) => known.some((item) => item.key === key))
@@ -234,6 +248,20 @@ export default function WidgetBoard({ onOpenSettings }) {
     slotAnimationsRef.current.forEach((animation) => animation.cancel())
     slotAnimationsRef.current.clear()
   }, [])
+
+  /** 兜底：非固定像素高度的卡片按实际内容高度同步 grid-row 跨度，防止瀑布流回填时重叠（固定像素卡片不触发） */
+  useEffect(() => {
+    const board = boardRef.current
+    if (!board || typeof ResizeObserver !== 'function') return undefined
+    const syncSpan = (node) => {
+      const span = Math.max(9, Math.ceil((node.offsetHeight + 30) / 10))
+      const next = `span ${span}`
+      if (node.style.gridRow !== next) node.style.gridRow = next
+    }
+    const observer = new ResizeObserver((entries) => entries.forEach((entry) => syncSpan(entry.target)))
+    board.querySelectorAll('[data-auto-span="true"]').forEach((node) => observer.observe(node))
+    return () => observer.disconnect()
+  }, [groupId, visible.length, groupLayout?.sizes])
 
   const markEntered = (keys) => {
     if (!keys.length) return
@@ -680,7 +708,7 @@ export default function WidgetBoard({ onOpenSettings }) {
       {visible.map((cell, index) => {
         const Component = cell.kind === 'widget' ? NODES[cell.key] : null
         const badge = cell.kind === 'widget' ? groupLayout?.icons?.[cell.key] : null
-        /** 面板图标格宽度对齐图标图形本身（高度 100 容纳 56px 图标 + 名称），避免透明留白撑大图标与相邻卡片的视觉间距 */
+        /** 面板图标格宽度对齐图标图形本身（高度 86 容纳 56px 图标 + 下方名称），顶部与相邻卡片对齐 */
         const size = cell.kind === 'icon'
           ? { key: '', width: iconSize, height: cell.size.height, cols: cell.size.cols }
           : resolveSize(cell, groupLayout?.sizes)
@@ -699,22 +727,31 @@ export default function WidgetBoard({ onOpenSettings }) {
         ]
           .filter(Boolean)
           .join(' ')
+        /** 网格跨度：1 图标列轨道 ≈ 60px，卡片 1 格宽（150px）占 2 条轨道、2 格宽（330px）占 4 条轨道（每轨间 30px 间距）；
+         *  grid-auto-rows 为 10px，行跨度额外预留 30px 容纳卡片下方标题，图标固定占 9 行（90px 图标行距） */
+        const isWidget = cell.kind === 'widget'
+        const cardHeight = size.height
+        const gridColumn = isWidget
+          ? size.key === 'full'
+            ? '1 / -1'
+            : `span ${Math.max(2, (size.cols ?? 1) * 2)}`
+          : 'span 1'
+        const gridRow = isWidget
+          ? typeof cardHeight === 'number'
+            ? `span ${Math.max(9, Math.ceil((cardHeight + 30) / 10))}`
+            : 'span 36'
+          : 'span 9'
         return (
           <div
             key={cell.key}
             data-key={cell.key}
+            data-auto-span={isWidget && typeof cardHeight !== 'number' ? 'true' : undefined}
             className={slotClass}
             style={{
               order: previewOrderMap ? previewOrderMap.get(cell.key) ?? 0 : undefined,
-              width: size.width ? `${size.width}px` : undefined,
-              ...(size.width
-                ? { height: typeof size.height === 'number' ? `${size.height}px` : size.height }
-                : { '--w-height': typeof size.height === 'number' ? `${size.height}px` : size.height }),
-              // 小组件卡片自身高度保持原尺寸，槽位高度由「卡片 + 下方标题」自然撑开，避免压缩卡片内部布局
-              ...(cell.kind === 'widget'
-                ? { height: 'auto', '--w-card-height': typeof size.height === 'number' ? `${size.height}px` : 'auto' }
-                : null),
-              '--w-cols': size.cols ?? undefined,
+              gridColumn,
+              gridRow,
+              height: isWidget ? (typeof cardHeight === 'number' ? `${cardHeight}px` : 'auto') : '86px',
             }}
             draggable
             onContextMenu={(event) => openContextMenu(event, cell)}

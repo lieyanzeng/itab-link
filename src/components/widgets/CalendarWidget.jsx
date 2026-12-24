@@ -13,16 +13,17 @@ import { WEEK_SHORT, WEEK_TEXT } from '../../utils/format'
  * 极窄卡仅显示日期数字，矮宽卡补上年月、星期与农历。
  */
 function calendarPlan(size) {
-  const cols = size?.cols ?? 4
-  const rows = size?.rows ?? 3
-  if (cols >= 3 && rows >= 3) return { view: 'month', title: true }
-  /** 旧配置的「通栏一行」（cols 12 / rows 1）高度充足，保留完整的今日信息 */
-  if (rows <= 1 && cols >= 5) return { view: 'today', title: false, meta: true, sub: true }
-  if (cols <= 1 && rows <= 1) return { view: 'today', title: false, meta: false, sub: false }
-  if (rows <= 1) return { view: 'today', title: false, meta: true, sub: true }
-  if (cols >= 4) return { view: 'week', orient: 'strip', title: true, sub: true }
-  if (cols <= 1) return { view: 'week', orient: 'list', title: false, sub: false }
-  return { view: 'week', orient: 'list', title: false, sub: true }
+  const key = size?.key || ''
+  const cols = size?.cols ?? 2
+  const rows = size?.rows ?? 2
+  /** 2x2 (330×330) 及以上方形/宽大方卡展示月历 */
+  if (key === '2x2' || key === '2x3' || key === '4x3' || key === '6x3' || (cols >= 3 && rows >= 3)) return { view: 'month', title: true }
+  /** 旧配置的「通栏一行」（无预设 key 且宽 ≥ 5 格）保留完整的今日信息 */
+  if (key === 'full' || (!key && rows <= 1 && cols >= 5)) return { view: 'today', title: false, meta: true, sub: true }
+  if (key === '1x1' || (cols <= 1 && rows <= 1)) return { view: 'today', title: false, meta: true, sub: true }
+  if (key === '2x1' || rows <= 1) return { view: 'today', title: false, meta: true, sub: true }
+  if (cols <= 1) return { view: 'week', orient: 'list', title: false, sub: true }
+  return { view: 'week', orient: 'strip', title: false, sub: true }
 }
 
 export default function CalendarWidget({ delay, size }) {
@@ -47,7 +48,6 @@ export default function CalendarWidget({ delay, size }) {
   return (
     <Widget
       className={`calendar-widget is-${plan.view}`}
-      title={plan.title ? '日历' : ''}
       delay={delay}
       size={size}
       extra={

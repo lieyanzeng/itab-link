@@ -27,25 +27,15 @@ function offsetIn(zone, date = new Date()) {
 
 /** 布局 → 内容计划：按卡片可容纳的行列数决定城市数量、列数与副信息显隐 */
 function worldPlan(size) {
-  const cols = size?.cols ?? 6
-  const rows = size?.rows ?? 3
-  const base = { cities: 4, city: true, offset: true, day: true, title: true, hint: true, columns: 2 }
-  /** 旧配置的「通栏一行」（cols 12 / rows 1）实际高度充足，四座城市排成一行 */
-  if (rows <= 1 && cols >= 5) return { ...base, columns: 4 }
-  if (cols <= 1 && rows <= 1) {
-    return { ...base, cities: 1, city: false, offset: false, day: false, title: false, hint: false, columns: 1 }
-  }
-  if (cols <= 1) {
-    return { ...base, cities: 3, offset: false, day: false, title: false, hint: false, columns: 1 }
-  }
-  if (rows <= 1) {
-    return { ...base, cities: 2, offset: false, day: false, title: false, hint: false, columns: 2 }
-  }
-  if (cols <= 2 && rows <= 2) {
-    return { ...base, cities: 4, offset: false, day: false, columns: 2 }
-  }
-  if (cols <= 2) return { ...base, cities: 4, offset: false, day: true, columns: 2 }
-  if (rows <= 2) return { ...base, cities: 4, offset: false, day: false, columns: 2 }
+  const key = size?.key || ''
+  const cols = size?.cols ?? 2
+  const rows = size?.rows ?? 1
+  const base = { cities: 4, city: true, offset: false, day: false, title: false, hint: false, columns: 2 }
+  /** 旧配置的「通栏一行」（无预设 key 且宽 ≥ 5 格）四座城市排成一行 */
+  if (key === "full" || (!key && rows <= 1 && cols >= 5)) return { ...base, columns: 4, offset: true, day: true }
+  /** 1x1 = 150×150 方卡：2×2 城市时间宫格；2x1 = 330×150 宽卡：四城横向一排 */
+  if (key === '2x1' || (rows <= 1 && cols >= 2)) return { ...base, columns: 4 }
+  if (cols <= 1 && rows >= 2) return { ...base, cities: 4, columns: 1, offset: true, day: true }
   return base
 }
 
@@ -64,10 +54,8 @@ export default function WorldClockWidget({ delay, size }) {
   return (
     <Widget
       className={`world-widget is-cols-${plan.columns}`}
-      title={plan.title ? '世界时钟' : ''}
       delay={delay}
       size={size}
-      extra={plan.hint ? <span className="widget-hint">实时</span> : null}
     >
       <div className="world-grid">
         {cities.map((city) => {

@@ -8,23 +8,20 @@ import { emit } from '../../utils/events'
 import { getActiveGroup } from '../../utils/groups'
 
 /**
- * 布局 → 内容计划：
- * 极小卡只留「添加图标」；窄卡隐藏名称并压缩图标，用无名称宫格提高容量；
- * 宽高卡保留名称，按可容纳的行列数裁剪文件夹与固定站点。
+ * 布局 → 内容计划（参考布局尺寸：1x1 = 150×150 方卡，2x1 = 330×150 宽卡）：
+ * 1x1 方卡仿参考「文件夹」展示 2×2 宫格（文件夹 + 固定站点 + 添加入口）；
+ * 2x1 宽卡展示两行紧凑无名称图标；更大尺寸保留完整 Dock。
  */
 function dockPlan(size) {
-  const cols = size?.cols ?? 6
-  const rows = size?.rows ?? 3
+  const key = size?.key || ''
+  const cols = size?.cols ?? 1
+  const rows = size?.rows ?? 1
   const base = { names: true, manage: true, folders: 99, cloud: true, pinned: 99, addFirst: false }
-  /** 旧配置的「通栏一行」（cols 12 / rows 1）实际高度充足，按宽卡展示全部 */
-  if (rows <= 1 && cols >= 5) return base
-  if (cols <= 1 && rows <= 1) return { ...base, names: false, manage: false, folders: 0, cloud: false, pinned: 0, addFirst: true }
-  if (cols <= 1) return { ...base, names: false, folders: 1, cloud: false, pinned: 0, addFirst: true }
-  if (rows <= 1) return { ...base, names: false, folders: 0, cloud: false, pinned: 0, addFirst: true }
-  if (cols <= 2 && rows <= 2) return { ...base, names: false, folders: 2, pinned: 1 }
-  if (cols <= 2) return { ...base, names: false, folders: 3, pinned: 2 }
-  if (rows <= 2) return { ...base, names: false, pinned: 3 }
-  if (cols <= 4) return { ...base, folders: 2, pinned: 1 }
+  if (key === "full" || (!key && rows <= 1 && cols >= 5)) return base
+  if (key === '1x1' || (cols <= 1 && rows <= 1)) return { names: true, manage: false, folders: 1, cloud: false, pinned: 2, addFirst: false }
+  if (key === '2x1' || rows <= 1) return { names: false, manage: false, folders: 2, cloud: false, pinned: 4, addFirst: false }
+  if (cols <= 1) return { ...base, names: false, folders: 2, cloud: false, pinned: 1 }
+  if (key === '2x2') return { ...base, manage: false, folders: 2, cloud: false, pinned: 2 }
   return base
 }
 

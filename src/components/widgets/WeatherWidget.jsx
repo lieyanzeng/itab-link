@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { App, Input, Modal, Skeleton } from 'antd'
-import { AimOutlined, EnvironmentOutlined, ReloadOutlined } from '@ant-design/icons'
+import { App, Skeleton } from 'antd'
 import Widget from '../Widget'
 import WeatherIcon from '../WeatherIcon'
 import WeatherDetailModal from '../WeatherDetailModal'
@@ -12,21 +11,23 @@ const LEGACY_ACTIVE_ID = 'city-active'
 const LOCATION_ID = 'my-location'
 
 /**
- * 布局 → 内容计划：
- * 1x1 只留图标与温度，1x2 / 2x1 补上天气描述，2x2 补最高最低温，
- * 2x3 / 4x2 补三天预报（窄卡纵向排），4x3 / 6x3 展示完整六天预报。
+ * 布局 → 内容计划（参考布局尺寸：1x1 = 150×150 方卡，2x1 = 330×150 宽卡）：
+ * 1x1 方卡展示城市 + 温度 + 天气状况 + 高低温（对齐参考「天气」小方卡），
+ * 2x1 宽卡补三天横排预报，2x2 大方卡补四天预报，更大尺寸展示完整六天预报。
  */
 function weatherPlan(size) {
-  const cols = size?.cols ?? 4
-  const rows = size?.rows ?? 3
-  const base = { title: true, cityBtn: true, city: true, text: true, range: true, region: true, days: 6, stack: false, narrow: false, iconSize: 24, skeletonRows: 3 }
-  if (cols <= 1 && rows <= 1) return { ...base, title: false, cityBtn: false, city: false, text: false, range: false, region: false, days: 0, stack: true, narrow: true, skeletonRows: 1 }
-  if (cols <= 1) return { ...base, title: false, cityBtn: false, city: false, text: true, range: false, region: false, days: 0, stack: true, narrow: true }
-  if (rows <= 1) return { ...base, title: false, cityBtn: false, city: false, text: true, range: false, region: false, days: 0, stack: true }
-  if (cols <= 2 && rows <= 2) return { ...base, region: false, days: 0, stack: true }
-  if (cols <= 2) return { ...base, region: false, days: 3, stack: true }
-  if (rows <= 2) return { ...base, city: false, region: false, days: 3, iconSize: 18 }
-  return base
+  const key = size?.key || ''
+  const cols = size?.cols ?? 1
+  const rows = size?.rows ?? 1
+  const base = { title: false, cityBtn: false, city: true, text: true, range: true, region: true, days: 6, stack: false, narrow: false, iconSize: 22, skeletonRows: 3 }
+  /** 旧配置的「通栏一行」（无预设 key 且宽 ≥ 5 格）横向排三天预报 */
+  if (key === "full" || (!key && rows <= 1 && cols >= 5)) return { ...base, region: false, days: 0, iconSize: 20 }
+  if (key === '1x1' || (cols <= 1 && rows <= 1)) return { ...base, region: false, days: 0, iconSize: 20, skeletonRows: 2 }
+  if (key === '2x1' || (rows <= 1 && cols <= 2)) return { ...base, region: false, days: 3, iconSize: 20, skeletonRows: 2 }
+  if (cols <= 1) return { ...base, region: false, days: 4, stack: true, narrow: true, iconSize: 20 }
+  if (key === '2x2' || (cols <= 2 && rows <= 2)) return { ...base, region: false, days: 4, iconSize: 20 }
+  if (key === '2x3') return { ...base, region: false, days: 6, stack: true, iconSize: 20 }
+  return { ...base, iconSize: 24 }
 }
 
 function asCoord(value) {
@@ -160,8 +161,6 @@ export default function WeatherWidget({ delay, size }) {
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
   const [locating, setLocating] = useState(false)
-  const [cityOpen, setCityOpen] = useState(false)
-  const [cityDraft, setCityDraft] = useState(city)
   const [detailOpen, setDetailOpen] = useState(false)
   const [reloadKey, setReloadKey] = useState(0)
   const [summaries, setSummaries] = useState({})
@@ -341,16 +340,6 @@ export default function WeatherWidget({ delay, size }) {
     message.success(`已删除 ${target.city}`)
   }
 
-  const handleCity = async () => {
-    const next = cityDraft.trim()
-    if (!next) {
-      message.warning('请输入城市名称')
-      return
-    }
-    const ok = await addCityByName(next)
-    if (ok) setCityOpen(false)
-  }
-
   /** 详情弹窗搜索框 / 天气列表搜索提交：搜索城市并加入列表、切换为当前城市 */
   const handleSearchCity = (next) => addCityByName(next)
 
@@ -401,51 +390,9 @@ export default function WeatherWidget({ delay, size }) {
     <>
       <Widget
         className={`weather-widget is-clickable ${plan.narrow ? 'is-narrow' : ''}`}
-        title={plan.title ? '天气' : ''}
         delay={delay}
         size={size}
         onClick={() => setDetailOpen(true)}
-        extra={
-          <>
-            {plan.cityBtn && (
-              <button
-                type="button"
-                className="link-btn"
-                onClick={(event) => {
-                  event.stopPropagation()
-                  setCityDraft(city)
-                  setCityOpen(true)
-                }}
-              >
-                <EnvironmentOutlined /> {city}
-              </button>
-            )}
-            <button
-              type="button"
-              className={`weather-refresh weather-locate${locating ? ' is-busy' : ''}`}
-              onClick={(event) => {
-                event.stopPropagation()
-                handleLocate()
-              }}
-              aria-label="定位当前城市"
-              title="定位当前城市"
-              disabled={locating}
-            >
-              <AimOutlined spin={locating} />
-            </button>
-            <button
-              type="button"
-              className="weather-refresh"
-              onClick={(event) => {
-                event.stopPropagation()
-                setReloadKey((key) => key + 1)
-              }}
-              aria-label="刷新天气"
-            >
-              <ReloadOutlined />
-            </button>
-          </>
-        }
       >
         {loading && !data ? (
           <div className="weather-loading">
@@ -513,26 +460,6 @@ export default function WeatherWidget({ delay, size }) {
         onLocate={handleLocate}
         onRefresh={() => setReloadKey((key) => key + 1)}
       />
-
-      {/* 城市切换弹窗放在 Widget 外部，避免弹窗内点击经 React 事件冒泡误触卡片详情 */}
-      <Modal
-        title="添加 / 切换城市"
-        open={cityOpen}
-        onCancel={() => setCityOpen(false)}
-        onOk={handleCity}
-        okText="确定"
-        cancelText="取消"
-        width={380}
-      >
-        <Input
-          value={cityDraft}
-          onChange={(event) => setCityDraft(event.target.value)}
-          onPressEnter={handleCity}
-          placeholder="输入城市名称，例如：杭州"
-          autoFocus
-        />
-        <p className="modal-tip">输入城市名称后回车即可添加并切换；也可以点击定位按钮自动定位当前城市。天气数据来自 Open-Meteo，网络不可用时自动切换为演示数据。</p>
-      </Modal>
     </>
   )
 }

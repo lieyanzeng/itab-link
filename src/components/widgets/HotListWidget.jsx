@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react'
-import { Tooltip } from 'antd'
 import Widget from '../Widget'
 import { HOT_LISTS, HOT_PLATFORMS } from '../../config/defaults'
 
@@ -9,31 +8,22 @@ const PLATFORMS = [...HOT_PLATFORMS, ...Object.keys(HOT_LISTS).filter((key) => !
   .map((key) => ({ key, label: HOT_LISTS[key].name }))
 
 /**
- * 布局 → 内容计划：
- * 极小卡只留标题；窄卡隐藏平台切换胶囊与热度并收紧排名；
- * 矮卡隐藏热度并限制条目数，平台切换胶囊仅在宽卡保留。
+ * 布局 → 内容计划（参考布局尺寸：1x1 = 150×150 方卡，2x1 = 330×150 宽卡）：
+ * 1x1 方卡放前 3 个平台胶囊 + 4 条单行标题（不带热度值给标题让位）；
+ * 2x1 宽卡对齐参考「热搜榜」：平台胶囊在首行 + 4 条带热度的单行榜单。
  */
 function hotPlan(size) {
-  const cols = size?.cols ?? 6
-  const rows = size?.rows ?? 3
-  const base = { title: true, chips: true, hint: true, items: 6, value: true, rank: true }
-  /** 旧配置的「通栏一行」（cols 12 / rows 1）高度仅够四行榜单 */
-  if (rows <= 1 && cols >= 5) return { ...base, items: 4 }
-  if (cols <= 1 && rows <= 1) {
-    return { ...base, title: false, chips: false, hint: true, items: 1, value: false, rank: false }
-  }
-  if (cols <= 1) {
-    return { ...base, title: false, chips: false, hint: true, items: 4, value: false, rank: false }
-  }
-  if (rows <= 1) {
-    return { ...base, title: false, chips: false, hint: false, items: 2, value: true, rank: true }
-  }
-  if (cols <= 2 && rows <= 2) {
-    return { ...base, chips: false, hint: true, items: 4, value: false, rank: true }
-  }
-  if (cols <= 2) return { ...base, chips: false, hint: true, items: 7, value: false, rank: true }
-  if (rows <= 2) return { ...base, chips: true, hint: true, items: 3, value: false, rank: true }
-  return base
+  const key = size?.key || ''
+  const cols = size?.cols ?? 2
+  const rows = size?.rows ?? 1
+  const base = { title: false, chips: true, chipLimit: 5, hint: false, items: 4, value: true, rank: true }
+  /** 旧配置的「通栏一行」（无预设 key 且 cols >= 5）保持四行榜单 */
+  if (key === "full" || (!key && rows <= 1 && cols >= 5)) return { ...base, items: 3 }
+  if (key === '1x1' || (cols <= 1 && rows <= 1)) return { ...base, chipLimit: 3, items: 4, value: false }
+  if (key === '2x1' || (rows <= 1 && cols <= 2)) return { ...base, chipLimit: 5, items: 4, value: true }
+  if (cols <= 1) return { ...base, chips: false, hint: true, items: 8, value: false }
+  if (key === '2x2') return { ...base, chipLimit: 3, items: 9, value: true }
+  return { ...base, chipLimit: 5, items: 10, value: true }
 }
 
 export default function HotListWidget({ delay, size }) {
@@ -44,22 +34,13 @@ export default function HotListWidget({ delay, size }) {
   return (
     <Widget
       className="hot-widget"
-      title={plan.title ? '热搜榜' : ''}
       delay={delay}
       size={size}
-      extra={
-        plan.chips ? (
-          <Tooltip title="当前为内置示例数据，接入后端接口后可展示实时榜单">
-            <span className="widget-hint">示例数据</span>
-          </Tooltip>
-        ) : plan.hint ? (
-          <span className="widget-hint">{current.name}</span>
-        ) : null
-      }
+      extra={!plan.chips && plan.hint ? <span className="widget-hint">{current.name}</span> : null}
     >
       {plan.chips && (
         <div className="chips">
-          {PLATFORMS.map((item) => (
+          {PLATFORMS.slice(0, plan.chipLimit ?? PLATFORMS.length).map((item) => (
             <button
               type="button"
               key={item.key}

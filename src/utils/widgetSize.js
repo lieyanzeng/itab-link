@@ -5,15 +5,18 @@
  */
 import { LEGACY_WIDGET_SIZES, WIDGET_SIZES } from '../config/widgets'
 
-/** 空间档位：xs 极小 / sm 小 / md 中 / lg 大 / xl 通栏 */
+/**
+ * 空间档位（对应新卡片单元尺寸）：1x1 = 150×150 方卡不再走 xs 极简档，
+ * 避免套用旧 70px 小卡的压缩样式；xs 仅保留给未知尺寸的小兜底。
+ */
 export const SIZE_TIERS = {
-  '1x1': 'xs',
-  '2x1': 'xs',
-  '1x2': 'xs',
-  '2x2': 'sm',
-  '2x3': 'md',
-  '4x2': 'md',
-  '4x3': 'lg',
+  '1x1': 'sm',
+  '2x1': 'md',
+  '1x2': 'sm',
+  '2x2': 'md',
+  '2x3': 'lg',
+  '4x2': 'lg',
+  '4x3': 'xl',
   '6x3': 'xl',
 }
 

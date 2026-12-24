@@ -5,10 +5,9 @@ import { WEEK_SHORT, lunarText } from '../../utils/format'
 
 /** 布局 → 内容计划：窄卡或矮卡隐藏年月条与周次，只留日期与简短农历 */
 function almanacPlan(size) {
-  const cols = size?.cols ?? 4
-  const rows = size?.rows ?? 3
-  if (cols <= 1 || rows <= 1) return { band: false, weeks: false, short: true }
-  return { band: true, weeks: true, short: false }
+  /** 预设尺寸最小 150×150 方卡，足以完整展示参考布局的「红色年月横幅 + 大日期 + 周次 + 农历」 */
+  if (size?.key || (size?.height >= 140 && size?.cols >= 1)) return { band: true, weeks: true, short: false }
+  return { band: false, weeks: false, short: true }
 }
 
 export default function AlmanacWidget({ delay, size }) {

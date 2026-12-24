@@ -12,50 +12,35 @@ import Widget from '../Widget'
 import { useConfig } from '../../store/ConfigContext'
 
 /**
- * 布局 → 内容计划：
- * 1x1 只留最新一条标题；2x1 单行摘要；1x2 / 2x2 / 2x3 只展示列表（点击进窗口编辑）；
- * 4x2 / 4x3 紧凑双栏（收起搜索与底部时间戳）；6x3 完整双栏（搜索、时间、时间戳）；
- * 旧配置的「通栏一行」（cols 12 / rows 1）保留完整双栏并补充列表摘要。
+ * 布局 → 内容计划（参考布局尺寸：1x1 = 150×150 方卡，2x1 = 330×150 宽卡）：
+ * 1x1 / 2x1 对齐参考「备忘录」：保留顶部「备忘录」标题头 + 添加按钮，下方直接展示笔记列表（点击进窗口编辑）；
+ * 更大尺寸逐步补充搜索、时间戳与双栏编辑形态。
  */
 function memoPlan(size) {
-  const cols = size?.cols ?? 4
-  const rows = size?.rows ?? 3
+  const key = size?.key || ''
+  const cols = size?.cols ?? 2
+  const rows = size?.rows ?? 1
   const base = {
-    view: 'split',
+    view: 'list',
     title: true,
-    search: true,
+    search: false,
     add: true,
-    time: true,
+    time: false,
     preview: false,
-    footer: true,
-    expand: true,
-    count: true,
-    items: 99,
+    footer: false,
+    expand: false,
+    count: false,
+    items: 3,
   }
-  /** 旧配置的「通栏一行」（cols 12 / rows 1）实际宽度充足，直接展示完整双栏 */
-  if (rows <= 1 && cols >= 5) return { ...base, preview: true }
-  if (cols <= 1 && rows <= 1) {
-    return { ...base, view: 'tile', title: false, search: false, add: false, time: false, footer: false, expand: false, count: false, items: 1 }
+  /** 旧配置的「通栏一行」（无预设 key 且 cols >= 5）保留完整双栏 */
+  if (key === 'full' || (!key && rows <= 1 && cols >= 5)) {
+    return { ...base, items: 3 }
   }
-  if (rows <= 1) {
-    return { ...base, view: 'bar', title: false, search: false, add: false, time: false, footer: false, expand: false, count: false, items: 1 }
-  }
-  if (cols <= 1) {
-    return { ...base, view: 'list', title: false, search: false, add: false, time: false, footer: false, expand: false, count: false, items: 3 }
-  }
-  if (cols <= 2 && rows <= 2) {
-    return { ...base, view: 'list', title: true, search: false, add: true, time: false, footer: false, expand: false, count: false, items: 4 }
-  }
-  if (cols <= 2) {
-    return { ...base, view: 'list', title: true, search: true, add: true, time: true, footer: false, expand: false, count: false, items: 5 }
-  }
-  if (rows <= 2) {
-    return { ...base, view: 'split', search: false, time: false, footer: false, expand: true, count: false, items: 3 }
-  }
-  if (cols <= 4) {
-    return { ...base, view: 'split', search: false, time: false, footer: false, expand: true, count: false, items: 8 }
-  }
-  return base
+  if (key === '1x1' || key === '2x1' || (rows <= 1 && cols <= 2)) return base
+  if (key === '1x2' || cols <= 1) return { ...base, items: 6 }
+  if (key === '2x2' || (cols <= 2 && rows <= 2)) return { ...base, items: 6, search: true, expand: true }
+  if (key === '2x3') return { ...base, items: 10, search: true, time: true, expand: true }
+  return { ...base, view: 'split', search: true, time: true, preview: true, footer: true, expand: true, count: true, items: 99 }
 }
 
 /** 列表里的时间：YYYY/MM/DD HH:mm */

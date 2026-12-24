@@ -481,17 +481,22 @@ body[data-theme='dark'] .gs-preview-line {
 /* ============ 组件栅格 ============ */
 .widget-board {
   position: relative;
-  display: flex;
-  flex-wrap: wrap;
-  align-content: flex-start;
-  align-items: flex-start;
-  gap: 16px;
+  /* 网格瀑布流：dense 让后面的图标自动回填矮卡片下方的空隙；列单元对应参考布局 90px 列距（60 图标位 + 30 间距） */
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+  grid-auto-rows: 10px;
+  grid-auto-flow: row dense;
+  column-gap: 30px;
+  /* 行间距由槽位 grid-row 跨度内含（卡片高 + 30px 标题/间距区，图标 90px 槽含名称区），故这里 row-gap 为 0 */
+  row-gap: 0;
+  align-content: start;
+  align-items: start;
   flex: 1 1 auto;
   width: 100%;
   max-width: 1350px;
   min-height: 0;
   margin: clamp(26px, 4vh, 46px) auto 0;
-  padding: 0 clamp(20px, 3vw, 44px) 10px;
+  padding: 0 clamp(20px, 3vw, 44px) 32px;
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -545,49 +550,41 @@ body[data-theme='dark'] .gs-preview-line {
   animation: boardSlideDown 0.36s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
-/* 默认卡片按 12 列栅格换算宽度；右键选择布局后由 WidgetBoard 注入固定像素宽高 */
+/* 网格槽位：宽度由 grid-column 跨度决定（拉伸铺满所在列跨度），高度由内联卡片像素高度决定 */
 .widget-slot {
   position: relative;
-  flex: 0 0 auto;
-  width: calc((100% - 176px) / 12 * var(--w-cols, 3) + (var(--w-cols, 3) - 1) * 16px);
+  width: auto;
   max-width: 100%;
   height: var(--w-height, auto);
 }
 
-/* 小组件槽位：卡片在上、标题在下（对齐图标「图形 + 下方名称」的结构），卡片高度仍由 --w-card-height 决定 */
-.widget-slot.is-widget-cell {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 6px;
-}
-
-.widget-slot.is-widget-cell > .widget {
-  flex: none;
-  width: 100%;
-  height: var(--w-card-height, auto);
-  min-height: 0;
-}
-
-/* 小组件下方标题：风格对齐图标名称（.bm-name），居中单行省略，悬停提亮 */
+/* 小组件下方标题：绝对定位挂在卡片正下方，落在看板 30px 行间距内（参考布局行距不被标题撑开） */
 .widget-caption {
-  flex: none;
-  max-width: 100%;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin-top: 5px;
+  line-height: 16px;
   font-size: 12px;
-  line-height: 18px;
-  color: var(--text-2);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--text-1);
   text-align: center;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   user-select: none;
+  pointer-events: none;
   cursor: grab;
   animation: widgetIn 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  transition: color 0.2s ease, opacity 0.2s ease;
+  transition: opacity 0.2s ease;
 }
 
-.widget-slot:hover > .widget-caption {
-  color: var(--text-1);
+/* 深色壁纸下给底部名称加一层柔和投影，保证亮色壁纸区域也清晰可读 */
+.app[data-theme='dark'] .widget-caption,
+.app[data-theme='dark'] .board-icon-card .bm-name {
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.32);
 }
 
 /* ============ 卡片基础 ============ */
@@ -3340,8 +3337,11 @@ body[data-theme='light'] .dp-chip {
 
 @media (max-width: 760px) {
   .widget-board {
-    gap: 16px;
-    padding: 0 16px;
+    /* 移动端列间距 16px、行间距仍由 grid-row 跨度预留，保持瀑布流紧凑回填 */
+    column-gap: 16px;
+    row-gap: 0;
+    grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+    padding: 0 16px 28px;
     margin-top: 26px;
   }
 
@@ -4933,11 +4933,12 @@ body[data-theme='dark'] .cd-config .cd-time-box .ant-picker.cd-time-range .ant-p
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 6px;
+  /* 图标顶与相邻小组件卡片顶对齐（参考布局），名称紧贴图标下方 */
+  justify-content: flex-start;
+  gap: 5px;
   width: 100%;
   height: 100%;
-  padding: 8px 0 6px;
+  padding: 0;
   color: var(--text-1);
   text-decoration: none;
   overflow: hidden;
@@ -4955,7 +4956,8 @@ body[data-theme='dark'] .cd-config .cd-time-box .ant-picker.cd-time-range .ant-p
 }
 
 .board-icon-card .bm-name {
-  font-size: 11px;
+  font-size: 12px;
+  color: var(--text-1);
 }
 
 .board-icon-card:hover .bm-name {
@@ -4973,14 +4975,17 @@ body[data-theme='dark'] .cd-config .cd-time-box .ant-picker.cd-time-range .ant-p
 
 /* 添加图标入口卡 */
 .widget-add-slot {
-  /* 拖拽预览通过槽位内联 order 调整顺序，固定添加按钮始终排在所有卡片之后 */
+  /* 拖拽预览通过槽位内联 order 调整顺序，固定添加按钮始终排在所有卡片之后（dense 下同样参与空隙回填） */
   order: 1000;
+  grid-column: span 1;
+  grid-row: span 9;
+  justify-self: center;
   display: inline-grid;
   place-items: center;
   align-content: center;
   gap: 5px;
-  width: 70px;
-  height: 90px;
+  width: 56px;
+  height: 80px;
   padding: 0;
   border: 1px dashed var(--card-border);
   border-radius: var(--radius-card);
@@ -7557,3 +7562,575 @@ body[data-theme='dark'] .ad-w-preview-line {
 }
 
 
+
+/* ============ 参考布局尺寸专属适配（1x1=150×150 方卡 / 2x1=330×150 宽卡，置于末尾统一覆盖旧小卡规则） ============ */
+
+/* ---- 天气 ---- */
+.weather-widget.is-1x1 {
+  padding: 12px 14px;
+  gap: 0;
+}
+
+.weather-widget.is-1x1 .widget-body {
+  justify-content: center;
+}
+
+.weather-widget.is-1x1 .weather-now {
+  flex-direction: column;
+  justify-content: center;
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
+}
+
+.weather-widget.is-1x1 .weather-head {
+  display: flex;
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: space-between;
+  width: 100%;
+  gap: 6px;
+}
+
+.weather-widget.is-1x1 .weather-temp {
+  margin-top: 0;
+  font-size: 38px;
+}
+
+.weather-widget.is-1x1 .weather-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 8px;
+  text-align: left;
+}
+
+.weather-widget.is-1x1 .weather-text {
+  flex-shrink: 0;
+  font-size: 12px;
+}
+
+.weather-widget.is-1x1 .weather-range {
+  margin-top: 0;
+  font-size: 10px;
+}
+
+.weather-widget.is-2x1 {
+  padding: 10px 14px;
+}
+
+.weather-widget.is-2x1 .widget-body {
+  gap: 8px;
+}
+
+.weather-widget.is-2x1 .weather-temp {
+  font-size: 30px;
+}
+
+.weather-widget.is-2x1 .weather-now {
+  flex: none;
+  align-items: center;
+}
+
+.weather-widget.is-2x1 .weather-day {
+  padding: 4px 2px;
+  gap: 3px;
+}
+
+/* ---- 热搜榜 ---- */
+.hot-widget.is-1x1 {
+  padding: 10px 10px;
+}
+
+.hot-widget.is-1x1 .widget-body {
+  gap: 6px;
+}
+
+.hot-widget.is-1x1 .chips {
+  flex-wrap: nowrap;
+  gap: 4px;
+}
+
+.hot-widget.is-1x1 .chip {
+  padding: 2px 7px;
+  font-size: 10.5px;
+}
+
+.hot-widget.is-1x1 .hot-list {
+  gap: 0;
+}
+
+.hot-widget.is-1x1 .hot-item a {
+  align-items: center;
+  gap: 5px;
+  padding: 2px 4px;
+}
+
+.hot-widget.is-1x1 .hot-rank {
+  width: 12px;
+  font-size: 11px;
+}
+
+.hot-widget.is-1x1 .hot-title {
+  display: block;
+  font-size: 11.5px;
+  line-height: 18px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hot-widget.is-2x1 {
+  padding: 10px 14px;
+}
+
+.hot-widget.is-2x1 .widget-body {
+  gap: 6px;
+}
+
+.hot-widget.is-2x1 .chips {
+  flex-wrap: nowrap;
+  gap: 6px;
+}
+
+.hot-widget.is-2x1 .chip {
+  padding: 2px 10px;
+  font-size: 11px;
+}
+
+.hot-widget.is-2x1 .hot-item a {
+  align-items: center;
+  padding: 2px 6px;
+}
+
+.hot-widget.is-2x1 .hot-title {
+  display: block;
+  font-size: 12px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+/* ---- 下班倒计时 ---- */
+.countdown-widget.is-1x1 {
+  padding: 12px;
+  gap: 8px;
+}
+
+.countdown-widget.is-1x1 .cd-main {
+  gap: 4px;
+}
+
+.countdown-widget.is-1x1 .cd-label {
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.countdown-widget.is-1x1 .cd-value {
+  font-size: 30px;
+}
+
+.countdown-widget.is-1x1 .cd-tiles {
+  gap: 6px;
+  margin-top: auto;
+}
+
+.countdown-widget.is-1x1 .cd-tile {
+  padding: 5px 4px;
+  gap: 2px;
+  border-radius: 9px;
+}
+
+.countdown-widget.is-1x1 .cd-tile span {
+  font-size: 9.5px;
+}
+
+.countdown-widget.is-1x1 .cd-tile strong {
+  font-size: 12px;
+}
+
+.countdown-widget.is-1x1 .cd-tile strong em {
+  font-size: 9px;
+}
+
+.countdown-widget.is-2x1 {
+  padding: 10px 14px;
+  gap: 8px;
+}
+
+.countdown-widget.is-2x1 .cd-main {
+  gap: 2px;
+}
+
+.countdown-widget.is-2x1 .cd-label {
+  font-size: 11px;
+}
+
+.countdown-widget.is-2x1 .cd-value {
+  font-size: 30px;
+}
+
+.countdown-widget.is-2x1 .cd-tiles {
+  gap: 8px;
+  margin-top: 0;
+}
+
+.countdown-widget.is-2x1 .cd-tile {
+  padding: 4px;
+  gap: 2px;
+  border-radius: 9px;
+}
+
+.countdown-widget.is-2x1 .cd-tile span {
+  font-size: 9.5px;
+}
+
+.countdown-widget.is-2x1 .cd-tile strong {
+  font-size: 12.5px;
+}
+
+/* ---- 旧历（对齐参考「日历」红幅方卡） ---- */
+.almanac-widget.is-1x1 .alm-band {
+  padding: 7px 10px;
+  font-size: 12.5px;
+}
+
+.almanac-widget.is-1x1 .alm-body {
+  gap: 4px;
+  padding: 6px 8px 10px;
+}
+
+.almanac-widget.is-1x1 .alm-day {
+  font-size: 46px;
+}
+
+.almanac-widget.is-1x1 .alm-weeks {
+  gap: 6px;
+  font-size: 10px;
+}
+
+.almanac-widget.is-1x1 .alm-lunar {
+  font-size: 11.5px;
+}
+
+/* ---- 图标 Dock（1x1 仿参考「文件夹」2×2 宫格） ---- */
+.dock-widget.is-1x1 {
+  padding: 12px;
+}
+
+.dock-widget.is-1x1 .dock-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  justify-items: center;
+  align-content: center;
+  gap: 5px 4px;
+  padding: 0;
+  overflow: hidden;
+}
+
+.dock-widget.is-1x1 .dock-item {
+  width: 56px;
+  gap: 3px;
+  font-size: 10.5px;
+  line-height: 1.2;
+}
+
+.dock-widget.is-1x1 .dock-icon,
+.dock-widget.is-1x1 .dock-site {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+}
+
+.dock-widget.is-1x1 .dock-icon {
+  font-size: 17px;
+}
+
+.dock-widget.is-1x1 .dock-site {
+  --bm-size: 40px;
+  --bm-radius: 11px;
+}
+
+.dock-widget.is-1x1 .dock-icon.is-folder {
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  padding: 7px;
+  --bm-size: 11px;
+  --bm-radius: 4px;
+}
+
+.dock-widget.is-2x1 {
+  padding: 10px 14px;
+}
+
+.dock-widget.is-2x1 .dock-row {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  justify-items: center;
+  align-content: center;
+  gap: 6px 8px;
+  padding: 0;
+  overflow: hidden;
+}
+
+.dock-widget.is-2x1 .dock-item {
+  width: 42px;
+}
+
+/* ---- 网页收藏 ---- */
+.bookmarks-widget.is-1x1 {
+  padding: 10px 12px;
+}
+
+.bookmarks-widget.is-1x1 .widget-body {
+  gap: 0;
+}
+
+.bookmarks-widget.is-1x1 .bm-grid {
+  align-content: center;
+  justify-items: center;
+  gap: 6px 2px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.bookmarks-widget.is-1x1 .bm-item {
+  width: 100%;
+  gap: 3px;
+  padding: 2px;
+  border-radius: 10px;
+}
+
+.bookmarks-widget.is-1x1 .bm-item .bm-name {
+  font-size: 10.5px;
+  line-height: 1.2;
+  max-width: 100%;
+}
+
+.bookmarks-widget.is-2x1 {
+  padding: 12px 14px;
+}
+
+.bookmarks-widget.is-2x1 .bm-grid {
+  align-content: center;
+  gap: 0 6px;
+  margin: 0;
+  padding: 0;
+}
+
+/* ---- 快捷操作（1x1 对齐参考「媒体工具箱」2×2 宫格） ---- */
+.quick-widget.is-1x1 {
+  padding: 10px;
+}
+
+.quick-widget.is-1x1 .quick-grid {
+  grid-auto-rows: 1fr;
+  align-content: stretch;
+  gap: 6px;
+  overflow: hidden;
+}
+
+.quick-widget.is-1x1 .quick-btn {
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding: 4px 2px;
+  border-radius: 10px;
+  text-align: center;
+}
+
+.quick-widget.is-1x1 .quick-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+.quick-widget.is-1x1 .quick-text {
+  align-items: center;
+}
+
+.quick-widget.is-1x1 .quick-text strong {
+  font-size: 10.5px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.quick-widget.is-2x1 {
+  padding: 12px 14px;
+}
+
+.quick-widget.is-2x1 .quick-grid {
+  grid-auto-rows: 1fr;
+  align-content: stretch;
+  gap: 8px;
+}
+
+.quick-widget.is-2x1 .quick-btn {
+  justify-content: center;
+  padding: 6px 10px;
+}
+
+/* ---- 世界时钟 ---- */
+.world-widget.is-1x1 {
+  padding: 10px;
+}
+
+.world-widget.is-1x1 .world-grid {
+  gap: 6px;
+}
+
+.world-widget.is-1x1 .world-item {
+  padding: 5px 7px;
+  border-radius: 10px;
+  gap: 0;
+}
+
+.world-widget.is-1x1 .world-city {
+  font-size: 10px;
+}
+
+.world-widget.is-1x1 .world-time {
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.world-widget.is-2x1 {
+  padding: 12px 14px;
+}
+
+.world-widget.is-2x1 .world-grid {
+  gap: 8px;
+}
+
+.world-widget.is-2x1 .world-item {
+  align-items: center;
+  padding: 8px 4px;
+}
+
+.world-widget.is-2x1 .world-city {
+  justify-content: center;
+  font-size: 10.5px;
+}
+
+.world-widget.is-2x1 .world-time {
+  font-size: 15px;
+}
+
+/* ---- 备忘录（1x1 / 2x1 对齐参考：顶部标题头 + 下方列表） ---- */
+.memo-widget.is-1x1 {
+  padding: 10px 12px;
+  gap: 8px;
+}
+
+.memo-widget.is-1x1 .widget-body {
+  gap: 0;
+}
+
+.memo-widget.is-1x1 .memo-list-view {
+  gap: 4px;
+}
+
+.memo-widget.is-1x1 .memo-list {
+  gap: 2px;
+}
+
+.memo-widget.is-1x1 .memo-item {
+  padding: 5px 7px;
+}
+
+.memo-widget.is-1x1 .memo-item-title {
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.memo-widget.is-2x1 {
+  padding: 10px 14px;
+  gap: 8px;
+}
+
+.memo-widget.is-2x1 .widget-body {
+  gap: 0;
+}
+
+.memo-widget.is-2x1 .memo-list-view {
+  gap: 4px;
+}
+
+.memo-widget.is-2x1 .memo-item {
+  padding: 5px 8px;
+}
+
+/* ---- 旧版「通栏一行」key='full' (is-full) 150px 高通栏专属紧凑样式 ---- */
+.hot-widget.is-full {
+  padding: 10px 16px;
+}
+
+.hot-widget.is-full .widget-body {
+  gap: 6px;
+}
+
+.hot-widget.is-full .chips {
+  flex-wrap: nowrap;
+}
+
+.hot-widget.is-full .chip {
+  padding: 2px 10px;
+  font-size: 11px;
+}
+
+.hot-widget.is-full .hot-item a {
+  padding: 2px 8px;
+}
+
+.weather-widget.is-full .weather-now {
+  flex: 1;
+  align-items: center;
+}
+
+.countdown-widget.is-full {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 14px 24px;
+}
+
+.countdown-widget.is-full .widget-body {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  width: 100%;
+}
+
+.countdown-widget.is-full .cd-tiles {
+  flex: 1;
+  max-width: 560px;
+  margin-top: 0;
+}
+
+.memo-widget.is-full {
+  padding: 10px 16px;
+  gap: 8px;
+}
+
+.memo-widget.is-full .memo-list-view {
+  gap: 4px;
+}
+
+.memo-widget.is-full .memo-list {
+  flex-direction: row;
+  gap: 12px;
+  overflow: hidden;
+}
+
+.memo-widget.is-full .memo-item {
+  flex: 1;
+  min-width: 0;
+  background: var(--chip-bg);
+  padding: 8px 12px;
+}
