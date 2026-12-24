@@ -1,0 +1,498 @@
+/* 天气卡片 */
+
+/* ============ 天气 ============ */
+.weather-widget .widget-body {
+  gap: 10px;
+}
+
+.weather-loading {
+  flex: 1;
+  padding-top: 8px;
+}
+
+.weather-now {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.weather-head {
+  min-width: 0;
+}
+
+.weather-city {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-1);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.weather-temp {
+  display: flex;
+  align-items: flex-start;
+  margin-top: 2px;
+  font-size: clamp(30px, 2.6vw, 40px);
+  font-weight: 300;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.weather-temp span {
+  margin-top: 3px;
+  font-size: 17px;
+  font-weight: 300;
+  color: var(--text-2);
+}
+
+.weather-meta {
+  min-width: 0;
+  text-align: right;
+}
+
+.weather-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--text-1);
+}
+
+.weather-range {
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--text-2);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.weather-region {
+  margin-top: 3px;
+  font-size: 10.5px;
+  color: var(--text-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.weather-refresh {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--divider);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-3);
+  font-size: 11px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.weather-refresh:hover {
+  color: var(--text-1);
+  background: var(--chip-bg);
+  transform: rotate(45deg);
+}
+
+/* 定位按钮：不跟随刷新按钮旋转，定位中保持高亮 */
+.weather-locate:hover {
+  transform: none;
+}
+
+.weather-locate.is-busy {
+  border-color: rgba(var(--accent-rgb), 0.6);
+  color: var(--accent);
+}
+
+.weather-refresh:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+
+.weather-days {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 5px;
+  flex: 1;
+  align-items: stretch;
+}
+
+.weather-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 8px 2px;
+  border-radius: 12px;
+  background: var(--chip-bg);
+  border: 1px solid transparent;
+  transition: all 0.2s ease;
+}
+
+.weather-day:hover {
+  background: var(--chip-bg-strong);
+  border-color: var(--divider);
+}
+
+.day-label {
+  font-size: 10px;
+  color: var(--text-3);
+  white-space: nowrap;
+}
+
+.day-temp {
+  font-size: 10.5px;
+  color: var(--text-1);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 点击天气卡片打开详情弹窗 */
+.widget-slot[draggable='true'] .weather-widget.is-clickable {
+  cursor: pointer;
+}
+
+.weather-widget.is-clickable:hover {
+  border-color: var(--card-border-hover);
+  background: var(--card-bg-hover);
+}
+
+@media (max-width: 1180px) {
+  .w-weather {
+    grid-column: span 6;
+  }
+}
+
+@media (max-width: 760px) {
+  .w-weather {
+    grid-column: span 1;
+    height: auto;
+  }
+
+  .weather-temp {
+    font-size: 32px;
+  }
+
+  .weather-days {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* ---- 天气 ---- */
+.widget.is-xs .weather-temp {
+  font-size: 26px;
+}
+
+.widget.is-xs .weather-city {
+  font-size: 12px;
+}
+
+/* 矮卡片（4x2）温度与预报格同步收紧 */
+.widget.is-4x2 .weather-temp {
+  font-size: 32px;
+}
+
+.widget.is-4x2 .weather-day {
+  padding: 4px 2px;
+}
+
+.widget.is-4x2 .widget-body {
+  gap: 8px;
+}
+
+/* 单列窄卡：温度与天气描述改为上下堆叠，避免横向挤压 */
+.weather-widget.is-narrow .weather-now {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 4px;
+}
+
+.weather-widget.is-narrow .weather-meta {
+  text-align: left;
+}
+
+/* 窄卡预报改为一列一行 */
+.weather-days.is-stack {
+  grid-template-columns: 1fr;
+  flex: none;
+  gap: 4px;
+}
+
+.weather-days.is-stack .weather-day {
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 5px 10px;
+}
+
+.weather-days.is-stack .day-label {
+  min-width: 30px;
+  text-align: left;
+}
+
+/* ---- 天气 ---- */
+.weather-widget.is-1x1 {
+  padding: 12px 14px;
+  gap: 0;
+}
+
+.weather-widget.is-1x1 .widget-body {
+  justify-content: center;
+}
+
+.weather-widget.is-1x1 .weather-now {
+  flex-direction: column;
+  justify-content: center;
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
+}
+
+.weather-widget.is-1x1 .weather-head {
+  display: flex;
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: space-between;
+  width: 100%;
+  gap: 6px;
+}
+
+.weather-widget.is-1x1 .weather-temp {
+  margin-top: 0;
+  font-size: 38px;
+}
+
+.weather-widget.is-1x1 .weather-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 8px;
+  text-align: left;
+}
+
+.weather-widget.is-1x1 .weather-text {
+  flex-shrink: 0;
+  font-size: 12px;
+}
+
+.weather-widget.is-1x1 .weather-range {
+  margin-top: 0;
+  font-size: 10px;
+}
+
+/* 2x2 大方卡（330×330）：四天预报均分整行宽度，避免沿用六列网格导致右侧留白 */
+.weather-widget.is-2x2 .weather-temp {
+  font-size: 40px;
+}
+
+.weather-widget.is-2x2 .weather-days {
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.weather-widget.is-2x2 .weather-day {
+  gap: 6px;
+  padding: 10px 4px;
+}
+
+.weather-widget.is-2x2 .day-label {
+  font-size: 11px;
+}
+
+.weather-widget.is-2x2 .day-temp {
+  font-size: 11.5px;
+}
+
+.weather-widget.is-2x1 {
+  padding: 10px 14px;
+}
+
+.weather-widget.is-2x1 .widget-body {
+  gap: 8px;
+}
+
+.weather-widget.is-2x1 .weather-temp {
+  font-size: 30px;
+}
+
+.weather-widget.is-2x1 .weather-now {
+  flex: none;
+  align-items: center;
+}
+
+.weather-widget.is-2x1 .weather-day {
+  padding: 4px 2px;
+  gap: 3px;
+}
+
+.weather-widget.is-full .weather-now {
+  flex: 1;
+  align-items: center;
+}
+
+/* 天气：只留温度 */
+.weather-widget.is-mini .weather-now,
+.weather-widget.is-mini .weather-head {
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  gap: 0;
+}
+
+.weather-widget.is-mini .weather-temp {
+  font-size: 16px;
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+.weather-widget.is-mini .weather-temp span {
+  margin-top: 1px;
+  font-size: 9px;
+}
+
+/* 天气：2x1 横排城市/温度/天气；1x2 竖排城市/温度/天气 */
+.weather-widget.is-bar .weather-now {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+}
+
+.weather-widget.is-bar .weather-head {
+  flex: none;
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: 4px;
+  width: auto;
+}
+
+.weather-widget.is-bar .weather-city {
+  font-size: 10px;
+}
+
+.weather-widget.is-bar .weather-temp {
+  margin-top: 0;
+  font-size: 22px;
+}
+
+.weather-widget.is-bar .weather-temp span {
+  font-size: 11px;
+}
+
+.weather-widget.is-bar .weather-meta {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: auto;
+  text-align: right;
+}
+
+.weather-widget.is-bar .weather-text {
+  gap: 3px;
+  font-size: 10.5px;
+}
+
+.weather-widget.is-column {
+  padding: 8px 4px;
+}
+
+.weather-widget.is-column .weather-now {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+}
+
+.weather-widget.is-column .weather-head {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  width: 100%;
+}
+
+.weather-widget.is-column .weather-city {
+  font-size: 10px;
+}
+
+.weather-widget.is-column .weather-temp {
+  margin-top: 0;
+  font-size: 20px;
+}
+
+.weather-widget.is-column .weather-temp span {
+  font-size: 10px;
+}
+
+.weather-widget.is-column .weather-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  text-align: center;
+}
+
+.weather-widget.is-column .weather-text {
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 10px;
+}
+
+/* 天气：2x2（142×142）与 4x2（314×142）比旧尺寸略小，收紧温度行/预报格避免溢出 */
+.weather-widget.is-1x1 .weather-meta {
+  gap: 4px;
+}
+
+.weather-widget.is-1x1 .weather-text {
+  gap: 3px;
+  font-size: 11px;
+}
+
+.weather-widget.is-1x1 .weather-text svg {
+  width: 16px;
+  height: 16px;
+}
+
+.weather-widget.is-1x1 .weather-range {
+  font-size: 9px;
+}
+
+.weather-widget.is-2x1 {
+  padding: 8px 12px;
+}
+
+.weather-widget.is-2x1 .widget-body {
+  gap: 6px;
+}
+
+.weather-widget.is-2x1 .weather-day {
+  gap: 2px;
+  padding: 2px;
+}
+
+.weather-widget.is-bar .weather-temp,
+.weather-widget.is-bar .weather-text {
+  line-height: 1;
+}
+
+/* 天气 2x1 横条卡：上下 6px 内边距给 20px 温度行留足空间 */
+.weather-widget.is-bar {
+  padding: 6px 8px;
+}
+
+.weather-widget.is-bar .weather-temp {
+  font-size: 20px;
+}

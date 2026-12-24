@@ -5,6 +5,7 @@ import dayjs from 'dayjs'
 import ThemeSwitch from './ThemeSwitch'
 import { dayAlmanac, dayLabel } from '../services/almanac'
 import { WEEK_TEXT } from '../utils/format'
+import '@/styles/DateDetailModal.css'
 
 /**
  * 日期详情弹窗：左侧月历（日期下标节日 / 节气 / 农历），右侧当日黄历。

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import Widget from '../Widget'
 import { HOT_LISTS, HOT_PLATFORMS } from '../../config/defaults'
+import '@/styles/HotListWidget.css'
 
 /** 标签顺序：先按 HOT_PLATFORMS 排，再追加其余平台；新增平台只需补充数据 */
 const PLATFORMS = [...HOT_PLATFORMS, ...Object.keys(HOT_LISTS).filter((key) => !HOT_PLATFORMS.includes(key))]

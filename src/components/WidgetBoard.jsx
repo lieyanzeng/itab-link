@@ -19,6 +19,7 @@ import WorldClockWidget from './widgets/WorldClockWidget'
 import QuickActionsWidget from './widgets/QuickActionsWidget'
 import AlmanacWidget from './widgets/AlmanacWidget'
 import DockWidget from './widgets/DockWidget'
+import '@/styles/WidgetBoard.css'
 
 /** 注册表 key → 组件，新增组件在此挂载即可 */
 const NODES = {

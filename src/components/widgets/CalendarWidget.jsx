@@ -5,6 +5,7 @@ import Widget from '../Widget'
 import DateDetailModal from '../DateDetailModal'
 import { dayLabel } from '../../services/almanac'
 import { WEEK_SHORT, WEEK_TEXT } from '../../utils/format'
+import '@/styles/CalendarWidget.css'
 
 /**
  * 布局 → 视图（1x1 = 56×56 图标大小迷你卡，2x1 = 142×56 横条卡，1x2 = 56×142 竖条卡，

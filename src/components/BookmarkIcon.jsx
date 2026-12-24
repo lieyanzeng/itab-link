@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { faviconUrl, letterGradient, siteLetter } from '../utils/format'
+import '@/styles/BookmarkIcon.css'
 
 export const EMPTY_ICON = { type: 'auto', value: '', color: '' }
 

@@ -27,6 +27,7 @@ import { SITE_CATEGORIES, SITE_DIRECTORY } from '../config/sites'
 import { faviconUrl, letterGradient, normalizeUrl, siteLetter } from '../utils/format'
 import { readImageAsDataUrl } from '../utils/image'
 import { getActiveGroup, patchGroup } from '../utils/groups'
+import '@/styles/AddIconDialog.css'
 
 /**
  * 面板「添加图标」弹窗（仿 iTab 添加中心）：

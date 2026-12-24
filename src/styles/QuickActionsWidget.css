@@ -1,0 +1,298 @@
+/* 快捷操作卡片 */
+
+/* ============ 快捷操作 ============ */
+.quick-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  flex: 1;
+  align-content: start;
+  overflow-y: auto;
+}
+
+.w-quick .quick-grid {
+  grid-template-columns: 1fr;
+}
+
+.quick-btn {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 10px;
+  border-radius: 13px;
+  border: 1px solid transparent;
+  background: var(--chip-bg);
+  color: var(--text-1);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.quick-btn:hover {
+  background: rgba(var(--accent-rgb), 0.16);
+  border-color: rgba(var(--accent-rgb), 0.32);
+  transform: translateY(-1px);
+}
+
+.quick-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: rgba(var(--accent-rgb), 0.18);
+  color: var(--accent-soft);
+  font-size: 13px;
+}
+
+[data-theme='light'] .quick-icon {
+  color: var(--accent-strong);
+  background: rgba(var(--accent-rgb), 0.12);
+}
+
+.quick-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.quick-text strong {
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.quick-text em {
+  font-style: normal;
+  font-size: 9.5px;
+  color: var(--text-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.quick-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex: none;
+  font-size: 10px;
+  color: var(--text-3);
+  letter-spacing: 0.02em;
+}
+
+@media (max-width: 1180px) {
+  .w-quick {
+    grid-column: span 6;
+  }
+}
+
+@media (max-width: 760px) {
+  .w-quick {
+    grid-column: span 1;
+    height: auto;
+  }
+}
+
+/* ---- 快捷操作 ---- */
+.widget.is-xs .quick-btn {
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 4px;
+  text-align: center;
+}
+
+.widget.is-xs .quick-icon {
+  width: 24px;
+  height: 24px;
+  font-size: 11px;
+}
+
+.widget.is-xs .quick-text {
+  align-items: center;
+}
+
+.widget.is-xs .quick-text strong {
+  font-size: 11px;
+}
+
+/* 单行/单格极窄卡：按钮垂直居中，避免顶部悬空 */
+.widget.is-1x1 .quick-grid,
+.widget.is-2x1 .quick-grid,
+.widget.is-1x2 .quick-grid {
+  align-content: center;
+}
+
+.widget.is-1x2 .quick-grid {
+  gap: 4px;
+}
+
+.widget.is-1x2 .quick-btn {
+  gap: 0;
+  padding: 4px;
+}
+
+/* 2x2：两列宫格，图标在上、标题居中（说明文字由 plan 隐藏） */
+.widget.is-2x2 .quick-btn {
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 4px;
+  text-align: center;
+}
+
+.widget.is-2x2 .quick-icon {
+  width: 24px;
+  height: 24px;
+  font-size: 11px;
+}
+
+.widget.is-2x2 .quick-text {
+  align-items: center;
+}
+
+.widget.is-2x2 .quick-text strong {
+  line-height: 1.2;
+}
+
+/* 2x3 窄列高卡：四个仅标题按钮收紧上下内边距 */
+.widget.is-2x3 .quick-btn {
+  padding: 8px 9px;
+}
+
+/* 4x2 矮宽卡：两行两列按钮收紧内边距 */
+.widget.is-4x2 .quick-btn {
+  padding: 6px 9px;
+}
+
+/* 4x3 / 6x3 宽卡：两行按钮等分剩余高度，避免底部大片留白 */
+.widget.is-4x3 .quick-grid,
+.widget.is-6x3 .quick-grid {
+  grid-auto-rows: 1fr;
+}
+
+/* ---- 快捷操作（1x1 对齐参考「媒体工具箱」2×2 宫格） ---- */
+.quick-widget.is-1x1 {
+  padding: 10px;
+}
+
+.quick-widget.is-1x1 .quick-grid {
+  grid-auto-rows: 1fr;
+  align-content: stretch;
+  gap: 6px;
+  overflow: hidden;
+}
+
+.quick-widget.is-1x1 .quick-btn {
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding: 4px 2px;
+  border-radius: 10px;
+  text-align: center;
+}
+
+.quick-widget.is-1x1 .quick-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+.quick-widget.is-1x1 .quick-text {
+  align-items: center;
+}
+
+.quick-widget.is-1x1 .quick-text strong {
+  font-size: 10.5px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.quick-widget.is-2x1 {
+  padding: 12px 14px;
+}
+
+.quick-widget.is-2x1 .quick-grid {
+  grid-auto-rows: 1fr;
+  align-content: stretch;
+  gap: 8px;
+}
+
+.quick-widget.is-2x1 .quick-btn {
+  justify-content: center;
+  padding: 6px 10px;
+}
+
+/* 快捷操作：只留第一个操作图标 */
+.quick-widget.is-mini .quick-grid {
+  display: grid;
+  place-items: center;
+  gap: 0;
+  overflow: hidden;
+}
+
+.quick-widget.is-mini .quick-btn {
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 0;
+  background: transparent;
+}
+
+.quick-widget.is-mini .quick-btn:hover {
+  transform: none;
+}
+
+.quick-widget.is-mini .quick-icon {
+  width: 24px;
+  height: 24px;
+  font-size: 12px;
+}
+
+/* 快捷操作：2x1 横排 2 图标；1x2 竖排 2 图标 */
+.quick-widget.is-bar {
+  padding: 8px 10px;
+}
+
+.quick-widget.is-column {
+  padding: 8px;
+}
+
+.quick-widget.is-bar .widget-body,
+.quick-widget.is-column .widget-body {
+  justify-content: center;
+}
+
+.quick-widget.is-bar .quick-grid,
+.quick-widget.is-column .quick-grid {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 8px;
+  overflow: hidden;
+}
+
+.quick-widget.is-bar .quick-btn,
+.quick-widget.is-column .quick-btn {
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 0;
+  background: transparent;
+}
+
+.quick-widget.is-bar .quick-btn:hover,
+.quick-widget.is-column .quick-btn:hover {
+  transform: none;
+}
+
+.quick-widget.is-bar .quick-icon,
+.quick-widget.is-column .quick-icon {
+  width: 28px;
+  height: 28px;
+  font-size: 13px;
+}

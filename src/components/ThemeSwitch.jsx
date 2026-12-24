@@ -1,6 +1,7 @@
 import { MoonOutlined, SunOutlined } from '@ant-design/icons'
 import { useConfig } from '../store/ConfigContext'
 import { resolveIsDark, useSystemDark } from '../utils/theme'
+import '@/styles/ThemeSwitch.css'
 
 /**
  * 深浅色切换：弹窗头部共用的一组小按钮，直接写回 config.theme，

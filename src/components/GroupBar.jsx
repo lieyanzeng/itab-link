@@ -12,6 +12,7 @@ import {
   getActiveGroup,
   patchGroup,
 } from '../utils/groups'
+import '@/styles/GroupBar.css'
 
 const MAX_NAME = 12
 /** 鼠标进入屏幕边缘该像素范围时滑出分组栏 */

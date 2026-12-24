@@ -1,0 +1,206 @@
+/* 网页收藏卡片 */
+
+/* ============ 网页收藏 ============ */
+.bm-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  align-content: start;
+  gap: 4px 8px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  margin: 0 -4px;
+  padding: 2px 4px 0;
+}
+
+.bm-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 6px 4px;
+  border-radius: 14px;
+  border: 1px solid transparent;
+  text-decoration: none;
+  color: var(--text-1);
+  transition: background 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+}
+
+.bm-item:hover {
+  background: var(--chip-bg);
+  border-color: var(--divider);
+  transform: translateY(-2px);
+}
+
+.bm-item:hover .bm-name {
+  color: var(--text-1);
+}
+
+.bm-empty {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 26px 8px;
+  font-size: 12px;
+  color: var(--text-3);
+  text-align: center;
+}
+
+@media (max-width: 1180px) {
+  .w-bookmarks {
+    grid-column: span 6;
+  }
+}
+
+@media (max-width: 760px) {
+  .w-bookmarks {
+    grid-column: span 1;
+    height: 350px;
+  }
+
+  .bm-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* ---- 网页收藏 ---- */
+.widget.is-xs .bm-name {
+  font-size: 10.5px;
+}
+
+/* 紧凑布局：缩小图标格内边距，保证小图标与名称不溢出 */
+.widget.is-1x1 .bm-item,
+.widget.is-2x1 .bm-item,
+.widget.is-1x2 .bm-item {
+  padding: 2px;
+}
+
+.widget.is-2x2 .bm-item,
+.widget.is-2x3 .bm-item {
+  padding: 4px 2px;
+}
+
+/* 宽卡两行图标墙：收紧卡片与条目纵向间距，让两行 56px 图标完整落在卡片内不滚动 */
+.widget.bookmarks-widget.is-4x3,
+.widget.bookmarks-widget.is-6x3 {
+  gap: 10px;
+  padding: 12px 20px;
+}
+
+.widget.bookmarks-widget.is-4x3 .widget-body,
+.widget.bookmarks-widget.is-6x3 .widget-body {
+  gap: 8px;
+}
+
+.widget.is-4x3 .bm-item,
+.widget.is-6x3 .bm-item {
+  gap: 4px;
+  padding: 2px 6px;
+}
+
+/* ---- 网页收藏 ---- */
+.bookmarks-widget.is-1x1 {
+  padding: 10px 12px;
+}
+
+.bookmarks-widget.is-1x1 .widget-body {
+  gap: 0;
+}
+
+.bookmarks-widget.is-1x1 .bm-grid {
+  align-content: center;
+  justify-items: center;
+  gap: 6px 2px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.bookmarks-widget.is-1x1 .bm-item {
+  width: 100%;
+  gap: 3px;
+  padding: 2px;
+  border-radius: 10px;
+}
+
+.bookmarks-widget.is-1x1 .bm-item .bm-name {
+  font-size: 10.5px;
+  line-height: 1.2;
+  max-width: 100%;
+}
+
+.bookmarks-widget.is-2x1 {
+  padding: 12px 14px;
+}
+
+.bookmarks-widget.is-2x1 .bm-grid {
+  align-content: center;
+  gap: 0 6px;
+  margin: 0;
+  padding: 0;
+}
+
+/* 网页收藏：只留一个收藏图标 */
+.bookmarks-widget.is-mini {
+  padding: 8px;
+}
+
+.bookmarks-widget.is-mini .bm-grid {
+  grid-template-columns: 1fr !important;
+  justify-items: center;
+  align-content: center;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.bookmarks-widget.is-mini .bm-item {
+  width: auto;
+  gap: 0;
+  padding: 0;
+  border-radius: 11px;
+}
+
+/* 网页收藏：2x1 横排 3 图标；1x2 竖排 2 图标 */
+.bookmarks-widget.is-bar {
+  padding: 8px 10px;
+}
+
+.bookmarks-widget.is-bar .widget-body,
+.bookmarks-widget.is-column .widget-body {
+  justify-content: center;
+}
+
+.bookmarks-widget.is-bar .bm-grid {
+  grid-template-columns: repeat(3, 1fr) !important;
+  justify-items: center;
+  align-content: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.bookmarks-widget.is-column .bm-grid {
+  grid-template-columns: 1fr !important;
+  justify-items: center;
+  align-content: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.bookmarks-widget.is-bar .bm-item,
+.bookmarks-widget.is-column .bm-item {
+  width: auto;
+  gap: 0;
+  padding: 0;
+  border-radius: 10px;
+}
+
+/* 网页收藏 1x1 迷你卡：左右 6px 内边距让 40px 图标完整落在 56px 卡内 */
+.bookmarks-widget.is-mini {
+  padding: 6px;
+}

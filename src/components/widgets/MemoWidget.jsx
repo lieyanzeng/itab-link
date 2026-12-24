@@ -10,6 +10,7 @@ import {
 import dayjs from 'dayjs'
 import Widget from '../Widget'
 import { useConfig } from '../../store/ConfigContext'
+import '@/styles/MemoWidget.css'
 
 /**
  * 布局 → 内容计划（1x1 = 56×56 图标大小迷你卡，2x1 = 142×56 横条卡，1x2 = 56×142 竖条卡，

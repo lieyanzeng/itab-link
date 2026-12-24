@@ -6,6 +6,7 @@ import BookmarkIcon from '../BookmarkIcon'
 import { useConfig } from '../../store/ConfigContext'
 import { emit } from '../../utils/events'
 import { getActiveGroup } from '../../utils/groups'
+import '@/styles/DockWidget.css'
 
 /**
  * 布局 → 内容计划（1x1 = 56×56 图标大小迷你卡，2x1 = 142×56 横条卡，1x2 = 56×142 竖条卡，

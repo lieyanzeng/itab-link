@@ -1,0 +1,46 @@
+/* 通用网站图标（BookmarkIcon 组件） */
+
+.bm-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--bm-size, 56px);
+  height: var(--bm-size, 56px);
+  border-radius: var(--bm-radius, 10px);
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 8px 18px -12px rgba(0, 0, 0, 0.9);
+  overflow: hidden;
+  transition: width 0.2s ease, height 0.2s ease, border-radius 0.2s ease;
+}
+
+.bm-icon img {
+  display: block;
+  width: calc(var(--bm-size, 56px) * 0.62);
+  height: calc(var(--bm-size, 56px) * 0.62);
+  border-radius: 22%;
+  object-fit: contain;
+}
+
+.bm-icon img.is-cover {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+}
+
+.bm-letter {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: calc(var(--bm-size, 56px) * 0.47);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.bm-emoji {
+  font-size: calc(var(--bm-size, 56px) * 0.54);
+  line-height: 1;
+}

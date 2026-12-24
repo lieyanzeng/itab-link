@@ -1,0 +1,364 @@
+/* 图标 Dock 卡片 */
+
+/* ============ 图标 Dock ============ */
+.dock-widget {
+  padding: 14px 18px;
+}
+
+.dock-widget .widget-body {
+  gap: 0;
+}
+
+.dock-row {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  align-content: flex-start;
+  gap: 14px;
+  min-height: 0;
+  padding: 2px 2px 4px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.dock-row::-webkit-scrollbar {
+  display: none;
+}
+
+.dock-item {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  width: 68px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--text-2);
+  font-family: inherit;
+  font-size: 11.5px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.dock-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dock-icon,
+.dock-site {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  transition: transform 0.2s ease;
+}
+
+.dock-item:hover .dock-icon,
+.dock-item:hover .dock-site {
+  transform: translateY(-3px) scale(1.04);
+}
+
+.dock-icon {
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 10px 22px -14px rgba(0, 0, 0, 0.9);
+  font-size: 22px;
+}
+
+.dock-icon.is-star {
+  color: #ffc53d;
+}
+
+.dock-icon.is-cloud {
+  color: #3b82f6;
+}
+
+.dock-icon.is-add {
+  background: linear-gradient(140deg, #6ea2ff, #2f6bf0);
+  color: #fff;
+  font-size: 20px;
+}
+
+.dock-icon.is-folder {
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 10px;
+  background: rgba(255, 255, 255, 0.22);
+  --bm-size: 15px;
+  --bm-radius: 5px;
+}
+
+.dock-mini {
+  display: grid;
+  place-items: center;
+}
+
+.dock-mini .bm-icon {
+  box-shadow: none;
+}
+
+.dock-site {
+  --bm-size: 54px;
+  --bm-radius: 50%;
+}
+
+.dock-site .bm-icon {
+  box-shadow: 0 10px 22px -14px rgba(0, 0, 0, 0.9);
+}
+
+.dock-folder-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 10px;
+  max-width: 320px;
+  --bm-size: 22px;
+  --bm-radius: 7px;
+}
+
+.dock-folder-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 6px;
+  border-radius: 9px;
+  color: var(--text-1);
+  font-size: 12.5px;
+  text-decoration: none;
+}
+
+.dock-folder-link:hover {
+  background: var(--chip-bg-strong);
+}
+
+.dock-folder-link span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dock-manage-list {
+  display: flex;
+  flex-direction: column;
+  max-height: 46vh;
+  margin-top: 10px;
+  overflow-y: auto;
+  --bm-size: 26px;
+  --bm-radius: 8px;
+}
+
+.dock-manage-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 4px;
+  border-bottom: 1px dashed var(--divider);
+  font-size: 13px;
+  color: var(--text-1);
+  cursor: pointer;
+}
+
+.dock-manage-row:last-child {
+  border-bottom: none;
+}
+
+.dock-manage-row small {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--text-3);
+}
+
+@media (max-width: 1180px) {
+  .w-dock {
+    grid-column: span 12;
+  }
+}
+
+@media (max-width: 760px) {
+  .w-dock {
+    grid-column: span 1;
+    height: auto;
+  }
+}
+
+/* ---- 图标 Dock：窄卡只留图标并缩小 ---- */
+.dock-widget.is-narrow .dock-row {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.dock-widget.is-narrow .dock-item {
+  width: 44px;
+}
+
+.dock-widget.is-narrow .dock-icon,
+.dock-widget.is-narrow .dock-site {
+  width: 40px;
+  height: 40px;
+}
+
+.dock-widget.is-narrow .dock-site {
+  --bm-size: 40px;
+}
+
+/* ---- 图标 Dock（1x1 仿参考「文件夹」2×2 宫格） ---- */
+.dock-widget.is-1x1 {
+  padding: 12px;
+}
+
+.dock-widget.is-1x1 .dock-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  justify-items: center;
+  align-content: center;
+  gap: 5px 4px;
+  padding: 0;
+  overflow: hidden;
+}
+
+.dock-widget.is-1x1 .dock-item {
+  width: 56px;
+  gap: 3px;
+  font-size: 10.5px;
+  line-height: 1.2;
+}
+
+.dock-widget.is-1x1 .dock-icon,
+.dock-widget.is-1x1 .dock-site {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+}
+
+.dock-widget.is-1x1 .dock-icon {
+  font-size: 17px;
+}
+
+.dock-widget.is-1x1 .dock-site {
+  --bm-size: 40px;
+  --bm-radius: 11px;
+}
+
+.dock-widget.is-1x1 .dock-icon.is-folder {
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  padding: 7px;
+  --bm-size: 11px;
+  --bm-radius: 4px;
+}
+
+.dock-widget.is-2x1 {
+  padding: 10px 14px;
+}
+
+.dock-widget.is-2x1 .dock-row {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  justify-items: center;
+  align-content: center;
+  gap: 6px 8px;
+  padding: 0;
+  overflow: hidden;
+}
+
+.dock-widget.is-2x1 .dock-item {
+  width: 42px;
+}
+
+/* 图标 Dock：只留一个文件夹图标 */
+.dock-widget.is-mini .dock-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  justify-items: center;
+  align-content: center;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.dock-widget.is-mini .dock-item {
+  width: auto;
+  gap: 0;
+}
+
+.dock-widget.is-mini .dock-icon,
+.dock-widget.is-mini .dock-site {
+  width: 40px;
+  height: 40px;
+}
+
+.dock-widget.is-mini .dock-icon.is-folder {
+  gap: 3px;
+  padding: 7px;
+  --bm-size: 11px;
+  --bm-radius: 4px;
+}
+
+.dock-widget.is-mini .dock-site {
+  --bm-size: 40px;
+  --bm-radius: 11px;
+}
+
+/* 图标 Dock：2x1 横排 3 图标；1x2 竖排 2 图标 */
+.dock-widget.is-bar,
+.dock-widget.is-column {
+  padding: 8px;
+}
+
+.dock-widget.is-bar .dock-row {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0;
+  overflow: hidden;
+}
+
+.dock-widget.is-column .dock-row {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0;
+  overflow: hidden;
+}
+
+.dock-widget.is-bar .dock-item,
+.dock-widget.is-column .dock-item {
+  width: auto;
+  gap: 0;
+}
+
+.dock-widget.is-bar .dock-icon,
+.dock-widget.is-bar .dock-site,
+.dock-widget.is-column .dock-icon,
+.dock-widget.is-column .dock-site {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+}
+
+.dock-widget.is-bar .dock-site,
+.dock-widget.is-column .dock-site {
+  --bm-size: 36px;
+  --bm-radius: 10px;
+}
+
+.dock-widget.is-bar .dock-icon.is-folder,
+.dock-widget.is-column .dock-icon.is-folder {
+  gap: 2px;
+  padding: 6px;
+  --bm-size: 10px;
+  --bm-radius: 3px;
+}

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import Widget from '../Widget'
 import { isoWeek, lunarParts, yearWeek } from '../../services/almanac'
 import { WEEK_SHORT, lunarText } from '../../utils/format'
+import '@/styles/AlmanacWidget.css'
 
 /** 布局 → 内容计划：1x1 迷你卡只留日期数字；2x1 / 1x2 横竖条卡留日期 + 简短农历；2x2 / 4x2 完整展示红色年月横幅 + 大日期 + 周次 + 农历 */
 function almanacPlan(size) {

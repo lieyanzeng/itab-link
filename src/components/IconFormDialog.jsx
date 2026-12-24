@@ -6,6 +6,7 @@ import IconColorsRow from './IconColorsRow'
 import { EMOJI_PRESETS, ICON_MODES } from '../config/icons'
 import { letterGradient, normalizeUrl, siteLetter } from '../utils/format'
 import { readImageAsDataUrl } from '../utils/image'
+import '@/styles/IconFormDialog.css'
 
 /**
  * 图标编辑弹窗：「添加网页收藏」与面板上的「添加图标」共用同一套

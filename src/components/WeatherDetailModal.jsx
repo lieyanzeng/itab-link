@@ -16,6 +16,7 @@ import {
 } from '@ant-design/icons'
 import WeatherIcon from './WeatherIcon'
 import { searchPlaces } from '../services/weather'
+import '@/styles/WeatherDetailModal.css'
 
 const HOUR_WIDTH = 52
 const PLOT_HEIGHT = 104

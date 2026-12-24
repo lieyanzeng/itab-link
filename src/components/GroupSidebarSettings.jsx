@@ -5,6 +5,7 @@ import {
   GROUP_SIDEBAR_WIDTH,
   resolveGroupSidebar,
 } from '../config/defaults'
+import '@/styles/GroupSidebarSettings.css'
 
 const POSITION_OPTIONS = [
   { value: 'left', label: '左侧' },

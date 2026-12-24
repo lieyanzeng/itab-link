@@ -8,6 +8,7 @@ import IconFormDialog from '../IconFormDialog'
 import { useConfig } from '../../store/ConfigContext'
 import { BOOKMARK_ICON_SIZE, resolveBookmarkRadius } from '../../config/defaults'
 import { on } from '../../utils/events'
+import '@/styles/BookmarksWidget.css'
 
 /** 布局 → 内容计划（1x1 = 56×56 图标大小迷你卡，2x1 = 142×56 横条卡，1x2 = 56×142 竖条卡，2x2 = 142×142 方卡，4x2 = 314×142 宽卡） */
 function bookmarkPlan(size) {

@@ -5,6 +5,7 @@ import WeatherIcon from '../WeatherIcon'
 import WeatherDetailModal from '../WeatherDetailModal'
 import { useConfig } from '../../store/ConfigContext'
 import { loadWeather, loadWeatherSummary, locateCity, searchPlaces } from '../../services/weather'
+import '@/styles/WeatherWidget.css'
 
 const DEFAULT_CITY = { id: 'city-default', city: '北京', region: '', latitude: null, longitude: null, located: false }
 const LEGACY_ACTIVE_ID = 'city-active'

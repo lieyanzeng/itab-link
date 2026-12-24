@@ -1,0 +1,241 @@
+/* 世界时钟卡片 */
+
+/* ============ 世界时钟 ============ */
+.world-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  flex: 1;
+  min-height: 0;
+  align-content: stretch;
+}
+
+.w-world .world-grid {
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+}
+
+.world-item {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+  padding: 9px 11px;
+  border-radius: 13px;
+  border: 1px solid transparent;
+  background: var(--chip-bg);
+  transition: all 0.2s ease;
+}
+
+.world-item:hover {
+  background: var(--chip-bg-strong);
+  border-color: var(--divider);
+}
+
+.world-city {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 10.5px;
+  color: var(--text-3);
+}
+
+.world-city em {
+  font-style: normal;
+  font-size: 9.5px;
+  color: var(--text-3);
+  opacity: 0.8;
+}
+
+.world-time {
+  font-size: 19px;
+  font-weight: 300;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+}
+
+.world-day {
+  font-size: 9.5px;
+  color: var(--text-3);
+}
+
+@media (max-width: 1180px) {
+  .w-world {
+    grid-column: span 12;
+  }
+
+  .w-world .world-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  .w-world {
+    grid-column: span 1;
+    height: auto;
+  }
+}
+
+/* ---- 世界时钟 ---- */
+.world-widget.is-cols-1 .world-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+
+.world-widget.is-cols-2 .world-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.world-widget.is-cols-4 .world-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+/* 窄卡时区信息让位给时间 */
+.world-widget.is-cols-2 .world-item {
+  padding: 8px 8px;
+}
+
+.world-widget.is-cols-2 .world-time {
+  font-size: 15px;
+}
+
+/* 单列窄卡：压缩内边距并居中，纵向塞下三座城市 */
+.world-widget.is-cols-1 .world-item {
+  align-items: center;
+  padding: 4px 2px;
+}
+
+.world-widget.is-cols-1 .world-time {
+  font-size: 14px;
+}
+
+/* 矮宽卡：四座城市两行排布，收紧内边距避免第二行溢出 */
+.widget.is-4x2 .world-item {
+  padding: 6px 8px;
+}
+
+/* 通栏宽卡：四座城市并排一行，字号略收避免挤压 */
+.world-widget.is-cols-4 .world-item {
+  padding: 8px 10px;
+}
+
+.world-widget.is-cols-4 .world-time {
+  font-size: 18px;
+}
+
+/* ---- 世界时钟 ---- */
+.world-widget.is-1x1 {
+  padding: 10px;
+}
+
+.world-widget.is-1x1 .world-grid {
+  gap: 6px;
+}
+
+.world-widget.is-1x1 .world-item {
+  padding: 5px 7px;
+  border-radius: 10px;
+  gap: 0;
+}
+
+.world-widget.is-1x1 .world-city {
+  font-size: 10px;
+}
+
+.world-widget.is-1x1 .world-time {
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.world-widget.is-2x1 {
+  padding: 12px 14px;
+}
+
+.world-widget.is-2x1 .world-grid {
+  gap: 8px;
+}
+
+.world-widget.is-2x1 .world-item {
+  align-items: center;
+  padding: 8px 4px;
+}
+
+.world-widget.is-2x1 .world-city {
+  justify-content: center;
+  font-size: 10.5px;
+}
+
+.world-widget.is-2x1 .world-time {
+  font-size: 15px;
+}
+
+/* 世界时钟：只留一个时间 */
+.world-widget.is-mini .world-grid {
+  grid-template-columns: 1fr;
+  place-items: center;
+  gap: 0;
+}
+
+.world-widget.is-mini .world-item {
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+
+.world-widget.is-mini .world-time {
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+/* 世界时钟：2x1 横排 2 城；1x2 竖排 2 城 */
+.world-widget.is-bar {
+  padding: 8px 6px;
+}
+
+.world-widget.is-column {
+  padding: 8px 4px;
+}
+
+.world-widget.is-bar .widget-body,
+.world-widget.is-column .widget-body {
+  justify-content: center;
+}
+
+.world-widget.is-bar .world-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  align-content: center;
+}
+
+.world-widget.is-column .world-grid {
+  grid-template-columns: 1fr;
+  gap: 6px;
+  align-content: center;
+}
+
+.world-widget.is-bar .world-item,
+.world-widget.is-column .world-item {
+  align-items: center;
+  gap: 0;
+  padding: 3px 2px;
+  border-radius: 8px;
+}
+
+.world-widget.is-bar .world-city,
+.world-widget.is-column .world-city {
+  justify-content: center;
+  font-size: 9px;
+}
+
+.world-widget.is-bar .world-time {
+  font-size: 12px;
+}
+
+.world-widget.is-column .world-time {
+  font-size: 13px;
+}

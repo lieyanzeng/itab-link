@@ -5,6 +5,7 @@ import dayjs from 'dayjs'
 import Widget from '../Widget'
 import { useConfig } from '../../store/ConfigContext'
 import { downloadConfig, readConfigFile } from '../../utils/sync'
+import '@/styles/QuickActionsWidget.css'
 
 /** 布局 → 内容计划（1x1 = 56×56 图标大小迷你卡，2x1 = 142×56 横条卡，1x2 = 56×142 竖条卡，2x2 = 142×142 方卡，4x2 = 314×142 宽卡） */
 function quickPlan(size) {

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import Widget from '../Widget'
 import { WORLD_CITIES } from '../../config/defaults'
+import '@/styles/WorldClockWidget.css'
 
 function timeIn(zone, date = new Date()) {
   return new Intl.DateTimeFormat('zh-CN', {

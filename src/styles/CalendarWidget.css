@@ -1,0 +1,435 @@
+/* 日历卡片（月历 / 今日视图 / 周视图） */
+
+/* ============ 日历 ============ */
+.calendar-widget .widget-body {
+  gap: 8px;
+}
+
+.calendar-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+}
+
+.calendar-widget .ant-picker-calendar {
+  width: 100%;
+  background: transparent;
+}
+
+.calendar-widget .ant-picker-calendar .ant-picker-panel {
+  background: transparent !important;
+  border-top: 0 !important;
+  border-radius: 0 !important;
+}
+
+.calendar-widget .ant-picker-calendar .ant-picker-calendar-header {
+  padding: 0 0 6px;
+  gap: 4px;
+}
+
+.calendar-widget .ant-picker-calendar .ant-picker-calendar-mode-switch {
+  display: none !important;
+}
+
+.calendar-widget .ant-picker-calendar .ant-picker-calendar-header .ant-select .ant-select-selector {
+  padding: 0 4px !important;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.calendar-widget .ant-picker-calendar .ant-picker-calendar-header .ant-picker-calendar-year-select,
+.calendar-widget .ant-picker-calendar .ant-picker-calendar-header .ant-picker-calendar-month-select {
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.calendar-widget .ant-picker-content th {
+  padding: 4px 0;
+  color: var(--text-3);
+  font-size: 10.5px;
+  font-weight: 500;
+}
+
+.calendar-widget .ant-picker-cell {
+  padding: 0;
+  color: var(--text-3);
+  font-size: 11.5px;
+  background: transparent !important;
+}
+
+.calendar-widget .ant-picker-content td,
+.calendar-widget .ant-picker-content tr {
+  background: transparent !important;
+}
+
+.calendar-widget .ant-picker-cell-in-view {
+  color: var(--text-1);
+}
+
+/* 卡片高度有限，收窄网格行高，避免日历表头溢出压到卡片标题行 */
+.calendar-widget .ant-picker-calendar-mini .ant-picker-content {
+  height: auto;
+}
+
+.calendar-widget .ant-picker-cell .ant-picker-cell-inner {
+  min-width: 22px;
+  height: 22px;
+  line-height: 22px;
+  border-radius: 8px;
+  font-size: 11.5px;
+}
+
+.calendar-widget .ant-picker-calendar-mini .ant-picker-content th {
+  height: auto;
+  padding: 3px 0;
+  line-height: 16px;
+}
+
+.calendar-widget .ant-picker-cell:hover .ant-picker-cell-inner {
+  background: var(--chip-bg-strong) !important;
+}
+
+.calendar-widget .ant-picker-cell-selected .ant-picker-cell-inner {
+  background: linear-gradient(140deg, var(--accent-soft), var(--accent-strong)) !important;
+  color: #fff !important;
+}
+
+.calendar-widget .ant-picker-cell-today .ant-picker-cell-inner::before {
+  border-color: rgba(var(--accent-rgb), 0.8) !important;
+  border-radius: 8px;
+}
+
+/* 日期详情入口：卡片头右侧的小胶囊 */
+.calendar-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border: 1px solid var(--divider);
+  border-radius: 999px;
+  background: var(--chip-bg);
+  color: var(--text-2);
+  font-family: inherit;
+  font-size: 10.5px;
+  cursor: pointer;
+  transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+.calendar-more:hover {
+  border-color: rgba(var(--accent-rgb), 0.6);
+  background: rgba(var(--accent-rgb), 0.16);
+  color: var(--text-1);
+}
+
+@media (max-width: 1180px) {
+  .w-calendar {
+    grid-column: span 6;
+  }
+}
+
+@media (max-width: 760px) {
+  .w-calendar {
+    grid-column: span 1;
+    height: 350px;
+  }
+}
+
+/* ---- 日历：今日视图 / 周视图 ---- */
+.cal-today {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  padding: 0;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text-1);
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.cal-today:hover .cal-today-day {
+  color: var(--accent-strong);
+}
+
+.cal-today-day {
+  font-size: clamp(36px, 3.8vw, 54px);
+  font-weight: 300;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.cal-today-meta {
+  display: flex;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--text-3);
+}
+
+.cal-today-meta em {
+  font-style: normal;
+}
+
+.cal-today-sub {
+  font-size: 11px;
+  color: var(--text-2);
+}
+
+.cal-today-sub.is-festival {
+  color: #ff7b72;
+}
+
+.cal-today-sub.is-term {
+  color: #6f9bff;
+}
+
+.cal-week-list {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  gap: 2px;
+  overflow-y: auto;
+}
+
+.cal-week-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 4px 6px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-1);
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.18s ease;
+}
+
+.cal-week-row:hover {
+  background: var(--chip-bg);
+}
+
+.cal-week-row.is-today {
+  background: var(--chip-bg-strong);
+}
+
+.cal-week-name {
+  flex: none;
+  width: 26px;
+  color: var(--text-3);
+  font-size: 10.5px;
+  text-align: left;
+}
+
+.cal-week-day {
+  flex: none;
+  width: 22px;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.cal-week-sub {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-3);
+  font-size: 10.5px;
+  text-align: left;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.cal-week-sub.is-festival {
+  color: #ff7b72;
+}
+
+.cal-week-sub.is-term {
+  color: #6f9bff;
+}
+
+.cal-week-strip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  flex: 1;
+  min-height: 0;
+}
+
+.cal-week-cell {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 8px 2px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: var(--chip-bg);
+  color: var(--text-1);
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.cal-week-cell:hover {
+  background: var(--chip-bg-strong);
+  border-color: var(--divider);
+}
+
+.cal-week-cell.is-today {
+  border-color: rgba(var(--accent-rgb), 0.45);
+  background: rgba(var(--accent-rgb), 0.2);
+}
+
+.cal-week-cell .cal-week-name {
+  width: auto;
+}
+
+.cal-week-cell .cal-week-day {
+  width: auto;
+  font-size: 16px;
+}
+
+.cal-week-cell .cal-week-sub {
+  flex: none;
+  width: 100%;
+  font-size: 9.5px;
+  text-align: center;
+}
+
+/* 1x1 今日视图：仅保留日期数字 */
+.widget.is-1x1 .cal-today {
+  gap: 0;
+}
+
+.widget.is-1x1 .cal-today-day {
+  font-size: 30px;
+}
+
+/* 2x1 今日视图：日期数字 + 年月星期 + 农历横向排布 */
+.widget.is-2x1 .cal-today {
+  flex-direction: row;
+  gap: 6px;
+}
+
+.widget.is-2x1 .cal-today-day {
+  font-size: 34px;
+}
+
+.widget.is-2x1 .cal-today-meta {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  font-size: 10px;
+  line-height: 1.3;
+}
+
+.widget.is-2x1 .cal-today-sub {
+  font-size: 10px;
+}
+
+/* 1x2 纵向周视图：压缩行高与列宽，完整展示七天 */
+.widget.is-1x2 .cal-week-list {
+  gap: 2px;
+}
+
+.widget.is-1x2 .cal-week-row {
+  gap: 3px;
+  padding: 1px 2px;
+}
+
+.widget.is-1x2 .cal-week-name {
+  width: auto;
+  font-size: 9.5px;
+}
+
+.widget.is-1x2 .cal-week-day {
+  width: auto;
+  font-size: 11.5px;
+}
+
+/* 2x2 纵向周视图：收紧行高，七天完整展示 */
+.widget.is-2x2 .cal-week-list {
+  gap: 0;
+}
+
+.widget.is-2x2 .cal-week-row {
+  padding: 1px 6px;
+}
+
+.widget.is-2x2 .cal-week-name {
+  width: 22px;
+  font-size: 10px;
+}
+
+.widget.is-2x2 .cal-week-day {
+  width: 20px;
+  font-size: 12px;
+}
+
+/* 日历：只留日期数字 */
+.calendar-widget.is-mini .cal-today {
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 0;
+}
+
+.calendar-widget.is-mini .cal-today-day {
+  font-size: 20px;
+}
+
+/* 日历：2x1 日期 + 年月横排；1x2 日期 / 年月 / 农历竖排 */
+.calendar-widget.is-bar .cal-today {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.calendar-widget.is-bar .cal-today-day {
+  font-size: 22px;
+}
+
+.calendar-widget.is-bar .cal-today-meta {
+  flex-direction: column;
+  gap: 1px;
+  font-size: 9px;
+  text-align: left;
+}
+
+.calendar-widget.is-column .cal-today {
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+
+.calendar-widget.is-column .cal-today-day {
+  font-size: 22px;
+}
+
+.calendar-widget.is-column .cal-today-meta {
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  font-size: 9px;
+}
+
+.calendar-widget.is-column .cal-today-sub {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 9.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

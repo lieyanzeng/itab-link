@@ -15,6 +15,7 @@ import { useConfig } from '../../store/ConfigContext'
 import { nextSolarTerm } from '../../services/almanac'
 import { pad } from '../../utils/format'
 import { readImageAsDataUrl } from '../../utils/image'
+import '@/styles/CountdownWidget.css'
 
 const MONEY = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 })
 
