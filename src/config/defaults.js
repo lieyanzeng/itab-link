@@ -194,7 +194,7 @@ export function createDefaultConfig() {
     theme: 'dark',
     followSystem: false,
     themeColor: DEFAULT_THEME_COLOR,
-    wallpaper: { type: 'preset', presetKey: 'aurora', image: '', dim: 30, blur: 0 },
+    wallpaper: { type: 'preset', presetKey: 'aurora', image: '', color: '', dim: 30, blur: 0, favorites: [] },
     search: { engine: 'baidu', history: [], customEngines: [] },
     weather: { city: '北京', region: '', latitude: null, longitude: null, cityId: 'city-default', cities: [] },
     work: { startTime: '09:00', offTime: '18:00', monthlySalary: 0, payday: 10 },

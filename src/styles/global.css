@@ -95,6 +95,30 @@ body[data-theme='light'] {
   will-change: transform;
 }
 
+/* 动态壁纸：放大渐变画布并平移背景位置，形成缓慢流动的渐变 */
+.bg-layer.is-animated {
+  background-size: 300% 300%;
+  animation: wallpaperFlow 24s ease-in-out infinite alternate;
+}
+
+@keyframes wallpaperFlow {
+  0% {
+    background-position: 0% 40%;
+  }
+  50% {
+    background-position: 100% 60%;
+  }
+  100% {
+    background-position: 20% 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bg-layer.is-animated {
+    animation: none;
+  }
+}
+
 .bg-veil {
   position: fixed;
   inset: 0;
@@ -979,6 +1003,10 @@ body[data-theme='light'] {
   background-size: cover;
   background-position: center;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+.wallpaper-change-btn {
+  margin: 10px 0 8px;
 }
 
 .wallpaper-grid {

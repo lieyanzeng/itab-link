@@ -142,13 +142,30 @@ function migrateHotSubscriptions(config) {
   return same ? config : { ...config, hotList: { ...config.hotList, subscriptions: next } }
 }
 
+/** 壁纸类型白名单：旧配置 / 导入配置里未知类型回退内置渐变 */
+const WALLPAPER_TYPES = ['preset', 'color', 'image', 'bing', 'dynamic']
+
+/** 规整壁纸配置：类型合法化、收藏列表必须是带 id/type 的对象数组 */
+function normalizeWallpaper(config) {
+  const wallpaper = config.wallpaper && typeof config.wallpaper === 'object' ? config.wallpaper : {}
+  const favorites = Array.isArray(wallpaper.favorites)
+    ? wallpaper.favorites.filter((item) => item && typeof item === 'object' && typeof item.id === 'string' && typeof item.type === 'string')
+    : []
+  const type = WALLPAPER_TYPES.includes(wallpaper.type) ? wallpaper.type : 'preset'
+  const sameFavorites = Array.isArray(wallpaper.favorites) && favorites.length === wallpaper.favorites.length
+  if (type === wallpaper.type && sameFavorites) return config
+  return { ...config, wallpaper: { ...wallpaper, type, favorites } }
+}
+
 /** 旧配置迁移 + 默认值合并 + 分组规整，导入 / 读取共用 */
 function prepareConfig(raw) {
   /** 先按旧语义升级天气默认尺寸，再统一迁移到图标单元尺寸，最后才进入分组规整（避免旧 key 被提前当作新 key 保留） */
   const migrated = migrateIconGridUnit(upgradeWeatherDefaultSize(raw))
-  const merged = dropLegacyMemoSample(
-    dropLegacyBookmarkIconSize(
-      migrateHotSubscriptions(normalizeGroups(mergeConfig(createDefaultConfig(), migrateLegacyGroups(migrated)))),
+  const merged = normalizeWallpaper(
+    dropLegacyMemoSample(
+      dropLegacyBookmarkIconSize(
+        migrateHotSubscriptions(normalizeGroups(mergeConfig(createDefaultConfig(), migrateLegacyGroups(migrated)))),
+      ),
     ),
   )
   return applyRememberGroup(merged)

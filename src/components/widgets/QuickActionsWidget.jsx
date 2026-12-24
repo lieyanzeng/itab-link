@@ -5,6 +5,7 @@ import dayjs from 'dayjs'
 import Widget from '../Widget'
 import { useConfig } from '../../store/ConfigContext'
 import { downloadConfig, readConfigFile } from '../../utils/sync'
+import { emit } from '../../utils/events'
 import '@/styles/QuickActionsWidget.css'
 
 /** 布局 → 内容计划（1x1 = 56×56 图标大小迷你卡，2x1 = 142×56 横条卡，1x2 = 56×142 竖条卡，2x2 = 142×142 方卡，4x2 = 314×142 宽卡） */
@@ -22,7 +23,7 @@ function quickPlan(size) {
   return { ...base, buttons: 8, columns: 4, text: true, desc: true }
 }
 
-export default function QuickActionsWidget({ delay, size, onOpenSettings }) {
+export default function QuickActionsWidget({ delay, size }) {
   const { config, update, replaceConfig } = useConfig()
   const { message } = App.useApp()
   const fileRef = useRef(null)
@@ -59,8 +60,8 @@ export default function QuickActionsWidget({ delay, size, onOpenSettings }) {
       key: 'wallpaper',
       icon: <BgColorsOutlined />,
       title: '更换壁纸',
-      desc: '渐变 / 纯色 / 图片',
-      onClick: () => onOpenSettings?.('wallpaper'),
+      desc: '壁纸库 / 必应 / 动态',
+      onClick: () => emit('open-wallpaper-library'),
     },
     {
       key: 'export',

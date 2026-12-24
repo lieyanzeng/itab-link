@@ -16,6 +16,7 @@ import {
   UploadOutlined,
 } from '@ant-design/icons'
 import { BOOKMARK_SHAPES, CLOCK_COLORS, CLOCK_FONTS, SEARCH_ENGINES, SOLID_COLORS, THEME_COLORS, WALLPAPERS } from '../config/defaults'
+import { DYNAMIC_WALLPAPERS } from '../config/wallpapers'
 import { WIDGETS } from '../config/widgets'
 import { useConfig } from '../store/ConfigContext'
 import {
@@ -58,7 +59,7 @@ function AppearancePreview({ variant }) {
   )
 }
 
-export default function SettingsDrawer({ open, tab, onTabChange, onClose }) {
+export default function SettingsDrawer({ open, tab, onTabChange, onClose, onOpenWallpaperLibrary }) {
   const { config, patchConfig, update, replaceConfig, resetConfig, storageError } = useConfig()
   const { message } = App.useApp()
   const systemDark = useSystemDark()
@@ -88,10 +89,27 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose }) {
   const engines = useMemo(() => [...SEARCH_ENGINES, ...customEngines], [customEngines])
   const activeEngine = resolveEngine(engines, config.search.engine)
   const previewStyle = useMemo(() => {
-    if (wallpaper.type === 'image' && wallpaper.image) return { backgroundImage: `url("${resolveWallpaperImageUrl(wallpaper.image)}")` }
+    if ((wallpaper.type === 'image' || wallpaper.type === 'bing') && wallpaper.image) {
+      return { backgroundImage: `url("${resolveWallpaperImageUrl(wallpaper.image)}")` }
+    }
     if (wallpaper.type === 'color') return { backgroundColor: wallpaper.color || '#0b0d12' }
+    if (wallpaper.type === 'dynamic') {
+      const preset = DYNAMIC_WALLPAPERS.find((item) => item.key === wallpaper.presetKey) || DYNAMIC_WALLPAPERS[0]
+      return { backgroundImage: preset.css }
+    }
     const preset = WALLPAPERS.find((item) => item.key === wallpaper.presetKey) || WALLPAPERS[0]
     return { backgroundImage: preset.css }
+  }, [wallpaper])
+
+  const wallpaperSummary = useMemo(() => {
+    if (wallpaper.type === 'image') return wallpaper.image?.startsWith('data:') ? '本地上传图片' : '在线图片'
+    if (wallpaper.type === 'bing') return '必应每日壁纸'
+    if (wallpaper.type === 'dynamic') {
+      const preset = DYNAMIC_WALLPAPERS.find((item) => item.key === wallpaper.presetKey) || DYNAMIC_WALLPAPERS[0]
+      return `动态壁纸 · ${preset.name}`
+    }
+    if (wallpaper.type === 'color') return '纯色'
+    return '内置渐变'
   }, [wallpaper])
 
   const handleUpload = async (event) => {
@@ -337,9 +355,19 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose }) {
       <div className="setting-block">
         <div className="setting-head">
           <span>壁纸预览</span>
-          <small>{wallpaper.type === 'image' ? '自定义图片' : wallpaper.type === 'color' ? '纯色' : '内置渐变'}</small>
+          <small>{wallpaperSummary}</small>
         </div>
         <div className="wallpaper-preview" style={previewStyle} />
+        <Button
+          type="primary"
+          block
+          icon={<PictureOutlined />}
+          className="wallpaper-change-btn"
+          onClick={onOpenWallpaperLibrary}
+        >
+          更换壁纸
+        </Button>
+        <small className="setting-tip">打开壁纸库：必应每日壁纸、动态壁纸、Wallhaven、Deepin、纯色与我的收藏。</small>
       </div>
 
       <div className="setting-block">

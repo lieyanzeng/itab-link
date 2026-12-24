@@ -1,6 +1,7 @@
 import { Tooltip } from 'antd'
 import { BgColorsOutlined, CompressOutlined, MoonOutlined, SettingOutlined, SunOutlined } from '@ant-design/icons'
 import { useConfig } from '../store/ConfigContext'
+import { emit } from '../utils/events'
 import { resolveIsDark, useSystemDark } from '../utils/theme'
 
 export default function TopBar({ onOpenSettings }) {
@@ -35,8 +36,8 @@ export default function TopBar({ onOpenSettings }) {
             {isDark ? <SunOutlined /> : <MoonOutlined />}
           </button>
         </Tooltip>
-        <Tooltip title="壁纸与外观">
-          <button type="button" className="icon-btn" onClick={() => onOpenSettings('wallpaper')} aria-label="壁纸">
+        <Tooltip title="更换壁纸">
+          <button type="button" className="icon-btn" onClick={() => emit('open-wallpaper-library')} aria-label="更换壁纸">
             <BgColorsOutlined />
           </button>
         </Tooltip>

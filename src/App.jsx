@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { App as AntApp, ConfigProvider as AntConfigProvider, theme } from 'antd'
 import zhCN from 'antd/locale/zh_CN'
 import dayjs from 'dayjs'
@@ -9,21 +9,61 @@ import Hero from './components/Hero'
 import GroupBar from './components/GroupBar'
 import WidgetBoard from './components/WidgetBoard'
 import SettingsDrawer from './components/SettingsDrawer'
+import WallpaperLibrary from './components/WallpaperLibrary'
 import { useConfig } from './store/ConfigContext'
+import { fetchBingToday, formatBingDate } from './services/wallpapers'
+import { on } from './utils/events'
 import { applyAccentPalette, normalizeThemeColor, resolveIsDark, useSystemDark } from './utils/theme'
 
 dayjs.locale('zh-cn')
 
 export default function App() {
-  const { config, update } = useConfig()
+  const { config, update, patchConfig } = useConfig()
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [settingsTab, setSettingsTab] = useState('wallpaper')
+  const [wallpaperOpen, setWallpaperOpen] = useState(false)
   const systemDark = useSystemDark()
+  const bingAttemptRef = useRef('')
 
   const openSettings = useCallback((tab = 'wallpaper') => {
     setSettingsTab(tab)
     setSettingsOpen(true)
   }, [])
+
+  // 快捷操作 / 顶栏等任意位置可通过事件总线直接打开壁纸库
+  useEffect(() => on('open-wallpaper-library', () => setWallpaperOpen(true)), [])
+
+  const openWallpaperLibrary = useCallback(() => {
+    setSettingsOpen(false)
+    setWallpaperOpen(true)
+  }, [])
+
+  // 必应「每日自动更新」壁纸：跨天后自动拉取当天必应图，失败时保留当前图片
+  useEffect(() => {
+    const wp = config.wallpaper || {}
+    if (wp.type !== 'bing') return undefined
+    const today = formatBingDate()
+    if (wp.image && wp.bingDate === today) return undefined
+    if (bingAttemptRef.current === today) return undefined
+    bingAttemptRef.current = today
+    let cancelled = false
+    fetchBingToday()
+      .then((item) => {
+        if (cancelled || !item) return
+        patchConfig({
+          wallpaper: {
+            type: 'bing',
+            image: item.full,
+            bingDate: item.date || today,
+            bingCopyright: item.copyright || '',
+          },
+        })
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [config.wallpaper?.type, config.wallpaper?.bingDate, config.wallpaper?.image, patchConfig])
 
   // 跟随系统开关打开时，深浅色由系统偏好决定；否则以 config.theme 为准
   const isDark = resolveIsDark(config.theme, config.followSystem, systemDark)
@@ -86,7 +126,10 @@ export default function App() {
             tab={settingsTab}
             onTabChange={setSettingsTab}
             onClose={() => setSettingsOpen(false)}
+            onOpenWallpaperLibrary={openWallpaperLibrary}
           />
+
+          <WallpaperLibrary open={wallpaperOpen} onClose={() => setWallpaperOpen(false)} />
         </div>
       </AntApp>
     </AntConfigProvider>
