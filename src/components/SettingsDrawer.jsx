@@ -1,8 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { App, Button, Drawer, Input, Popconfirm, Segmented, Select, Slider, Switch, Tabs, Tag } from 'antd'
+import { App, Button, Drawer, Input, Popconfirm, Segmented, Select, Slider, Switch, Tag } from 'antd'
 import {
   ApiOutlined,
+  AppstoreOutlined,
+  BgColorsOutlined,
   CheckOutlined,
+  ClockCircleOutlined,
+  CloseOutlined,
   CloudDownloadOutlined,
   CloudSyncOutlined,
   CloudUploadOutlined,
@@ -10,9 +14,11 @@ import {
   DeleteOutlined,
   DownloadOutlined,
   EditOutlined,
+  LayoutOutlined,
   PictureOutlined,
   PlusOutlined,
   ReloadOutlined,
+  SearchOutlined,
   UploadOutlined,
 } from '@ant-design/icons'
 import { BOOKMARK_SHAPES, CLOCK_COLORS, CLOCK_FONTS, SEARCH_ENGINES, SOLID_COLORS, THEME_COLORS, WALLPAPERS } from '../config/defaults'
@@ -286,7 +292,7 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose, onOpen
     <div className="settings-section">
       <div className="setting-block appearance-block">
         <div className="setting-head">
-          <span>外观</span>
+          <span>深浅色</span>
         </div>
         <div className="appearance-options" role="group" aria-label="外观深浅色">
           {[
@@ -1065,33 +1071,73 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose, onOpen
     </div>
   )
 
+  const tabs = [
+    { key: 'wallpaper', label: '外观', desc: '深浅色、主题色、壁纸与收藏图标', icon: <BgColorsOutlined />, children: appearance },
+    { key: 'clock', label: '时间', desc: '日期组成、时间制式与字体颜色', icon: <ClockCircleOutlined />, children: clockSection },
+    { key: 'search', label: '搜索', desc: '默认引擎、自定义引擎与搜索历史', icon: <SearchOutlined />, children: searchSection },
+    { key: 'widgets', label: '小组件', desc: '当前分组的组件显隐与工作时段', icon: <AppstoreOutlined />, children: widgetsSection },
+    { key: 'sidebar', label: '侧边栏', desc: '分组侧边栏的位置、显隐与外观', icon: <LayoutOutlined />, children: sidebarSection },
+    { key: 'data', label: '同步', desc: '导入导出、同步码与 WebDAV 备份', icon: <CloudSyncOutlined />, children: dataSection },
+  ]
+  const activeTab = tabs.find((item) => item.key === tab) || tabs[0]
+
   return (
     <Drawer
-      title={
-        <span className="drawer-title">
-          <strong>设置</strong>
-          <small>个性化你的新标签页</small>
-        </span>
-      }
       placement="right"
-      width="min(520px, 100vw)"
+      width="min(580px, 100vw)"
       open={open}
       onClose={onClose}
+      closable={false}
       rootClassName={`settings-drawer ${isDark ? 'sd-dark' : 'sd-light'}`}
     >
-      <Tabs
-        tabPosition="left"
-        activeKey={tab}
-        onChange={onTabChange}
-        items={[
-          { key: 'wallpaper', label: '外观', children: appearance },
-          { key: 'clock', label: '时间', children: clockSection },
-          { key: 'search', label: '搜索', children: searchSection },
-          { key: 'widgets', label: '小组件', children: widgetsSection },
-          { key: 'sidebar', label: '侧边栏', children: sidebarSection },
-          { key: 'data', label: '同步', children: dataSection },
-        ]}
-      />
+      <div className="sd-shell">
+        <aside className="sd-side">
+          <div className="sd-brand">
+            <span className="sd-brand-logo" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+              <i />
+            </span>
+            <span className="sd-brand-text">
+              <strong>iTab</strong>
+              <small>个性化设置</small>
+            </span>
+          </div>
+          <nav className="sd-nav" aria-label="设置分类">
+            {tabs.map((item) => {
+              const active = item.key === activeTab.key
+              return (
+                <button
+                  type="button"
+                  key={item.key}
+                  className={`sd-nav-item ${active ? 'is-active' : ''}`}
+                  aria-current={active ? 'page' : undefined}
+                  onClick={() => onTabChange(item.key)}
+                >
+                  <span className="sd-nav-icon" aria-hidden="true">
+                    {item.icon}
+                  </span>
+                  <span className="sd-nav-label">{item.label}</span>
+                </button>
+              )
+            })}
+          </nav>
+          <div className="sd-side-foot">更改即时生效</div>
+        </aside>
+        <section className="sd-main">
+          <header className="sd-main-head">
+            <div className="sd-main-title">
+              <h2>{activeTab.label}</h2>
+              <p>{activeTab.desc}</p>
+            </div>
+            <button type="button" className="sd-close" onClick={onClose} aria-label="关闭设置">
+              <CloseOutlined />
+            </button>
+          </header>
+          <div className="sd-content">{activeTab.children}</div>
+        </section>
+      </div>
     </Drawer>
   )
 }
