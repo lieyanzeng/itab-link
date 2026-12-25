@@ -165,8 +165,10 @@
 }
 
 /* 搜索框：胶囊样式，深浅色共用卡片变量 */
-.memo-widget .memo-search.ant-input-affix-wrapper,
-.memo-modal .memo-search.ant-input-affix-wrapper {
+.memo-widget .memo-search,
+.memo-modal .memo-search {
+  display: flex;
+  align-items: center;
   flex: none;
   width: 100%;
   min-width: 0;
@@ -182,35 +184,39 @@
 }
 
 /* 侧栏里搜索框与新建按钮同一行：搜索框占据剩余宽度 */
-.memo-widget .memo-side-head .memo-search.ant-input-affix-wrapper,
-.memo-modal .memo-side-head .memo-search.ant-input-affix-wrapper {
+.memo-widget .memo-side-head .memo-search,
+.memo-modal .memo-side-head .memo-search {
   flex: 1 1 auto;
   width: auto;
 }
 
-.memo-widget .memo-search.ant-input-affix-wrapper:hover,
-.memo-modal .memo-search.ant-input-affix-wrapper:hover {
+.memo-widget .memo-search:hover,
+.memo-modal .memo-search:hover {
   border-color: var(--divider);
   background: var(--chip-bg-strong);
 }
 
-.memo-widget .memo-search.ant-input-affix-wrapper-focused,
-.memo-modal .memo-search.ant-input-affix-wrapper-focused {
+.memo-widget .memo-search:focus-within,
+.memo-modal .memo-search:focus-within {
   border-color: rgba(var(--accent-rgb), 0.55);
   background: var(--chip-bg-strong);
   box-shadow: none;
 }
 
-.memo-search .ant-input-prefix {
+.memo-search-icon {
+  flex: none;
   margin-inline-end: 4px;
   color: var(--text-3);
   font-size: 10px;
 }
 
-.memo-search .ant-input,
 .memo-search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
   padding: 0 !important;
   border: none;
+  outline: none;
   background: transparent !important;
   box-shadow: none !important;
   color: var(--text-1);
@@ -222,9 +228,16 @@
   color: var(--text-3);
 }
 
-.memo-search .ant-input-clear-icon {
+.memo-search-clear {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  padding: 0;
+  border: none;
+  background: transparent;
   color: var(--text-3);
   font-size: 10px;
+  cursor: pointer;
 }
 
 .memo-add {
@@ -431,14 +444,16 @@
   border-bottom-color: rgba(var(--accent-rgb), 0.55);
 }
 
-.memo-widget .memo-title-input.ant-input,
-.memo-modal .memo-title-input.ant-input {
+.memo-widget .memo-title-input,
+.memo-modal .memo-title-input {
   flex: 1;
   min-width: 0;
   height: 24px;
   padding: 0 !important;
   border: none;
   border-radius: 0;
+  outline: none;
+  appearance: none;
   background: transparent !important;
   box-shadow: none !important;
   color: var(--text-1);
@@ -475,14 +490,16 @@
   color: #ff7b72;
 }
 
-.memo-widget .memo-content-input.ant-input,
-.memo-modal .memo-content-input.ant-input {
+.memo-widget .memo-content-input,
+.memo-modal .memo-content-input {
   flex: 1;
   width: 100%;
   min-height: 0;
+  display: block;
   padding: 0 !important;
   border: none;
   border-radius: 0;
+  outline: none;
   background: transparent !important;
   box-shadow: none !important;
   color: var(--text-2);
@@ -591,12 +608,12 @@ body[data-theme='light'] .memo-modal .ant-modal-content {
   padding-bottom: 8px;
 }
 
-.memo-window .memo-title-input.ant-input {
+.memo-window .memo-title-input {
   height: 32px;
   font-size: 18px;
 }
 
-.memo-window .memo-content-input.ant-input {
+.memo-window .memo-content-input {
   font-size: 13.5px;
   line-height: 1.75;
 }
@@ -618,13 +635,12 @@ body[data-theme='light'] .memo-modal .ant-modal-content {
   font-size: 10px;
 }
 
-.memo-window .memo-search.ant-input-affix-wrapper {
+.memo-window .memo-search {
   height: 30px;
   padding: 0 10px;
   font-size: 12px;
 }
 
-.memo-window .memo-search .ant-input,
 .memo-window .memo-search input {
   font-size: 12px;
 }
@@ -710,7 +726,7 @@ body[data-theme='light'] .memo-modal .ant-modal-content {
   gap: 6px;
 }
 
-.memo-widget.is-2x3 .memo-search.ant-input-affix-wrapper {
+.memo-widget.is-2x3 .memo-search {
   height: 24px;
   padding: 0 7px;
   font-size: 10.5px;
@@ -771,12 +787,12 @@ body[data-theme='light'] .memo-modal .ant-modal-content {
   padding-bottom: 2px;
 }
 
-.memo-widget.is-4x2 .memo-title-input.ant-input {
+.memo-widget.is-4x2 .memo-title-input {
   height: 20px;
   font-size: 12.5px;
 }
 
-.memo-widget.is-4x2 .memo-content-input.ant-input {
+.memo-widget.is-4x2 .memo-content-input {
   font-size: 11px;
   line-height: 1.55;
 }
@@ -800,11 +816,11 @@ body[data-theme='light'] .memo-modal .ant-modal-content {
   font-size: 11px;
 }
 
-.memo-widget.is-4x3 .memo-title-input.ant-input {
+.memo-widget.is-4x3 .memo-title-input {
   font-size: 13px;
 }
 
-.memo-widget.is-4x3 .memo-content-input.ant-input {
+.memo-widget.is-4x3 .memo-content-input {
   font-size: 11.5px;
 }
 

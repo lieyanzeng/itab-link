@@ -1,6 +1,6 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { App, Button, ConfigProvider as AntConfigProvider, Input, Modal, theme } from 'antd'
+import { App } from 'antd'
 import {
   AppstoreOutlined,
   DeleteOutlined,
@@ -24,8 +24,7 @@ import {
   ungroupFolderInIcons,
 } from '../utils/folders'
 import BookmarkIcon, { iconSignature } from './BookmarkIcon'
-import AddIconDialog from './AddIconDialog'
-import FolderPanel from './FolderPanel'
+import { useLazyMounted } from '../utils/lazy'
 import BookmarksWidget from './widgets/BookmarksWidget'
 import HotListWidget from './widgets/HotListWidget'
 import CalendarWidget from './widgets/CalendarWidget'
@@ -37,6 +36,10 @@ import QuickActionsWidget from './widgets/QuickActionsWidget'
 import AlmanacWidget from './widgets/AlmanacWidget'
 import DockWidget from './widgets/DockWidget'
 import '@/styles/WidgetBoard.css'
+
+const AddIconDialog = lazy(() => import('./AddIconDialog'))
+const FolderPanel = lazy(() => import('./FolderPanel'))
+const WidgetIconEditor = lazy(() => import('./WidgetIconEditor'))
 
 /** 注册表 key → 组件，新增组件在此挂载即可 */
 const NODES = {
@@ -52,7 +55,6 @@ const NODES = {
   world: WorldClockWidget,
 }
 
-const WIDGET_ICON_PRESETS = ['⭐', '🌤️', '🔥', '📅', '⏰', '📚', '🧩', '🚀', '🎨', '💼', '🎵', '⚡']
 const MENU_WIDTH = 232
 const MENU_HEIGHT = 340
 /** 滚轮切组：两次切换的最小间隔，避免惯性滚动连续跳过多个分组 */
@@ -73,12 +75,6 @@ function hasInnerScroll(target, boundary, deltaY) {
     node = node.parentElement
   }
   return false
-}
-
-/** 小组件角标弹窗固定浅色，避免深色页面主题影响 antd 表单控件 */
-const LIGHT_MODAL_THEME = {
-  algorithm: theme.defaultAlgorithm,
-  token: { colorPrimary: '#1677ff', borderRadius: 10 },
 }
 
 /** 当前尺寸：优先右键选择的像素预设，否则用注册表默认布局；宽高按当前图标大小与间距换算 */
@@ -249,6 +245,8 @@ export default function WidgetBoard({ onOpenSettings }) {
   const [iconDraft, setIconDraft] = useState('')
   /** 单个图标：null 关闭弹窗；{ item: null } 新增；{ item } 编辑 */
   const [iconModal, setIconModal] = useState(null)
+  const iconEditorMounted = useLazyMounted(Boolean(iconEditor))
+  const iconModalMounted = useLazyMounted(Boolean(iconModal))
   /** 弹窗重置令牌：每次打开自增，让共享弹窗清空上一次的内容 */
   const [iconToken, setIconToken] = useState(0)
   const dragFrame = useRef(0)
@@ -883,80 +881,44 @@ export default function WidgetBoard({ onOpenSettings }) {
   const modals = (
     <>
       {/* 小组件角标弹窗固定浅色，避免深色页面主题影响 antd 表单控件 */}
-      <AntConfigProvider theme={LIGHT_MODAL_THEME}>
-        <Modal
-          title={iconEditor ? `编辑图标 · ${iconEditor.name}` : '编辑图标'}
-          open={Boolean(iconEditor)}
-          onCancel={() => setIconEditor(null)}
-          footer={null}
-          width={380}
-          centered
-          rootClassName="widget-icon-modal"
-        >
-          {iconEditor && (
-            <div className="wi-editor">
-              <div className="wi-preview">
-                <span className="wi-preview-badge">{iconDraft || <AppstoreOutlined />}</span>
-                <div className="wi-preview-text">
-                  <strong>{iconEditor.name}</strong>
-                  <small>选择或输入图标，将显示在卡片左上角</small>
-                </div>
-              </div>
-              <div className="wi-presets">
-                {WIDGET_ICON_PRESETS.map((icon) => (
-                  <Button
-                    key={icon}
-                    className={`wi-preset ${iconDraft === icon ? 'is-active' : ''}`}
-                    onClick={() => setIconDraft(icon)}
-                  >
-                    {icon}
-                  </Button>
-                ))}
-              </div>
-              <Input
-                className="wi-input"
-                value={iconDraft}
-                maxLength={4}
-                onChange={(event) => setIconDraft(event.target.value)}
-                placeholder="输入 Emoji 或 1-2 个字符"
-              />
-              <div className="wi-actions">
-                <Button className="wi-btn" onClick={() => setIconDraft('')}>
-                  清除
-                </Button>
-                <span className="wi-spacer" />
-                <Button className="wi-btn" onClick={() => setIconEditor(null)}>
-                  取消
-                </Button>
-                <Button type="primary" className="wi-btn is-primary" onClick={saveIcon}>
-                  保存
-                </Button>
-              </div>
-            </div>
-          )}
-        </Modal>
-      </AntConfigProvider>
+      {iconEditorMounted && (
+        <Suspense fallback={null}>
+          <WidgetIconEditor
+            item={iconEditor}
+            value={iconDraft}
+            onChange={setIconDraft}
+            onCancel={() => setIconEditor(null)}
+            onSave={saveIcon}
+          />
+        </Suspense>
+      )}
 
       {/* 添加图标弹窗：小组件 / 网址导航 / 自定义图标三页，主题跟随应用 */}
-      <AddIconDialog
-        open={Boolean(iconModal)}
-        editing={iconModal?.item || null}
-        resetToken={iconToken}
-        onClose={() => setIconModal(null)}
-      />
+      {iconModalMounted && (
+        <Suspense fallback={null}>
+          <AddIconDialog
+            open={Boolean(iconModal)}
+            editing={iconModal?.item || null}
+            resetToken={iconToken}
+            onClose={() => setIconModal(null)}
+          />
+        </Suspense>
+      )}
 
       {/* 文件夹展开面板：点击看板文件夹后打开，可重命名、点击图标直达 */}
       {openFolder && (
-        <FolderPanel
-          folder={openFolder}
-          iconRadius={iconRadius}
-          iconSize={iconSize}
-          onClose={() => setOpenFolderId('')}
-          onRename={(name) => {
-            const nextName = applyFolderName(openFolder.id, name)
-            if (nextName) message.success(`已重命名为「${nextName}」`)
-          }}
-        />
+        <Suspense fallback={null}>
+          <FolderPanel
+            folder={openFolder}
+            iconRadius={iconRadius}
+            iconSize={iconSize}
+            onClose={() => setOpenFolderId('')}
+            onRename={(name) => {
+              const nextName = applyFolderName(openFolder.id, name)
+              if (nextName) message.success(`已重命名为「${nextName}」`)
+            }}
+          />
+        </Suspense>
       )}
     </>
   )

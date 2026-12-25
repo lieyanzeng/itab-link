@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { App, Input, Modal, Popconfirm } from 'antd'
+import { App, Modal, Popconfirm } from 'antd'
 import {
+  CloseCircleFilled,
   DeleteOutlined,
   ExpandAltOutlined,
   FileTextOutlined,
@@ -86,6 +87,26 @@ function MemoList({ items, activeId, time, preview, limit, onPick }) {
   )
 }
 
+/** 搜索框：用原生输入控件替代 antd Input，避免把表单运行时带进首屏主包 */
+function MemoSearch({ value, placeholder, ariaLabel, onChange }) {
+  return (
+    <div className="memo-search">
+      <SearchOutlined className="memo-search-icon" />
+      <input
+        value={value}
+        placeholder={placeholder}
+        aria-label={ariaLabel}
+        onChange={(event) => onChange(event.target.value)}
+      />
+      {value && (
+        <button type="button" className="memo-search-clear" aria-label="清空搜索" onClick={() => onChange('')}>
+          <CloseCircleFilled />
+        </button>
+      )}
+    </div>
+  )
+}
+
 /** 备忘录编辑区：标题 + 正文 + 底部时间戳，失焦或停止输入后自动保存 */
 function MemoEditor({ memo, footer, modal = false, focus = false, onFocusDone, onSave, onDelete }) {
   const [title, setTitle] = useState(memo.title || '')
@@ -129,10 +150,9 @@ function MemoEditor({ memo, footer, modal = false, focus = false, onFocusDone, o
   return (
     <div className={`memo-editor${modal ? ' is-window' : ''}`}>
       <div className="memo-title-row">
-        <Input
+        <input
           ref={titleRef}
           className="memo-title-input"
-          variant="borderless"
           value={title}
           maxLength={80}
           placeholder="无标题"
@@ -151,9 +171,8 @@ function MemoEditor({ memo, footer, modal = false, focus = false, onFocusDone, o
           </button>
         </Popconfirm>
       </div>
-      <Input.TextArea
+      <textarea
         className="memo-content-input"
-        variant="borderless"
         value={content}
         placeholder="写点什么…"
         aria-label="备忘录内容"
@@ -323,14 +342,11 @@ export default function MemoWidget({ delay, size }) {
       {plan.view === 'list' && (
         <div className="memo-list-view">
           {plan.search && (
-            <Input
-              className="memo-search"
+            <MemoSearch
               value={query}
-              allowClear
-              prefix={<SearchOutlined />}
               placeholder="搜索"
-              aria-label="搜索备忘录"
-              onChange={(event) => setQuery(event.target.value)}
+              ariaLabel="搜索备忘录"
+              onChange={setQuery}
             />
           )}
           {widgetList.length ? (
@@ -368,14 +384,11 @@ export default function MemoWidget({ delay, size }) {
           <div className="memo-side">
             <div className={`memo-side-head${plan.search ? '' : ' is-add-only'}`}>
               {plan.search && (
-                <Input
-                  className="memo-search"
+                <MemoSearch
                   value={query}
-                  allowClear
-                  prefix={<SearchOutlined />}
                   placeholder="搜索"
-                  aria-label="搜索备忘录"
-                  onChange={(event) => setQuery(event.target.value)}
+                  ariaLabel="搜索备忘录"
+                  onChange={setQuery}
                 />
               )}
               <button
@@ -437,14 +450,11 @@ export default function MemoWidget({ delay, size }) {
         <div className="memo-window">
           <div className="memo-side">
             <div className="memo-side-head">
-              <Input
-                className="memo-search"
+              <MemoSearch
                 value={windowQuery}
-                allowClear
-                prefix={<SearchOutlined />}
                 placeholder="搜索备忘录"
-                aria-label="搜索备忘录"
-                onChange={(event) => setWindowQuery(event.target.value)}
+                ariaLabel="搜索备忘录"
+                onChange={setWindowQuery}
               />
               <button
                 type="button"

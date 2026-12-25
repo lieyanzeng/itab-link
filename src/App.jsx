@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { App as AntApp, ConfigProvider as AntConfigProvider, theme } from 'antd'
 import zhCN from 'antd/locale/zh_CN'
 import dayjs from 'dayjs'
@@ -8,22 +8,31 @@ import TopBar from './components/TopBar'
 import Hero from './components/Hero'
 import GroupBar from './components/GroupBar'
 import WidgetBoard from './components/WidgetBoard'
-import SettingsDrawer from './components/SettingsDrawer'
-import WallpaperLibrary from './components/WallpaperLibrary'
 import { useConfig } from './store/ConfigContext'
 import { fetchBingToday, formatBingDate } from './services/wallpapers'
 import { on } from './utils/events'
+import { useLazyMounted } from './utils/lazy'
 import { applyAccentPalette, normalizeThemeColor, resolveIsDark, useSystemDark } from './utils/theme'
 
 dayjs.locale('zh-cn')
+
+const SettingsDrawer = lazy(() => import('./components/SettingsDrawer'))
+const WallpaperLibrary = lazy(() => import('./components/WallpaperLibrary'))
 
 export default function App() {
   const { config, update, patchConfig } = useConfig()
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [settingsTab, setSettingsTab] = useState('wallpaper')
   const [wallpaperOpen, setWallpaperOpen] = useState(false)
+  const settingsMounted = useLazyMounted(settingsOpen)
+  const wallpaperMounted = useLazyMounted(wallpaperOpen)
   const systemDark = useSystemDark()
   const bingAttemptRef = useRef('')
+
+  // 首屏静态占位在 React 首次提交后移除，避免与真实界面同时显示
+  useEffect(() => {
+    document.getElementById('app-boot')?.remove()
+  }, [])
 
   const openSettings = useCallback((tab = 'wallpaper') => {
     setSettingsTab(tab)
@@ -118,15 +127,23 @@ export default function App() {
             </button>
           )}
 
-          <SettingsDrawer
-            open={settingsOpen}
-            tab={settingsTab}
-            onTabChange={setSettingsTab}
-            onClose={() => setSettingsOpen(false)}
-            onOpenWallpaperLibrary={openWallpaperLibrary}
-          />
+          {settingsMounted && (
+            <Suspense fallback={null}>
+              <SettingsDrawer
+                open={settingsOpen}
+                tab={settingsTab}
+                onTabChange={setSettingsTab}
+                onClose={() => setSettingsOpen(false)}
+                onOpenWallpaperLibrary={openWallpaperLibrary}
+              />
+            </Suspense>
+          )}
 
-          <WallpaperLibrary open={wallpaperOpen} onClose={() => setWallpaperOpen(false)} />
+          {wallpaperMounted && (
+            <Suspense fallback={null}>
+              <WallpaperLibrary open={wallpaperOpen} onClose={() => setWallpaperOpen(false)} />
+            </Suspense>
+          )}
         </div>
       </AntApp>
     </AntConfigProvider>

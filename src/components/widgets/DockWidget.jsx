@@ -1,12 +1,15 @@
-import { useMemo, useState } from 'react'
-import { App, Checkbox, Modal, Popover } from 'antd'
+import { lazy, Suspense, useMemo, useState } from 'react'
+import { App, Popover } from 'antd'
 import { CloudFilled, PlusOutlined, StarFilled } from '@ant-design/icons'
 import Widget from '../Widget'
 import BookmarkIcon from '../BookmarkIcon'
 import { useConfig } from '../../store/ConfigContext'
 import { emit } from '../../utils/events'
 import { getActiveGroup } from '../../utils/groups'
+import { useLazyMounted } from '../../utils/lazy'
 import '@/styles/DockWidget.css'
+
+const DockManageModal = lazy(() => import('./DockManageModal'))
 
 /**
  * 布局 → 内容计划（1x1 = 56×56 图标大小迷你卡，2x1 = 142×56 横条卡，1x2 = 56×142 竖条卡，
@@ -29,6 +32,7 @@ export default function DockWidget({ delay, size, onOpenSettings }) {
   const { config, patchConfig } = useConfig()
   const { message } = App.useApp()
   const [manageOpen, setManageOpen] = useState(false)
+  const manageMounted = useLazyMounted(manageOpen)
   const plan = useMemo(() => dockPlan(size), [size])
 
   const bookmarks = config.bookmarks || []
@@ -135,22 +139,17 @@ export default function DockWidget({ delay, size, onOpenSettings }) {
         {!plan.addFirst && plan.add !== false && addButton}
       </div>
 
-      <Modal title="书签管理" open={manageOpen} onCancel={() => setManageOpen(false)} footer={null} width={420}>
-        <p className="modal-tip">勾选要固定到 Dock 的站点，取消勾选即可从 Dock 移除。</p>
-        <div className="dock-manage-list">
-          {bookmarks.map((item) => (
-            <label className="dock-manage-row" key={item.id}>
-              <Checkbox
-                checked={pinnedIds.includes(item.id)}
-                onChange={(event) => togglePin(item.id, event.target.checked)}
-              />
-              <BookmarkIcon item={item} />
-              <span>{item.name}</span>
-              <small>{item.category}</small>
-            </label>
-          ))}
-        </div>
-      </Modal>
+      {manageMounted && (
+        <Suspense fallback={null}>
+          <DockManageModal
+            open={manageOpen}
+            bookmarks={bookmarks}
+            pinnedIds={pinnedIds}
+            onToggle={togglePin}
+            onClose={() => setManageOpen(false)}
+          />
+        </Suspense>
+      )}
     </Widget>
   )
 }

@@ -1,14 +1,16 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { App, AutoComplete, Form, Popconfirm } from 'antd'
+import { App, Popconfirm } from 'antd'
 import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons'
 import Widget from '../Widget'
 import BookmarkIcon, { iconSignature } from '../BookmarkIcon'
-import IconFormDialog from '../IconFormDialog'
 import { useConfig } from '../../store/ConfigContext'
 import { BOOKMARK_ICON_SIZE, resolveBookmarkRadius } from '../../config/defaults'
 import { on } from '../../utils/events'
+import { useLazyMounted } from '../../utils/lazy'
 import '@/styles/BookmarksWidget.css'
+
+const BookmarkFormDialog = lazy(() => import('../BookmarkFormDialog'))
 
 /** 布局 → 内容计划（1x1 = 56×56 图标大小迷你卡，2x1 = 142×56 横条卡，1x2 = 56×142 竖条卡，2x2 = 142×142 方卡，4x2 = 314×142 宽卡） */
 function bookmarkPlan(size) {
@@ -32,6 +34,7 @@ export default function BookmarksWidget({ delay, size }) {
   const { message } = App.useApp()
   const [category, setCategory] = useState('全部')
   const [open, setOpen] = useState(false)
+  const dialogMounted = useLazyMounted(open)
   const [editing, setEditing] = useState(null)
   const [dialogToken, setDialogToken] = useState(0)
   /** 条目右键菜单：{ item, x, y }；null 关闭 */
@@ -250,24 +253,21 @@ export default function BookmarksWidget({ delay, size }) {
           document.body,
         )}
 
-      <IconFormDialog
-        open={open}
-        title={editing ? '编辑网页收藏' : '添加网页收藏'}
-        resetToken={dialogToken}
-        initialValues={formInitialValues}
-        initialIcon={editing?.icon || null}
-        previewStyle={{ ...iconVars }}
-        extraFields={
-          <Form.Item name="category" label="分类">
-            <AutoComplete
-              options={categories.filter((item) => item !== '全部').map((item) => ({ value: item }))}
-              placeholder="选择已有分类或直接输入新分类"
-            />
-          </Form.Item>
-        }
-        onCancel={() => setOpen(false)}
-        onSubmit={handleSubmit}
-      />
+      {dialogMounted && (
+        <Suspense fallback={null}>
+          <BookmarkFormDialog
+            open={open}
+            title={editing ? '编辑网页收藏' : '添加网页收藏'}
+            resetToken={dialogToken}
+            initialValues={formInitialValues}
+            initialIcon={editing?.icon || null}
+            previewStyle={{ ...iconVars }}
+            categories={categories}
+            onCancel={() => setOpen(false)}
+            onSubmit={handleSubmit}
+          />
+        </Suspense>
+      )}
     </Widget>
   )
 }

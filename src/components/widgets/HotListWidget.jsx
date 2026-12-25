@@ -1,10 +1,12 @@
-import { useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import Widget from '../Widget'
-import HotListModal from '../HotListModal'
+import { useLazyMounted } from '../../utils/lazy'
 import { HOT_BRAND_STYLES, HOT_DEFAULT_SUBSCRIPTIONS } from '../../config/hotCatalog'
 import { getCatalogSync, getHotSnapshot, loadCatalog, loadHotList, normalizeSubscriptions } from '../../services/hotList'
 import { useConfig } from '../../store/ConfigContext'
 import '@/styles/HotListWidget.css'
+
+const HotListModal = lazy(() => import('../HotListModal'))
 
 /**
  * 布局 → 内容计划（1x1 = 56×56 图标大小迷你卡，2x1 = 142×56 横条卡，1x2 = 56×142 竖条卡，
@@ -28,6 +30,7 @@ export default function HotListWidget({ delay, size }) {
   const [catalog, setCatalog] = useState(() => getCatalogSync())
   const [platform, setPlatform] = useState(HOT_DEFAULT_SUBSCRIPTIONS[0])
   const [modalOpen, setModalOpen] = useState(false)
+  const modalMounted = useLazyMounted(modalOpen)
   const [listState, setListState] = useState(() => {
     const snapshot = getHotSnapshot(HOT_DEFAULT_SUBSCRIPTIONS[0])
     return { id: HOT_DEFAULT_SUBSCRIPTIONS[0], items: snapshot?.items || [], loading: true }
@@ -138,13 +141,17 @@ export default function HotListWidget({ delay, size }) {
         )}
       </Widget>
 
-      <HotListModal
-        open={modalOpen}
-        initialPlatform={activeKey}
-        subscriptions={subscriptions}
-        onChangeSubscriptions={(next) => patchConfig({ hotList: { subscriptions: next } })}
-        onClose={() => setModalOpen(false)}
-      />
+      {modalMounted && (
+        <Suspense fallback={null}>
+          <HotListModal
+            open={modalOpen}
+            initialPlatform={activeKey}
+            subscriptions={subscriptions}
+            onChangeSubscriptions={(next) => patchConfig({ hotList: { subscriptions: next } })}
+            onClose={() => setModalOpen(false)}
+          />
+        </Suspense>
+      )}
     </>
   )
 }

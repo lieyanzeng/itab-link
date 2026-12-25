@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
-import { App, Dropdown, Input, Modal, Popover, Switch } from 'antd'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { App, Dropdown, Popover } from 'antd'
 import { DeleteOutlined, EditOutlined, PlusOutlined, SettingOutlined } from '@ant-design/icons'
 import { useConfig } from '../store/ConfigContext'
 import { resolveGroupSidebar } from '../config/defaults'
-import GroupSidebarSettings from './GroupSidebarSettings'
+import { useLazyMounted } from '../utils/lazy'
 import {
   GROUP_ICON_PRESETS,
   createGroup,
@@ -13,6 +13,9 @@ import {
   patchGroup,
 } from '../utils/groups'
 import '@/styles/GroupBar.css'
+
+const GroupSidebarSettings = lazy(() => import('./GroupSidebarSettings'))
+const GroupFormModal = lazy(() => import('./GroupFormModal'))
 
 const MAX_NAME = 12
 /** 鼠标进入屏幕边缘该像素范围时滑出分组栏 */
@@ -46,6 +49,8 @@ export default function GroupBar() {
   const [menuOpen, setMenuOpen] = useState(false)
   /** 分组侧边栏配置弹框 */
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const dialogMounted = useLazyMounted(Boolean(dialog))
+  const settingsMounted = useLazyMounted(settingsOpen)
   const overPanelRef = useRef(false)
   const hideTimerRef = useRef(0)
 
@@ -256,7 +261,11 @@ export default function GroupBar() {
           rootClassName="group-sidebar-pop"
           content={
             <div className="gs-popover-card">
-              <GroupSidebarSettings />
+              {settingsMounted && (
+                <Suspense fallback={null}>
+                  <GroupSidebarSettings />
+                </Suspense>
+              )}
             </div>
           }
         >
@@ -271,66 +280,20 @@ export default function GroupBar() {
         </Popover>
       </div>
 
-      <Modal
-        open={Boolean(dialog)}
-        title={dialog?.mode === 'edit' ? '编辑分组' : '添加分组'}
-        onCancel={closeDialog}
-        onOk={submitDialog}
-        okText={dialog?.mode === 'edit' ? '保存' : '添加'}
-        cancelText="取消"
-        width={400}
-        centered
-        destroyOnHidden
-        rootClassName="group-modal"
-      >
-        <div className="group-form" onKeyDown={handleKeyDown}>
-          <label className="group-field">
-            <span className="group-field-label">分组名称</span>
-            <Input
-              value={draft.name}
-              maxLength={MAX_NAME}
-              showCount
-              placeholder="例如：工作、学习、娱乐"
-              onChange={(event) => setDraft((prev) => ({ ...prev, name: event.target.value }))}
-            />
-          </label>
-          <div className="group-field">
-            <span className="group-field-label">分组图标</span>
-            <div className="group-icon-grid">
-              {GROUP_ICON_PRESETS.map((item) => (
-                <button
-                  type="button"
-                  key={item}
-                  className={`group-icon-item ${draft.icon === item ? 'is-active' : ''}`}
-                  aria-label={`使用图标 ${item}`}
-                  onClick={() => setDraft((prev) => ({ ...prev, icon: item }))}
-                >
-                  {item}
-                </button>
-              ))}
-            </div>
-            <Input
-              value={draft.icon}
-              maxLength={4}
-              placeholder="或输入自定义 Emoji"
-              onChange={(event) => setDraft((prev) => ({ ...prev, icon: event.target.value }))}
-            />
-          </div>
-          {dialog?.mode === 'add' && (
-            <div className="group-copy-row">
-              <div>
-                <strong>复制当前分组内容</strong>
-                <small>包含「{activeGroup?.name}」的图标、布局与小组件显隐</small>
-              </div>
-              <Switch
-                size="small"
-                checked={draft.copy}
-                onChange={(checked) => setDraft((prev) => ({ ...prev, copy: checked }))}
-              />
-            </div>
-          )}
-        </div>
-      </Modal>
+      {dialogMounted && (
+        <Suspense fallback={null}>
+          <GroupFormModal
+            dialog={dialog}
+            draft={draft}
+            setDraft={setDraft}
+            activeGroup={activeGroup}
+            nameMaxLength={MAX_NAME}
+            onCancel={closeDialog}
+            onSubmit={submitDialog}
+            onKeyDown={handleKeyDown}
+          />
+        </Suspense>
+      )}
     </>
   )
 }

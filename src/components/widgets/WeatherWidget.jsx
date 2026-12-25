@@ -1,12 +1,14 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { App, Skeleton } from 'antd'
 import { EnvironmentOutlined } from '@ant-design/icons'
 import Widget from '../Widget'
 import WeatherIcon from '../WeatherIcon'
-import WeatherDetailModal from '../WeatherDetailModal'
+import { useLazyMounted } from '../../utils/lazy'
 import { useConfig } from '../../store/ConfigContext'
 import { loadWeather, loadWeatherSummary, locateCity, searchPlaces } from '../../services/weather'
 import '@/styles/WeatherWidget.css'
+
+const WeatherDetailModal = lazy(() => import('../WeatherDetailModal'))
 
 const DEFAULT_CITY = { id: 'city-default', city: '北京', region: '', latitude: null, longitude: null, located: false }
 const LEGACY_ACTIVE_ID = 'city-active'
@@ -162,6 +164,7 @@ export default function WeatherWidget({ delay, size }) {
   const [loading, setLoading] = useState(true)
   const [locating, setLocating] = useState(false)
   const [detailOpen, setDetailOpen] = useState(false)
+  const detailMounted = useLazyMounted(detailOpen)
   const [reloadKey, setReloadKey] = useState(0)
   const [summaries, setSummaries] = useState({})
   const plan = useMemo(() => weatherPlan(size), [size])
@@ -483,23 +486,27 @@ export default function WeatherWidget({ delay, size }) {
         )}
       </Widget>
 
-      <WeatherDetailModal
-        open={detailOpen}
-        data={data}
-        loading={loading}
-        locating={locating}
-        city={city}
-        cities={cities}
-        activeId={activeId}
-        summaries={summaries}
-        onClose={() => setDetailOpen(false)}
-        onSearchCity={handleSearchCity}
-        onAddCity={addCity}
-        onSelectCity={handleSelectCity}
-        onRemoveCity={handleRemoveCity}
-        onLocate={handleLocate}
-        onRefresh={() => setReloadKey((key) => key + 1)}
-      />
+      {detailMounted && (
+        <Suspense fallback={null}>
+          <WeatherDetailModal
+            open={detailOpen}
+            data={data}
+            loading={loading}
+            locating={locating}
+            city={city}
+            cities={cities}
+            activeId={activeId}
+            summaries={summaries}
+            onClose={() => setDetailOpen(false)}
+            onSearchCity={handleSearchCity}
+            onAddCity={addCity}
+            onSelectCity={handleSelectCity}
+            onRemoveCity={handleRemoveCity}
+            onLocate={handleLocate}
+            onRefresh={() => setReloadKey((key) => key + 1)}
+          />
+        </Suspense>
+      )}
     </>
   )
 }

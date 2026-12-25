@@ -1,11 +1,12 @@
-import { useMemo, useState } from 'react'
-import { Calendar } from 'antd'
+import { lazy, Suspense, useMemo, useState } from 'react'
 import dayjs from 'dayjs'
 import Widget from '../Widget'
-import DateDetailModal from '../DateDetailModal'
+import { useLazyMounted } from '../../utils/lazy'
 import { dayLabel } from '../../services/almanac'
 import { WEEK_SHORT, WEEK_TEXT } from '../../utils/format'
 import '@/styles/CalendarWidget.css'
+
+const DateDetailModal = lazy(() => import('../DateDetailModal'))
 
 /**
  * 布局 → 视图（1x1 = 56×56 图标大小迷你卡，2x1 = 142×56 横条卡，1x2 = 56×142 竖条卡，
@@ -25,6 +26,7 @@ function calendarPlan(size) {
 export default function CalendarWidget({ delay, size }) {
   const [value, setValue] = useState(() => dayjs())
   const [detailOpen, setDetailOpen] = useState(false)
+  const detailMounted = useLazyMounted(detailOpen)
   const plan = useMemo(() => calendarPlan(size), [size])
 
   const openDetail = (date) => {
@@ -54,12 +56,6 @@ export default function CalendarWidget({ delay, size }) {
         ) : null
       }
     >
-      {plan.view === 'month' && (
-        <div className="calendar-wrap">
-          <Calendar fullscreen={false} value={value} onChange={setValue} onSelect={openDetail} />
-        </div>
-      )}
-
       {plan.view === 'today' && (
         <button type="button" className="cal-today" onClick={() => openDetail(value)}>
           <span className="cal-today-day">{value.format('DD')}</span>
@@ -113,7 +109,11 @@ export default function CalendarWidget({ delay, size }) {
         </div>
       )}
 
-      <DateDetailModal open={detailOpen} value={value} onClose={() => setDetailOpen(false)} />
+      {detailMounted && (
+        <Suspense fallback={null}>
+          <DateDetailModal open={detailOpen} value={value} onClose={() => setDetailOpen(false)} />
+        </Suspense>
+      )}
     </Widget>
   )
 }
