@@ -103,6 +103,60 @@ export function resolveBookmarkRadius(style) {
   return BOOKMARK_SHAPE_RADIUS[style?.shape] || BOOKMARK_SHAPE_RADIUS.soft
 }
 
+/** 面板图标外观默认值（设置 → 图标）：形状 / 大小 / 圆角 / 不透明度 / 间距 / 名称 / 最大宽度 */
+export const ICON_STYLE_DEFAULTS = {
+  shape: 'default',
+  size: 56,
+  radius: 10,
+  opacity: 1,
+  gap: 30,
+  gapSync: true,
+  showName: true,
+  nameSize: 12,
+  nameColor: '',
+  maxWidthUnit: 'px',
+  maxWidthPx: 1350,
+  maxWidthPercent: 100,
+}
+
+/** 面板图标各滑杆可调范围 */
+export const ICON_STYLE_RANGES = {
+  size: { min: 40, max: 88, step: 1 },
+  radius: { min: 0, max: 44, step: 1 },
+  opacity: { min: 0.1, max: 1, step: 0.01 },
+  gap: { min: 8, max: 80, step: 1 },
+  nameSize: { min: 10, max: 20, step: 1 },
+  maxWidthPx: { min: 600, max: 2400, step: 10 },
+  maxWidthPercent: { min: 50, max: 100, step: 1 },
+}
+
+/** 图标名称预设颜色（首项为默认浅色，空字符串表示跟随主题） */
+export const ICON_NAME_COLORS = ['#ffffff', '#2ecc71', '#1abc9c', '#9b59b6', '#f1c40f', '#e67e22', '#e74c3c']
+
+/** 读取面板图标外观配置：补默认值并钳制非法值，返回完整可用配置 */
+export function resolveIconStyle(style) {
+  const source = style && typeof style === 'object' ? style : {}
+  const clamp = (value, fallback, min, max) => {
+    const num = Number(value)
+    return Number.isFinite(num) ? Math.min(max, Math.max(min, num)) : fallback
+  }
+  const round2 = (value) => Math.round(value * 100) / 100
+  return {
+    shape: source.shape === 'circle' ? 'circle' : 'default',
+    size: Math.round(clamp(source.size, ICON_STYLE_DEFAULTS.size, ICON_STYLE_RANGES.size.min, ICON_STYLE_RANGES.size.max)),
+    radius: Math.round(clamp(source.radius, ICON_STYLE_DEFAULTS.radius, ICON_STYLE_RANGES.radius.min, ICON_STYLE_RANGES.radius.max)),
+    opacity: round2(clamp(source.opacity, ICON_STYLE_DEFAULTS.opacity, ICON_STYLE_RANGES.opacity.min, ICON_STYLE_RANGES.opacity.max)),
+    gap: Math.round(clamp(source.gap, ICON_STYLE_DEFAULTS.gap, ICON_STYLE_RANGES.gap.min, ICON_STYLE_RANGES.gap.max)),
+    gapSync: source.gapSync !== false,
+    showName: source.showName !== false,
+    nameSize: Math.round(clamp(source.nameSize, ICON_STYLE_DEFAULTS.nameSize, ICON_STYLE_RANGES.nameSize.min, ICON_STYLE_RANGES.nameSize.max)),
+    nameColor: typeof source.nameColor === 'string' ? source.nameColor : ICON_STYLE_DEFAULTS.nameColor,
+    maxWidthUnit: source.maxWidthUnit === '%' ? '%' : 'px',
+    maxWidthPx: Math.round(clamp(source.maxWidthPx, ICON_STYLE_DEFAULTS.maxWidthPx, ICON_STYLE_RANGES.maxWidthPx.min, ICON_STYLE_RANGES.maxWidthPx.max)),
+    maxWidthPercent: Math.round(clamp(source.maxWidthPercent, ICON_STYLE_DEFAULTS.maxWidthPercent, ICON_STYLE_RANGES.maxWidthPercent.min, ICON_STYLE_RANGES.maxWidthPercent.max)),
+  }
+}
+
 /** 分组侧边栏配置：位置 / 自动隐藏 / 记住上次分组 / 滚轮切组 / 透明度 / 宽度 */
 export const GROUP_SIDEBAR_DEFAULTS = {
   position: 'right',
@@ -138,6 +192,35 @@ export function resolveGroupSidebar(sidebar) {
   }
 }
 
+/** 搜索栏外观与搜索历史配置 */
+export const SEARCH_BAR_DEFAULTS = { show: true, height: 46, radius: 25, opacity: 0.7, showHistory: true }
+
+/** 搜索栏高度可调范围（px） */
+export const SEARCH_BAR_HEIGHT = { min: 36, max: 72, step: 1 }
+
+/** 搜索栏圆角可调范围（px） */
+export const SEARCH_BAR_RADIUS = { min: 0, max: 40, step: 1 }
+
+/** 搜索栏透明度可调范围（1 为完全不透明） */
+export const SEARCH_BAR_OPACITY = { min: 0.1, max: 1, step: 0.01 }
+
+/** 读取搜索栏配置：补默认值、钳制非法值，返回完整可用配置 */
+export function resolveSearchBar(search) {
+  const source = search && typeof search === 'object' ? search : {}
+  const clamp = (value, fallback, min, max) => {
+    const num = Number(value)
+    return Number.isFinite(num) ? Math.min(max, Math.max(min, num)) : fallback
+  }
+  return {
+    show: source.showBar !== false,
+    height: Math.round(clamp(source.barHeight, SEARCH_BAR_DEFAULTS.height, SEARCH_BAR_HEIGHT.min, SEARCH_BAR_HEIGHT.max)),
+    radius: Math.round(clamp(source.barRadius, SEARCH_BAR_DEFAULTS.radius, SEARCH_BAR_RADIUS.min, SEARCH_BAR_RADIUS.max)),
+    opacity:
+      Math.round(clamp(source.barOpacity, SEARCH_BAR_DEFAULTS.opacity, SEARCH_BAR_OPACITY.min, SEARCH_BAR_OPACITY.max) * 100) / 100,
+    showHistory: source.showHistory !== false,
+  }
+}
+
 /** 时钟字体选项 */
 export const CLOCK_FONTS = [
   {
@@ -146,14 +229,18 @@ export const CLOCK_FONTS = [
     stack:
       '-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif',
   },
+  { value: 'harmony', label: 'HarmonyOS', stack: '"HarmonyOS Sans SC", "HarmonyOS Sans", "HarmonyOS_Regular", sans-serif' },
   { value: 'sans', label: '无衬线', stack: 'Helvetica, Arial, "PingFang SC", "Microsoft YaHei", sans-serif' },
   { value: 'serif', label: '衬线', stack: 'Georgia, "Songti SC", SimSun, serif' },
   { value: 'mono', label: '等宽', stack: '"DIN Alternate", "SFMono-Regular", Consolas, "Courier New", monospace' },
   { value: 'kai', label: '楷体', stack: '"Kaiti SC", KaiTi, STKaiti, serif' },
 ]
 
-/** 时钟预设颜色 */
-export const CLOCK_COLORS = ['#f7f9fc', '#111827', '#7aa2ff', '#ffd166', '#ff8fab', '#7ee0c0']
+/** 时钟字号可调范围（px） */
+export const CLOCK_SIZE = { min: 60, max: 160, step: 5, default: 130 }
+
+/** 时钟预设颜色（不含「跟随主题」默认项） */
+export const CLOCK_COLORS = ['#8fd8ff', '#a9c1ff', '#f7a8b8', '#d7b6f5', '#e28ff0', '#ffe5a3', '#f0f5a8', '#c8e6a0']
 
 /** 主题色预设（与设置面板主题色圆点一一对应，首个为默认值） */
 export const THEME_COLORS = ['#1681ff', '#fbbe23', '#fc4548', '#2ecc71', '#33c5c5', '#9b59b6', '#f1c40f', '#e67e22', '#e74c3c']
@@ -195,7 +282,16 @@ export function createDefaultConfig() {
     followSystem: false,
     themeColor: DEFAULT_THEME_COLOR,
     wallpaper: { type: 'preset', presetKey: 'aurora', image: '', color: '', dim: 30, blur: 0, favorites: [] },
-    search: { engine: 'baidu', history: [], customEngines: [] },
+    search: {
+      engine: 'baidu',
+      history: [],
+      customEngines: [],
+      showBar: SEARCH_BAR_DEFAULTS.show,
+      barHeight: SEARCH_BAR_DEFAULTS.height,
+      barRadius: SEARCH_BAR_DEFAULTS.radius,
+      barOpacity: SEARCH_BAR_DEFAULTS.opacity,
+      showHistory: SEARCH_BAR_DEFAULTS.showHistory,
+    },
     weather: { city: '北京', region: '', latitude: null, longitude: null, cityId: 'city-default', cities: [] },
     work: { startTime: '09:00', offTime: '18:00', monthlySalary: 0, payday: 10 },
     countdown: {
@@ -206,10 +302,22 @@ export function createDefaultConfig() {
       show: { payday: true, friday: true, solarTerm: true, income: true },
       dailyIncome: 0,
     },
-    clock: { showDate: true, showWeek: true, showLunar: true, hour24: true, showSeconds: true, size: 100, font: 'system', color: '', bold: false },
+    clock: {
+      show: true,
+      showDate: true,
+      showWeek: true,
+      showLunar: true,
+      hour24: true,
+      showSeconds: true,
+      size: CLOCK_SIZE.default,
+      font: 'system',
+      color: '',
+      bold: false,
+    },
     memos: [],
     bookmarks: BOOKMARKS,
     bookmarkStyle: { shape: 'soft' },
+    iconStyle: { ...ICON_STYLE_DEFAULTS },
     dock: { pinned: ['b1', 'b2', 'b6', 'b4'] },
     /** 热搜榜弹窗「我的订阅」平台列表：顺序即侧栏顺序，可在弹窗内拖拽调整 / 增删 */
     hotList: { subscriptions: [...HOT_DEFAULT_SUBSCRIPTIONS] },
@@ -219,6 +327,13 @@ export function createDefaultConfig() {
     minimal: false,
     showFooter: true,
     webdav: { url: '', username: '', password: '', lastBackupAt: '' },
-    meta: { deviceId: `dev-${Math.random().toString(36).slice(2, 8)}`, createdAt: now.toISOString(), syncedAt: '', weather2x2: true, iconGridUnit: true },
+    meta: {
+      deviceId: `dev-${Math.random().toString(36).slice(2, 8)}`,
+      createdAt: now.toISOString(),
+      syncedAt: '',
+      weather2x2: true,
+      iconGridUnit: true,
+      clockSizePx: true,
+    },
   }
 }

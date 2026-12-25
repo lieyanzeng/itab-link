@@ -1,7 +1,7 @@
 import { memo, useMemo, useRef, useState } from 'react'
 import { Dropdown } from 'antd'
 import { ClockCircleOutlined, FireOutlined, PlusOutlined, SearchOutlined } from '@ant-design/icons'
-import { HOT_WORDS } from '../config/defaults'
+import { HOT_WORDS, resolveSearchBar } from '../config/defaults'
 import { useConfig } from '../store/ConfigContext'
 import { looksLikeUrl, normalizeUrl } from '../utils/format'
 import { buildSearchUrl, getAllEngines, isBuiltinEngine, resolveEngine } from '../utils/searchEngines'
@@ -18,7 +18,8 @@ function SearchBar({ onOpenSettings }) {
 
   const engines = useMemo(() => getAllEngines(config.search.customEngines), [config.search.customEngines])
   const engine = resolveEngine(engines, config.search.engine)
-  const history = config.search.history || []
+  const bar = resolveSearchBar(config.search)
+  const history = bar.showHistory ? config.search.history || [] : []
 
   const suggestions = useMemo(() => {
     const keyword = value.trim()
@@ -42,8 +43,10 @@ function SearchBar({ onOpenSettings }) {
       inputRef.current?.focus()
       return
     }
-    const nextHistory = [keyword, ...history.filter((item) => item !== keyword)].slice(0, 12)
-    patchConfig({ search: { history: nextHistory } })
+    if (bar.showHistory) {
+      const nextHistory = [keyword, ...history.filter((item) => item !== keyword)].slice(0, 12)
+      patchConfig({ search: { history: nextHistory } })
+    }
 
     const target = looksLikeUrl(keyword) ? normalizeUrl(keyword) : buildSearchUrl(engine, keyword)
 
@@ -95,7 +98,14 @@ function SearchBar({ onOpenSettings }) {
 
   return (
     <div className="search-wrap">
-      <div className={`search-box ${focused ? 'is-focused' : ''}`}>
+      <div
+        className={`search-box ${focused ? 'is-focused' : ''}`}
+        style={{
+          '--sb-height': `${bar.height}px`,
+          '--sb-radius': `${bar.radius}px`,
+          '--sb-opacity': bar.opacity,
+        }}
+      >
         <Dropdown
           open={engineOpen}
           onOpenChange={setEngineOpen}

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { WEEK_TEXT, lunarText, pad } from '../utils/format'
-import { CLOCK_FONTS } from '../config/defaults'
+import { CLOCK_FONTS, resolveSearchBar } from '../config/defaults'
 import { useConfig } from '../store/ConfigContext'
 import SearchBar from './SearchBar'
 
@@ -53,7 +53,7 @@ export default function Hero({ onOpenSettings }) {
 
       {dateParts.length > 0 && <div className="clock-sub">{dateParts.join(' · ')}</div>}
 
-      <SearchBar onOpenSettings={onOpenSettings} />
+      {resolveSearchBar(config.search).show && <SearchBar onOpenSettings={onOpenSettings} />}
     </section>
   )
 }

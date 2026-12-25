@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { App, Button, Drawer, Input, Popconfirm, Segmented, Select, Slider, Switch, Tag } from 'antd'
 import {
   ApiOutlined,
+  AppstoreAddOutlined,
   AppstoreOutlined,
   BgColorsOutlined,
   CheckOutlined,
@@ -21,7 +22,23 @@ import {
   SearchOutlined,
   UploadOutlined,
 } from '@ant-design/icons'
-import { BOOKMARK_SHAPES, CLOCK_COLORS, CLOCK_FONTS, SEARCH_ENGINES, SOLID_COLORS, THEME_COLORS, WALLPAPERS } from '../config/defaults'
+import {
+  BOOKMARK_SHAPES,
+  CLOCK_COLORS,
+  CLOCK_FONTS,
+  ICON_NAME_COLORS,
+  ICON_STYLE_DEFAULTS,
+  ICON_STYLE_RANGES,
+  SEARCH_BAR_HEIGHT,
+  SEARCH_BAR_OPACITY,
+  SEARCH_BAR_RADIUS,
+  SEARCH_ENGINES,
+  SOLID_COLORS,
+  THEME_COLORS,
+  WALLPAPERS,
+  resolveIconStyle,
+  resolveSearchBar,
+} from '../config/defaults'
 import { DYNAMIC_WALLPAPERS } from '../config/wallpapers'
 import { WIDGETS } from '../config/widgets'
 import { useConfig } from '../store/ConfigContext'
@@ -89,6 +106,8 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose, onOpen
   const wallpaper = config.wallpaper || {}
   const bookmarkStyle = config.bookmarkStyle || {}
   const clock = config.clock || {}
+  const iconStyle = resolveIconStyle(config.iconStyle)
+  const searchBar = resolveSearchBar(config.search)
   const webdav = config.webdav || {}
   const activeGroup = getActiveGroup(config)
   const customEngines = useMemo(() => normalizeCustomEngines(config.search.customEngines), [config.search.customEngines])
@@ -515,6 +534,62 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose, onOpen
     <div className="settings-section">
       <div className="setting-block">
         <div className="setting-head">
+          <span>搜索栏外观</span>
+          <small>显示 · 高度 · 圆角 · 透明度</small>
+        </div>
+        <div className="switch-list">
+          <div className="switch-row">
+            <div>
+              <strong>显示搜索栏</strong>
+              <small>关闭后隐藏首页搜索栏</small>
+            </div>
+            <Switch
+              size="small"
+              checked={searchBar.show}
+              onChange={(checked) => patchConfig({ search: { showBar: checked } })}
+            />
+          </div>
+        </div>
+        <div className="setting-head">
+          <span>搜索栏高度</span>
+          <small>{searchBar.height} px</small>
+        </div>
+        <Slider
+          min={SEARCH_BAR_HEIGHT.min}
+          max={SEARCH_BAR_HEIGHT.max}
+          step={SEARCH_BAR_HEIGHT.step}
+          value={searchBar.height}
+          onChange={(value) => patchConfig({ search: { barHeight: value } })}
+          tooltip={{ open: false }}
+        />
+        <div className="setting-head">
+          <span>搜索栏圆角</span>
+          <small>{searchBar.radius} px</small>
+        </div>
+        <Slider
+          min={SEARCH_BAR_RADIUS.min}
+          max={SEARCH_BAR_RADIUS.max}
+          step={SEARCH_BAR_RADIUS.step}
+          value={searchBar.radius}
+          onChange={(value) => patchConfig({ search: { barRadius: value } })}
+          tooltip={{ open: false }}
+        />
+        <div className="setting-head">
+          <span>搜索栏透明</span>
+          <small>{searchBar.opacity.toFixed(2)}</small>
+        </div>
+        <Slider
+          min={SEARCH_BAR_OPACITY.min}
+          max={SEARCH_BAR_OPACITY.max}
+          step={SEARCH_BAR_OPACITY.step}
+          value={searchBar.opacity}
+          onChange={(value) => patchConfig({ search: { barOpacity: value } })}
+          tooltip={{ open: false }}
+        />
+      </div>
+
+      <div className="setting-block">
+        <div className="setting-head">
           <span>默认搜索引擎</span>
           <small>回车即用</small>
         </div>
@@ -650,6 +725,19 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose, onOpen
         <div className="setting-head">
           <span>搜索历史</span>
           <small>{config.search.history?.length || 0} 条</small>
+        </div>
+        <div className="switch-list">
+          <div className="switch-row">
+            <div>
+              <strong>记录搜索历史</strong>
+              <small>关闭后不再记录和显示历史词</small>
+            </div>
+            <Switch
+              size="small"
+              checked={searchBar.showHistory}
+              onChange={(checked) => patchConfig({ search: { showHistory: checked } })}
+            />
+          </div>
         </div>
         {config.search.history?.length ? (
           <div className="history-tags">
@@ -1074,7 +1162,7 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose, onOpen
   const tabs = [
     { key: 'wallpaper', label: '外观', desc: '深浅色、主题色、壁纸与收藏图标', icon: <BgColorsOutlined />, children: appearance },
     { key: 'clock', label: '时间', desc: '日期组成、时间制式与字体颜色', icon: <ClockCircleOutlined />, children: clockSection },
-    { key: 'search', label: '搜索', desc: '默认引擎、自定义引擎与搜索历史', icon: <SearchOutlined />, children: searchSection },
+    { key: 'search', label: '搜索栏', desc: '搜索栏外观、默认引擎与搜索历史', icon: <SearchOutlined />, children: searchSection },
     { key: 'widgets', label: '小组件', desc: '当前分组的组件显隐与工作时段', icon: <AppstoreOutlined />, children: widgetsSection },
     { key: 'sidebar', label: '侧边栏', desc: '分组侧边栏的位置、显隐与外观', icon: <LayoutOutlined />, children: sidebarSection },
     { key: 'data', label: '同步', desc: '导入导出、同步码与 WebDAV 备份', icon: <CloudSyncOutlined />, children: dataSection },
