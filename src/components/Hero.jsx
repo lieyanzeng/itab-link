@@ -18,12 +18,13 @@ export default function Hero({ onOpenSettings }) {
   const { config } = useConfig()
   const clock = config.clock || {}
   const {
+    show = true,
     showDate = true,
     showWeek = true,
     showLunar = true,
     hour24 = true,
     showSeconds = true,
-    size = 100,
+    size = 130,
     font = 'system',
     color = '',
     bold = false,
@@ -36,22 +37,26 @@ export default function Hero({ onOpenSettings }) {
   if (lunar) dateParts.push(`农历${lunar}`)
 
   const fontStack = CLOCK_FONTS.find((item) => item.value === font)?.stack || CLOCK_FONTS[0].stack
-  const style = { '--clock-scale': size / 100, '--clock-font': fontStack }
+  const style = { '--clock-size': `${size}px`, '--clock-font': fontStack }
   if (color) style['--clock-color'] = color
 
   const hour = hour24 ? now.getHours() : now.getHours() % 12 || 12
 
   return (
     <section className={`hero ${color ? 'is-clock-custom' : ''} ${bold ? 'is-clock-bold' : ''}`} style={style}>
-      <div className="clock" aria-label="当前时间">
-        {!hour24 && <span className="clock-period">{now.getHours() < 12 ? '上午' : '下午'}</span>}
-        <span>{pad(hour)}</span>
-        <span className="clock-colon">:</span>
-        <span>{pad(now.getMinutes())}</span>
-        {showSeconds && <span className="clock-seconds">{pad(now.getSeconds())}</span>}
-      </div>
+      {show && (
+        <>
+          <div className="clock" aria-label="当前时间">
+            {!hour24 && <span className="clock-period">{now.getHours() < 12 ? '上午' : '下午'}</span>}
+            <span>{pad(hour)}</span>
+            <span className="clock-colon">:</span>
+            <span>{pad(now.getMinutes())}</span>
+            {showSeconds && <span className="clock-seconds">{pad(now.getSeconds())}</span>}
+          </div>
 
-      {dateParts.length > 0 && <div className="clock-sub">{dateParts.join(' · ')}</div>}
+          {dateParts.length > 0 && <div className="clock-sub">{dateParts.join(' · ')}</div>}
+        </>
+      )}
 
       {resolveSearchBar(config.search).show && <SearchBar onOpenSettings={onOpenSettings} />}
     </section>

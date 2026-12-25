@@ -26,6 +26,7 @@ import {
   BOOKMARK_SHAPES,
   CLOCK_COLORS,
   CLOCK_FONTS,
+  CLOCK_SIZE,
   ICON_NAME_COLORS,
   ICON_STYLE_DEFAULTS,
   ICON_STYLE_RANGES,
@@ -497,7 +498,7 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose, onOpen
       <div className="setting-block">
         <div className="setting-head">
           <span>收藏图标</span>
-          <small>作用于网页收藏与面板图标</small>
+          <small>作用于网页收藏</small>
         </div>
         <Segmented
           block
@@ -527,6 +528,228 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose, onOpen
           </div>
         </div>
       </div>
+    </div>
+  )
+
+  const resetIconLayout = () => {
+    update((current) => {
+      const group = getActiveGroup(current)
+      if (!group) return current
+      return patchGroup(current, group.id, {
+        layout: {
+          order: [],
+          sizes: Object.fromEntries(WIDGETS.map((item) => [item.key, item.layout])),
+          icons: group.layout?.icons || {},
+        },
+      })
+    })
+    message.success('已重置图标布局')
+  }
+
+  const iconMaxWidthRange = iconStyle.maxWidthUnit === '%' ? ICON_STYLE_RANGES.maxWidthPercent : ICON_STYLE_RANGES.maxWidthPx
+  const iconMaxWidthValue = iconStyle.maxWidthUnit === '%' ? iconStyle.maxWidthPercent : iconStyle.maxWidthPx
+
+  const iconSection = (
+    <div className="settings-section">
+      <div className="setting-block">
+        <div className="setting-head">
+          <span>图标形状</span>
+          <small>作用于面板图标</small>
+        </div>
+        <div className="icon-shape-options" role="group" aria-label="图标形状">
+          {[
+            { value: 'default', label: '默认' },
+            { value: 'circle', label: '圆形' },
+          ].map((item) => {
+            const active = iconStyle.shape === item.value
+            return (
+              <button
+                type="button"
+                key={item.value}
+                className={`icon-shape-option ${active ? 'is-active' : ''}`}
+                aria-pressed={active}
+                onClick={() => patchConfig({ iconStyle: { shape: item.value } })}
+              >
+                <span className={`icon-shape-tile is-${item.value}`}>
+                  <i />
+                </span>
+                <span className="appearance-label">{item.label}</span>
+              </button>
+            )
+          })}
+        </div>
+        <div className="setting-head">
+          <span>图标大小</span>
+          <small>{iconStyle.size} px</small>
+        </div>
+        <Slider
+          min={ICON_STYLE_RANGES.size.min}
+          max={ICON_STYLE_RANGES.size.max}
+          step={ICON_STYLE_RANGES.size.step}
+          value={iconStyle.size}
+          onChange={(value) => patchConfig({ iconStyle: { size: value } })}
+          tooltip={{ open: false }}
+        />
+        <div className="setting-head">
+          <span>图标圆角</span>
+          <small>{iconStyle.shape === 'circle' ? '圆形' : `${iconStyle.radius} px`}</small>
+        </div>
+        <Slider
+          min={ICON_STYLE_RANGES.radius.min}
+          max={ICON_STYLE_RANGES.radius.max}
+          step={ICON_STYLE_RANGES.radius.step}
+          value={iconStyle.radius}
+          disabled={iconStyle.shape === 'circle'}
+          onChange={(value) => patchConfig({ iconStyle: { radius: value } })}
+          tooltip={{ open: false }}
+        />
+        <div className="setting-head">
+          <span>不透明度</span>
+          <small>{iconStyle.opacity.toFixed(2)}</small>
+        </div>
+        <Slider
+          min={ICON_STYLE_RANGES.opacity.min}
+          max={ICON_STYLE_RANGES.opacity.max}
+          step={ICON_STYLE_RANGES.opacity.step}
+          value={iconStyle.opacity}
+          onChange={(value) => patchConfig({ iconStyle: { opacity: value } })}
+          tooltip={{ open: false }}
+        />
+      </div>
+
+      <div className="setting-block">
+        <div className="setting-head">
+          <span>间距</span>
+          <span className="setting-head-toggle">
+            <small>同步</small>
+            <Switch
+              size="small"
+              checked={iconStyle.gapSync}
+              onChange={(checked) => patchConfig({ iconStyle: { gapSync: checked } })}
+            />
+          </span>
+        </div>
+        <div className="setting-head">
+          <span>图标间距</span>
+          <small>{iconStyle.gap} px</small>
+        </div>
+        <Slider
+          min={ICON_STYLE_RANGES.gap.min}
+          max={ICON_STYLE_RANGES.gap.max}
+          step={ICON_STYLE_RANGES.gap.step}
+          value={iconStyle.gap}
+          onChange={(value) => patchConfig({ iconStyle: { gap: value } })}
+          tooltip={{ open: false }}
+        />
+        <small className="setting-tip">同步开启时横向与纵向间距保持一致；关闭后纵向沿用默认间距。</small>
+      </div>
+
+      <div className="setting-block">
+        <div className="setting-head">
+          <span>名称</span>
+          <small>图标下方文字</small>
+        </div>
+        <div className="switch-list">
+          <div className="switch-row">
+            <div>
+              <strong>图标名称</strong>
+              <small>关闭后仅显示图标</small>
+            </div>
+            <Switch
+              size="small"
+              checked={iconStyle.showName}
+              onChange={(checked) => patchConfig({ iconStyle: { showName: checked } })}
+            />
+          </div>
+        </div>
+        <div className="setting-head">
+          <span>文字大小</span>
+          <small>{iconStyle.nameSize} px</small>
+        </div>
+        <Slider
+          min={ICON_STYLE_RANGES.nameSize.min}
+          max={ICON_STYLE_RANGES.nameSize.max}
+          step={ICON_STYLE_RANGES.nameSize.step}
+          value={iconStyle.nameSize}
+          disabled={!iconStyle.showName}
+          onChange={(value) => patchConfig({ iconStyle: { nameSize: value } })}
+          tooltip={{ open: false }}
+        />
+        <div className="setting-head">
+          <span>名称颜色</span>
+          <small>{iconStyle.nameColor ? iconStyle.nameColor.toUpperCase() : '跟随主题'}</small>
+        </div>
+        <div className="color-row">
+          {ICON_NAME_COLORS.map((color) => (
+            <button
+              type="button"
+              key={color}
+              className={`color-dot ${iconStyle.nameColor === color ? 'is-active' : ''}`}
+              style={{ background: color }}
+              aria-label={`名称颜色 ${color}`}
+              onClick={() => patchConfig({ iconStyle: { nameColor: color } })}
+            />
+          ))}
+          <label className={`color-custom ${iconStyle.nameColor && !ICON_NAME_COLORS.includes(iconStyle.nameColor) ? 'is-active' : ''}`}>
+            自定义
+            <input
+              type="color"
+              value={iconStyle.nameColor || '#ffffff'}
+              onChange={(event) => patchConfig({ iconStyle: { nameColor: event.target.value } })}
+            />
+          </label>
+        </div>
+        {iconStyle.nameColor && (
+          <Button size="small" onClick={() => patchConfig({ iconStyle: { nameColor: '' } })}>
+            恢复跟随主题
+          </Button>
+        )}
+      </div>
+
+      <div className="setting-block">
+        <div className="setting-head">
+          <span>图标最大宽度</span>
+          <small>
+            {iconMaxWidthValue} {iconStyle.maxWidthUnit}
+          </small>
+        </div>
+        <div className="setting-inline">
+          <span>单位</span>
+          <span className="setting-inline-toggle">
+            <small className={iconStyle.maxWidthUnit === 'px' ? 'is-active' : ''}>px</small>
+            <Switch
+              size="small"
+              checked={iconStyle.maxWidthUnit === 'px'}
+              onChange={(checked) => patchConfig({ iconStyle: { maxWidthUnit: checked ? 'px' : '%' } })}
+            />
+            <small className={iconStyle.maxWidthUnit === '%' ? 'is-active' : ''}>%</small>
+          </span>
+        </div>
+        <Slider
+          min={iconMaxWidthRange.min}
+          max={iconMaxWidthRange.max}
+          step={iconMaxWidthRange.step}
+          value={iconMaxWidthValue}
+          onChange={(value) =>
+            patchConfig({
+              iconStyle: iconStyle.maxWidthUnit === '%' ? { maxWidthPercent: value } : { maxWidthPx: value },
+            })
+          }
+          tooltip={{ open: false }}
+        />
+      </div>
+
+      <Popconfirm
+        title="重置图标布局？"
+        description="恢复当前分组的默认排列与卡片尺寸，已添加的图标会保留"
+        okText="重置"
+        cancelText="取消"
+        onConfirm={resetIconLayout}
+      >
+        <Button danger block>
+          重置图标布局
+        </Button>
+      </Popconfirm>
     </div>
   )
 
@@ -773,137 +996,105 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose, onOpen
 
   const clockSection = (
     <div className="settings-section">
-      <div className="setting-block">
-        <div className="setting-head">
-          <span>日期组成</span>
-          <small>显示在时间下方</small>
+      <div className="setting-block clock-block">
+        <div className="clock-panel-head">
+          <span>显示时间</span>
+          <Switch
+            checked={clock.show !== false}
+            onChange={(checked) => patchConfig({ clock: { show: checked } })}
+          />
         </div>
-        <div className="switch-list">
-          {[
-            { key: 'showDate', name: '月日', desc: '例如 12月22日' },
-            { key: 'showWeek', name: '星期', desc: '例如 星期二' },
-            { key: 'showLunar', name: '农历', desc: '例如 农历冬月初三' },
-          ].map((item) => (
-            <div className="switch-row" key={item.key}>
-              <div>
-                <strong>{item.name}</strong>
-                <small>{item.desc}</small>
-              </div>
-              <Switch
-                size="small"
-                checked={clock[item.key] !== false}
-                onChange={(checked) => patchConfig({ clock: { [item.key]: checked } })}
+        <div className={`clock-panel-body ${clock.show === false ? 'is-disabled' : ''}`}>
+          <div className="clock-toggles" role="group" aria-label="时间显示内容">
+            {[
+              { key: 'showDate', label: '月日' },
+              { key: 'showWeek', label: '周' },
+              { key: 'showLunar', label: '农历' },
+              { key: 'hour24', label: '24' },
+              { key: 'showSeconds', label: '秒' },
+              { key: 'bold', label: '粗体' },
+            ].map((item) => {
+              const active = item.key === 'bold' ? Boolean(clock.bold) : clock[item.key] !== false
+              return (
+                <button
+                  type="button"
+                  key={item.key}
+                  className={`clock-toggle ${active ? 'is-active' : ''}`}
+                  aria-pressed={active}
+                  onClick={() => patchConfig({ clock: { [item.key]: !active } })}
+                >
+                  {item.label}
+                </button>
+              )
+            })}
+          </div>
+
+          <div className="clock-divider" />
+
+          <div className="clock-row">
+            <span className="clock-row-label">大小</span>
+            <Slider
+              className="clock-size-slider"
+              min={CLOCK_SIZE.min}
+              max={CLOCK_SIZE.max}
+              step={CLOCK_SIZE.step}
+              value={clock.size ?? CLOCK_SIZE.default}
+              onChange={(value) => patchConfig({ clock: { size: value } })}
+              tooltip={{ open: false }}
+            />
+            <span className="clock-row-value">{clock.size ?? CLOCK_SIZE.default} px</span>
+          </div>
+
+          <div className="clock-row">
+            <span className="clock-row-label">字体</span>
+            <Select
+              className="clock-font-select"
+              value={clock.font || 'system'}
+              onChange={(value) => patchConfig({ clock: { font: value } })}
+              options={CLOCK_FONTS.map((item) => ({ value: item.value, label: item.label }))}
+            />
+          </div>
+
+          <div className="clock-color-field">
+            <span className="clock-row-label">颜色</span>
+            <div className="clock-colors" role="group" aria-label="时间颜色">
+              <button
+                type="button"
+                className={`clock-color-dot clock-color-default ${!clock.color ? 'is-active' : ''}`}
+                aria-label="跟随主题"
+                aria-pressed={!clock.color}
+                title="跟随主题"
+                onClick={() => patchConfig({ clock: { color: '' } })}
               />
+              {CLOCK_COLORS.map((color) => {
+                const active = clock.color === color
+                return (
+                  <button
+                    type="button"
+                    key={color}
+                    className={`clock-color-dot ${active ? 'is-active' : ''}`}
+                    style={{ '--dot-color': color }}
+                    aria-label={color}
+                    aria-pressed={active}
+                    title={color}
+                    onClick={() => patchConfig({ clock: { color } })}
+                  />
+                )
+              })}
+              <label
+                className={`clock-color-custom ${clock.color && !CLOCK_COLORS.includes(clock.color) ? 'is-active' : ''}`}
+                title="自定义颜色"
+              >
+                <span className="clock-color-wheel" aria-hidden="true" />
+                <input
+                  type="color"
+                  value={clock.color || '#f7f9fc'}
+                  aria-label="自定义时间颜色"
+                  onChange={(event) => patchConfig({ clock: { color: event.target.value } })}
+                />
+              </label>
             </div>
-          ))}
-        </div>
-      </div>
-
-      <div className="setting-block">
-        <div className="setting-head">
-          <span>时间制式</span>
-        </div>
-        <div className="switch-list">
-          <div className="switch-row">
-            <div>
-              <strong>24 小时制</strong>
-              <small>关闭后显示上午 / 下午</small>
-            </div>
-            <Switch
-              size="small"
-              checked={clock.hour24 !== false}
-              onChange={(checked) => patchConfig({ clock: { hour24: checked } })}
-            />
           </div>
-          <div className="switch-row">
-            <div>
-              <strong>显示秒</strong>
-              <small>时间末尾的秒数</small>
-            </div>
-            <Switch
-              size="small"
-              checked={clock.showSeconds !== false}
-              onChange={(checked) => patchConfig({ clock: { showSeconds: checked } })}
-            />
-          </div>
-        </div>
-      </div>
-
-      <div className="setting-block">
-        <div className="setting-head">
-          <span>时间字号</span>
-          <small>{clock.size ?? 100}%</small>
-        </div>
-        <Slider
-          min={60}
-          max={160}
-          step={5}
-          value={clock.size ?? 100}
-          onChange={(value) => patchConfig({ clock: { size: value } })}
-          tooltip={{ open: false }}
-        />
-      </div>
-
-      <div className="setting-block">
-        <div className="setting-head">
-          <span>时间加粗</span>
-          <small>作用于时间数字</small>
-        </div>
-        <div className="switch-list">
-          <div className="switch-row">
-            <div>
-              <strong>加粗显示</strong>
-              <small>关闭后恢复细体</small>
-            </div>
-            <Switch
-              size="small"
-              checked={Boolean(clock.bold)}
-              onChange={(checked) => patchConfig({ clock: { bold: checked } })}
-            />
-          </div>
-        </div>
-      </div>
-
-      <div className="setting-block">
-        <div className="setting-head">
-          <span>时间字体</span>
-          <small>作用于时间与日期</small>
-        </div>
-        <Select
-          style={{ width: '100%' }}
-          value={clock.font || 'system'}
-          onChange={(value) => patchConfig({ clock: { font: value } })}
-          options={CLOCK_FONTS.map((item) => ({ value: item.value, label: item.label }))}
-        />
-      </div>
-
-      <div className="setting-block">
-        <div className="setting-head">
-          <span>时间颜色</span>
-          <small>{clock.color || '跟随主题'}</small>
-        </div>
-        <div className="color-row">
-          {CLOCK_COLORS.map((color) => (
-            <button
-              type="button"
-              key={color}
-              className={`color-dot ${clock.color === color ? 'is-active' : ''}`}
-              style={{ background: color }}
-              aria-label={color}
-              onClick={() => patchConfig({ clock: { color } })}
-            />
-          ))}
-          <button type="button" className="clock-color-reset" onClick={() => patchConfig({ clock: { color: '' } })}>
-            默认
-          </button>
-          <label className="color-custom">
-            自定义
-            <input
-              type="color"
-              value={clock.color || '#f7f9fc'}
-              onChange={(event) => patchConfig({ clock: { color: event.target.value } })}
-            />
-          </label>
         </div>
       </div>
     </div>
@@ -1161,6 +1352,7 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose, onOpen
 
   const tabs = [
     { key: 'wallpaper', label: '外观', desc: '深浅色、主题色、壁纸与收藏图标', icon: <BgColorsOutlined />, children: appearance },
+    { key: 'icon', label: '图标', desc: '图标形状、大小、间距、名称与最大宽度', icon: <AppstoreAddOutlined />, children: iconSection },
     { key: 'clock', label: '时间', desc: '日期组成、时间制式与字体颜色', icon: <ClockCircleOutlined />, children: clockSection },
     { key: 'search', label: '搜索栏', desc: '搜索栏外观、默认引擎与搜索历史', icon: <SearchOutlined />, children: searchSection },
     { key: 'widgets', label: '小组件', desc: '当前分组的组件显隐与工作时段', icon: <AppstoreOutlined />, children: widgetsSection },

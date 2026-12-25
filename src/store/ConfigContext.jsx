@@ -142,6 +142,23 @@ function migrateHotSubscriptions(config) {
   return same ? config : { ...config, hotList: { ...config.hotList, subscriptions: next } }
 }
 
+/**
+ * 时钟字号由百分比改为 px：旧配置按 100% ≈ 130px 一次性换算并写入 meta.clockSizePx 标记，
+ * 之后用户手动调小字号不会再被重复换算。
+ */
+function migrateClockSizePx(config) {
+  if (!config || typeof config !== 'object') return config
+  const meta = config.meta && typeof config.meta === 'object' ? config.meta : {}
+  if (meta.clockSizePx) return config
+  const next = { ...config, meta: { ...meta, clockSizePx: true } }
+  const size = Number(config.clock?.size)
+  if (Number.isFinite(size)) {
+    const px = Math.round((size * 1.3) / 5) * 5
+    next.clock = { ...config.clock, size: Math.min(160, Math.max(60, px)) }
+  }
+  return next
+}
+
 /** 壁纸类型白名单：旧配置 / 导入配置里未知类型回退内置渐变 */
 const WALLPAPER_TYPES = ['preset', 'color', 'image', 'bing', 'dynamic']
 
@@ -160,7 +177,7 @@ function normalizeWallpaper(config) {
 /** 旧配置迁移 + 默认值合并 + 分组规整，导入 / 读取共用 */
 function prepareConfig(raw) {
   /** 先按旧语义升级天气默认尺寸，再统一迁移到图标单元尺寸，最后才进入分组规整（避免旧 key 被提前当作新 key 保留） */
-  const migrated = migrateIconGridUnit(upgradeWeatherDefaultSize(raw))
+  const migrated = migrateClockSizePx(migrateIconGridUnit(upgradeWeatherDefaultSize(raw)))
   const merged = normalizeWallpaper(
     dropLegacyMemoSample(
       dropLegacyBookmarkIconSize(

@@ -9,7 +9,7 @@ import '@/styles/FolderPanel.css'
  * 标题在面板外上方居中，重命名时标题原地变为输入框；下方为宽幅浅色毛玻璃面板，
  * 内部图标按网格排列，点击直接打开。点击遮罩 / 按 Esc 关闭。
  */
-export default function FolderPanel({ folder, iconRadius, onClose, onRename }) {
+export default function FolderPanel({ folder, iconRadius, iconSize = 56, onClose, onRename }) {
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(folder.name)
   const inputRef = useRef(null)
@@ -107,7 +107,7 @@ export default function FolderPanel({ folder, iconRadius, onClose, onRename }) {
               >
                 <span
                   className="folder-panel-icon"
-                  style={{ '--bm-size': '56px', '--bm-radius': iconRadius || '10px' }}
+                  style={{ '--bm-size': `${iconSize}px`, '--bm-radius': iconRadius || '10px' }}
                 >
                   <BookmarkIcon key={iconSignature(child.icon, child.url)} item={child} />
                 </span>

@@ -11,7 +11,7 @@ import {
   UngroupOutlined,
 } from '@ant-design/icons'
 import { useConfig } from '../store/ConfigContext'
-import { BOOKMARK_ICON_SIZE, resolveBookmarkRadius, resolveGroupSidebar } from '../config/defaults'
+import { resolveGroupSidebar, resolveIconStyle } from '../config/defaults'
 import { ROW_GAP, WIDGETS, WIDGET_SIZES } from '../config/widgets'
 import { resolveWidgetSize } from '../utils/widgetSize'
 import { getActiveGroup, patchGroup } from '../utils/groups'
@@ -81,10 +81,15 @@ const LIGHT_MODAL_THEME = {
   token: { colorPrimary: '#1677ff', borderRadius: 10 },
 }
 
-/** 当前尺寸：优先右键选择的像素预设，否则用注册表默认布局；兼容旧配置的 2 / 4 */
-function resolveSize(item, sizes) {
+/** 当前尺寸：优先右键选择的像素预设，否则用注册表默认布局；宽高按当前图标大小与间距换算 */
+function resolveSize(item, sizes, iconSize, gap) {
   const raw = sizes?.[item.key] || item.layout
-  return resolveWidgetSize(raw, { cols: item.size.cols, height: item.size.height })
+  const base = resolveWidgetSize(raw, { cols: item.size.cols, height: item.size.height })
+  return {
+    ...base,
+    width: base.cols * iconSize + (base.cols - 1) * gap,
+    height: base.rows * iconSize + (base.rows - 1) * gap,
+  }
 }
 
 /** 拖拽换位滑动动效参数 */
@@ -95,13 +100,10 @@ const SWAP_MIN_INTERVAL = 80
 const SWAP_MIN_MOVE = 8
 /** 看板网格行轨道高度（px）：行跨度以 2px 为一档 */
 const ROW_TRACK_HEIGHT = 2
-/** 基础行跨度（span 单位）：56px 图标 / 1x1 / 2x1 横条卡 + 30px 标题间距 = 86px；1x2 / 2x2 / 4x2 均按它的整数倍对齐 */
-const ROW_SPAN_UNIT = (BOOKMARK_ICON_SIZE + ROW_GAP) / ROW_TRACK_HEIGHT
-
-/** 小组件 grid-row 跨度：卡片高度 + 30px 标题区间，统一按图标行网格对齐 */
-function resolveCardRowSpan(height) {
-  if (typeof height !== 'number' || Number.isNaN(height)) return ROW_SPAN_UNIT * 2
-  return Math.max(ROW_SPAN_UNIT, Math.round((height + ROW_GAP) / ROW_TRACK_HEIGHT))
+/** 小组件 grid-row 跨度：卡片高度 + 行间距区间，统一按图标行网格对齐 */
+function resolveCardRowSpan(height, rowUnit, gap) {
+  if (typeof height !== 'number' || Number.isNaN(height)) return rowUnit * 2
+  return Math.max(rowUnit, Math.round((height + gap) / ROW_TRACK_HEIGHT))
 }
 
 function arraysEqual(a, b) {
@@ -198,8 +200,19 @@ function findInsertBeforeKey(board, order, sourceKey, visibleKeys, x, y) {
 export default function WidgetBoard({ onOpenSettings }) {
   const { config, update } = useConfig()
   const { message } = App.useApp()
-  const iconSize = BOOKMARK_ICON_SIZE
-  const iconRadius = resolveBookmarkRadius(config.bookmarkStyle)
+  const iconStyle = resolveIconStyle(config.iconStyle)
+  const iconSize = iconStyle.size
+  const iconGap = iconStyle.gap
+  const rowGap = iconStyle.gapSync ? iconGap : ROW_GAP
+  const rowUnit = (iconSize + rowGap) / ROW_TRACK_HEIGHT
+  const iconRadius = iconStyle.shape === 'circle' ? '50%' : `${iconStyle.radius}px`
+  const boardStyle = {
+    '--icon-size': `${iconSize}px`,
+    '--icon-gap': `${iconGap}px`,
+    '--icon-name-size': `${iconStyle.nameSize}px`,
+    '--icon-name-color': iconStyle.nameColor || 'var(--text-1)',
+    maxWidth: iconStyle.maxWidthUnit === '%' ? `${iconStyle.maxWidthPercent}%` : `${iconStyle.maxWidthPx}px`,
+  }
   /** 当前分组：面板图标、布局与小组件显隐都按分组独立存储 */
   const activeGroup = getActiveGroup(config)
   const groupId = activeGroup?.id || ''
@@ -266,18 +279,18 @@ export default function WidgetBoard({ onOpenSettings }) {
         data,
         className: 'w-board-icon',
         layout: '1x1',
-        size: { cols: 1, height: BOOKMARK_ICON_SIZE + ROW_GAP },
+        size: { cols: 1, height: iconSize + rowGap },
       }
     })
     const known = [...widgetCells, ...iconCells]
     const saved = (groupLayout?.order || []).filter((key) => known.some((item) => item.key === key))
     const rest = known.filter((item) => !saved.includes(item.key))
     return [...saved.map((key) => known.find((item) => item.key === key)), ...rest]
-  }, [groupLayout, boardIcons])
+  }, [groupLayout, boardIcons, iconSize, rowGap])
 
   const visible = cells.filter((item) => item.kind === 'icon' || groupWidgets[item.key] !== false)
   const menuItem = menu ? cells.find((item) => item.key === menu.key) : null
-  const menuSize = menuItem && menuItem.kind === 'widget' ? resolveSize(menuItem, groupLayout?.sizes) : null
+  const menuSize = menuItem && menuItem.kind === 'widget' ? resolveSize(menuItem, groupLayout?.sizes, iconSize, rowGap) : null
   const openFolder = openFolderId ? boardIcons.find((item) => item.id === openFolderId && isFolder(item)) : null
 
   /** 切换分组时收起残留的右键菜单、文件夹面板、重命名与拖拽态 */
@@ -329,7 +342,7 @@ export default function WidgetBoard({ onOpenSettings }) {
     const syncSpan = (node) => {
       const card = node.querySelector(':scope > .widget')
       const contentHeight = Math.max(node.offsetHeight, card ? card.offsetHeight : 0)
-      const span = resolveCardRowSpan(contentHeight)
+      const span = resolveCardRowSpan(contentHeight, rowUnit, rowGap)
       const next = `span ${span}`
       if (node.style.gridRow !== next) node.style.gridRow = next
     }
@@ -338,7 +351,7 @@ export default function WidgetBoard({ onOpenSettings }) {
     const observer = new ResizeObserver((entries) => entries.forEach((entry) => syncSpan(entry.target)))
     targets.forEach((node) => observer.observe(node))
     return () => observer.disconnect()
-  }, [groupId, visible.length, groupLayout?.sizes])
+  }, [groupId, visible.length, groupLayout?.sizes, rowUnit, rowGap])
 
   /** 窄屏（≤760px）下显式列轨道数有限，4x2 等宽卡改用整行跨度，避免 span 4/8 撑出隐式列造成横向裁切 */
   const [isNarrowBoard, setIsNarrowBoard] = useState(() =>
@@ -498,6 +511,7 @@ export default function WidgetBoard({ onOpenSettings }) {
     visible.length ? '' : 'is-empty',
     slideDir ? `is-switch-${slideDir}` : '',
     dragKey ? 'is-sorting' : '',
+    iconStyle.showName ? '' : 'is-hide-icon-names',
   ]
     .filter(Boolean)
     .join(' ')
@@ -936,6 +950,7 @@ export default function WidgetBoard({ onOpenSettings }) {
         <FolderPanel
           folder={openFolder}
           iconRadius={iconRadius}
+          iconSize={iconSize}
           onClose={() => setOpenFolderId('')}
           onRename={(name) => {
             const nextName = applyFolderName(openFolder.id, name)
@@ -948,7 +963,7 @@ export default function WidgetBoard({ onOpenSettings }) {
 
   if (!visible.length) {
     return (
-      <div key={groupId} className={boardClass} onAnimationEnd={handleBoardAnimEnd} onWheel={handleBoardWheel}>
+      <div key={groupId} className={boardClass} style={boardStyle} onAnimationEnd={handleBoardAnimEnd} onWheel={handleBoardWheel}>
         <p>
           {activeGroup?.name ? `「${activeGroup.name}」` : ''}还没有小组件或图标，可先添加一个图标，或到「设置 → 小组件」重新开启。
         </p>
@@ -966,6 +981,7 @@ export default function WidgetBoard({ onOpenSettings }) {
       key={groupId}
       ref={boardRef}
       className={boardClass}
+      style={boardStyle}
       onAnimationEnd={handleBoardAnimEnd}
       onWheel={handleBoardWheel}
       onDragOver={handleBoardDragOver}
@@ -975,10 +991,10 @@ export default function WidgetBoard({ onOpenSettings }) {
       {visible.map((cell, index) => {
         const Component = cell.kind === 'widget' ? NODES[cell.key] : null
         const badge = cell.kind === 'widget' ? groupLayout?.icons?.[cell.key] : null
-        /** 面板图标格宽度对齐图标图形本身（高度 86 容纳 56px 图标 + 下方名称），顶部与相邻卡片对齐 */
+        /** 面板图标格宽度对齐图标图形本身，顶部与相邻卡片对齐 */
         const size = cell.kind === 'icon'
           ? { key: '', width: iconSize, height: cell.size.height, cols: cell.size.cols }
-          : resolveSize(cell, groupLayout?.sizes)
+          : resolveSize(cell, groupLayout?.sizes, iconSize, rowGap)
         const dragState = [
           enteredKeys?.has(cell.key) ? 'is-entered' : '',
           dragKey === cell.key ? 'is-dragging' : '',
@@ -1006,7 +1022,7 @@ export default function WidgetBoard({ onOpenSettings }) {
           : isNarrowBoard && cols >= 4
             ? '1 / -1'
             : `span ${cols}`
-        const gridRow = isWidget ? `span ${resolveCardRowSpan(cardHeight)}` : `span ${ROW_SPAN_UNIT}`
+        const gridRow = isWidget ? `span ${resolveCardRowSpan(cardHeight, rowUnit, rowGap)}` : `span ${rowUnit}`
         return (
           <div
             key={cell.key}
@@ -1019,7 +1035,7 @@ export default function WidgetBoard({ onOpenSettings }) {
               gridRow,
               height: isWidget
                 ? (typeof cardHeight === 'number' ? `${cardHeight}px` : 'auto')
-                : `${ROW_SPAN_UNIT * ROW_TRACK_HEIGHT}px`,
+                : `${rowUnit * ROW_TRACK_HEIGHT}px`,
             }}
             draggable
             onContextMenu={(event) => openContextMenu(event, cell)}
@@ -1044,7 +1060,7 @@ export default function WidgetBoard({ onOpenSettings }) {
                 tabIndex={0}
                 draggable={false}
                 aria-label={`打开文件夹「${cell.name}」`}
-                style={{ '--bm-size': `${iconSize}px`, '--bm-radius': iconRadius }}
+                style={{ '--bm-size': `${iconSize}px`, '--bm-radius': iconRadius, '--bm-opacity': iconStyle.opacity }}
                 onClick={(event) => handleFolderClick(event, cell)}
                 onDoubleClick={(event) => handleFolderDoubleClick(event, cell)}
                 onKeyDown={(event) => {
@@ -1099,7 +1115,7 @@ export default function WidgetBoard({ onOpenSettings }) {
                 target="_self"
                 rel="noreferrer"
                 draggable={false}
-                style={{ '--bm-size': `${iconSize}px`, '--bm-radius': iconRadius }}
+                style={{ '--bm-size': `${iconSize}px`, '--bm-radius': iconRadius, '--bm-opacity': iconStyle.opacity }}
               >
                 <BookmarkIcon key={iconSignature(cell.data.icon, cell.data.url)} item={cell.data} />
                 <span className="bm-name">{cell.data.name}</span>
@@ -1110,7 +1126,12 @@ export default function WidgetBoard({ onOpenSettings }) {
         )
       })}
 
-      <button type="button" className="widget-add-slot" onClick={() => openIconModal()}>
+      <button
+        type="button"
+        className="widget-add-slot"
+        style={{ gridRow: `span ${rowUnit}`, width: `${iconSize}px`, height: `${iconSize + rowGap}px` }}
+        onClick={() => openIconModal()}
+      >
         <PlusOutlined />
         <span>添加图标</span>
       </button>

@@ -15,11 +15,11 @@
   /* 网格瀑布流：基础列宽 = 图标大小 56px（1x1 组件与图标等大），dense 让后面的图标自动回填矮卡片下方的空隙；
      列距 30px，整体居中，保证 2x2 = 56×2 + 30 = 142px、4x2 = 314px 与图标单元严格对齐 */
   display: grid;
-  grid-template-columns: repeat(auto-fill, 56px);
+  grid-template-columns: repeat(auto-fill, var(--icon-size, 56px));
   justify-content: center;
   grid-auto-rows: 2px;
   grid-auto-flow: row dense;
-  column-gap: 30px;
+  column-gap: var(--icon-gap, 30px);
   /* 行间距由槽位 grid-row 跨度内含（卡片高 + 30px 标题/间距区，图标/1x1 迷你卡行距 86px），故这里 row-gap 为 0 */
   row-gap: 0;
   align-content: start;
@@ -351,10 +351,10 @@
 
 @media (max-width: 760px) {
   .widget-board {
-    /* 移动端列间距 16px、行间距仍由 grid-row 跨度预留，保持瀑布流紧凑回填；基础列宽仍为图标大小 56px */
-    column-gap: 16px;
+    /* 移动端列间距收紧到最多 16px、行间距仍由 grid-row 跨度预留，保持瀑布流紧凑回填 */
+    column-gap: min(var(--icon-gap, 16px), 16px);
     row-gap: 0;
-    grid-template-columns: repeat(auto-fill, 56px);
+    grid-template-columns: repeat(auto-fill, var(--icon-size, 56px));
     justify-content: center;
     padding: 0 16px 28px;
     margin-top: 26px;

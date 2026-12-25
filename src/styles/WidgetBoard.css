@@ -301,9 +301,11 @@
   transition: transform 0.2s ease, box-shadow 0.28s ease;
 }
 
-/* 图标槽宽度等于 --bm-size，禁止收缩且不留左右内边距，让看板 gap: 16px 直接成为视觉间距 */
+/* 图标槽宽度等于 --bm-size，禁止收缩且不留左右内边距，让看板 gap 直接成为视觉间距 */
 .board-icon-card .bm-icon {
   flex-shrink: 0;
+  opacity: var(--bm-opacity, 1);
+  transition: opacity 0.2s ease;
 }
 
 .board-icon-card:hover {
@@ -311,12 +313,17 @@
 }
 
 .board-icon-card .bm-name {
-  font-size: 12px;
-  color: var(--text-1);
+  font-size: var(--icon-name-size, 12px);
+  color: var(--icon-name-color, var(--text-1));
 }
 
 .board-icon-card:hover .bm-name {
-  color: var(--text-1);
+  color: var(--icon-name-color, var(--text-1));
+}
+
+/* 设置 → 图标：关闭「图标名称」后隐藏图标下方文字（文件夹重命名输入框不受影响） */
+.widget-board.is-hide-icon-names .board-icon-card .bm-name {
+  display: none;
 }
 
 .widget-slot.is-dragging .board-icon-card {
@@ -390,7 +397,8 @@
   width: var(--bm-size, 56px);
   height: var(--bm-size, 56px);
   padding: 9px;
-  border-radius: 17px;
+  border-radius: var(--bm-radius, 17px);
+  opacity: var(--bm-opacity, 1);
   background: linear-gradient(160deg, rgba(255, 255, 255, 0.64), rgba(255, 255, 255, 0.48));
   box-shadow: 0 8px 18px -12px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.35);
   backdrop-filter: blur(14px) saturate(1.25);
@@ -441,7 +449,7 @@ body[data-theme='light'] .board-folder-tile {
 /* 文件夹行内重命名输入框：居中浮在名称位置，比 56px 槽更宽，方便输入 */
 .folder-rename-input {
   position: absolute;
-  top: 58px;
+  top: calc(var(--bm-size, 56px) + 2px);
   left: 50%;
   z-index: 6;
   width: 112px;

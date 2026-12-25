@@ -281,7 +281,7 @@ body[data-theme='light'] {
   align-items: baseline;
   margin-top: 14px;
   font-family: var(--clock-font, inherit);
-  font-size: calc(clamp(58px, 8.3vw, 116px) * var(--clock-scale, 1));
+  font-size: min(var(--clock-size, 130px), 9vw);
   font-weight: 200;
   line-height: 1;
   letter-spacing: 0.01em;
@@ -1080,6 +1080,86 @@ body[data-theme='light'] {
   font-size: 13px;
 }
 
+/* 图标设置：形状预览卡 + 内联开关行 */
+.icon-shape-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.icon-shape-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.icon-shape-tile {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 118 / 74;
+  border-radius: 16px;
+  border: 2px solid var(--preview-border);
+  background: var(--sd-card);
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.icon-shape-option:hover .icon-shape-tile {
+  transform: translateY(-1px);
+}
+
+.icon-shape-option.is-active .icon-shape-tile {
+  border-color: var(--accent-strong);
+}
+
+.icon-shape-tile i {
+  display: block;
+  width: 34px;
+  height: 34px;
+  background: linear-gradient(150deg, #3a4252, #1d222c);
+  box-shadow: 0 6px 14px -8px rgba(0, 0, 0, 0.7);
+}
+
+.icon-shape-tile.is-default i {
+  border-radius: 9px;
+}
+
+.icon-shape-tile.is-circle i {
+  border-radius: 50%;
+}
+
+.setting-head-toggle,
+.setting-inline-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.setting-inline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--text-1);
+}
+
+.setting-inline-toggle small {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--text-3);
+}
+
+.setting-inline-toggle small.is-active {
+  color: var(--text-1);
+}
+
 .theme-colors {
   display: flex;
   flex-wrap: wrap;
@@ -1261,22 +1341,190 @@ body[data-theme='light'] {
   cursor: pointer;
 }
 
-.clock-color-reset {
-  height: 26px;
-  padding: 0 10px;
-  border-radius: 999px;
-  border: 1px solid var(--divider);
-  background: transparent;
-  color: var(--text-3);
-  font-family: inherit;
-  font-size: 11.5px;
-  cursor: pointer;
-  transition: color 0.2s ease, border-color 0.2s ease;
+/* 时间设置面板 */
+.clock-block {
+  gap: 14px;
 }
 
-.clock-color-reset:hover {
+.clock-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  font-weight: 500;
   color: var(--text-1);
-  border-color: var(--card-border-hover);
+}
+
+.clock-panel-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transition: opacity 0.2s ease;
+}
+
+.clock-panel-body.is-disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.clock-toggles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--chip-bg);
+}
+
+.clock-toggle {
+  height: 42px;
+  padding: 0 8px;
+  border-radius: 11px;
+  border: 1px solid var(--divider);
+  background: var(--sd-card);
+  color: var(--text-2);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+
+.clock-toggle:hover {
+  color: var(--text-1);
+  border-color: rgba(var(--accent-rgb), 0.45);
+}
+
+.clock-toggle.is-active {
+  border-color: var(--accent);
+  background: rgba(var(--accent-rgb), 0.1);
+  color: var(--accent);
+}
+
+.clock-toggle:active {
+  transform: scale(0.98);
+}
+
+.clock-divider {
+  height: 1px;
+  background: var(--divider);
+}
+
+.clock-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 34px;
+}
+
+.clock-row-label {
+  flex: none;
+  width: 32px;
+  font-size: 13px;
+  color: var(--text-1);
+}
+
+.clock-size-slider {
+  flex: 1;
+  min-width: 0;
+  margin: 4px 0;
+}
+
+.clock-row-value {
+  flex: none;
+  width: 48px;
+  font-size: 12px;
+  color: var(--text-2);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.clock-font-select {
+  flex: 1;
+  min-width: 0;
+}
+
+.clock-font-select .ant-select-selector {
+  height: 34px !important;
+  border-radius: 10px !important;
+}
+
+.clock-font-select .ant-select-selection-item {
+  line-height: 32px !important;
+}
+
+.clock-color-field {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.clock-colors {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.clock-color-dot,
+.clock-color-custom {
+  position: relative;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--divider);
+  border-radius: 50%;
+  background: var(--dot-color, #fff);
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.clock-color-dot:hover,
+.clock-color-custom:hover {
+  transform: scale(1.08);
+}
+
+.clock-color-dot.is-active,
+.clock-color-custom.is-active {
+  box-shadow: 0 0 0 2px var(--sd-card), 0 0 0 4px var(--accent);
+}
+
+.sd-dark .clock-color-default {
+  background: #f7f9fc;
+}
+
+.sd-light .clock-color-default {
+  background: #111827;
+}
+
+.clock-color-custom {
+  display: inline-grid;
+  place-items: center;
+  border: none;
+  background: transparent;
+}
+
+.clock-color-wheel {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: conic-gradient(from 210deg, #ff3b30, #ff9500, #ffcc00, #34c759, #00c7be, #007aff, #af52de, #ff2d55, #ff3b30);
+  -webkit-mask: radial-gradient(circle, transparent 0 30%, #000 32%);
+  mask: radial-gradient(circle, transparent 0 30%, #000 32%);
+}
+
+.clock-color-custom input[type='color'] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  opacity: 0;
+  cursor: pointer;
 }
 
 .image-source {
@@ -1553,12 +1801,6 @@ body[data-theme='light'] {
 }
 
 /* ============ 响应式 ============ */
-@media (max-width: 1180px) {
-  .clock {
-    font-size: calc(clamp(58px, 12vw, 104px) * var(--clock-scale, 1));
-  }
-}
-
 @media (max-width: 760px) {
   .topbar-actions {
     padding: 16px;
@@ -1577,7 +1819,7 @@ body[data-theme='light'] {
   }
 
   .clock {
-    font-size: calc(clamp(48px, 15vw, 76px) * var(--clock-scale, 1));
+    font-size: min(var(--clock-size, 130px), 17vw);
   }
 
   .clock-sub {
