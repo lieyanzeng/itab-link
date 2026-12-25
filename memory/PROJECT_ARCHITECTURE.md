@@ -1,8 +1,8 @@
 # itab-newtab（iTab · 小组件式新标签页）项目架构记忆
 
-> 生成时间：2026-12-23 11:07 | 上次校验：2026-12-24 18:10 | 扫描工具：project_scan.py
+> 生成时间：2026-12-23 11:07 | 上次校验：2026-12-25 18:05 | 扫描工具：project_scan.py
 > 项目根目录：`D:\project\person\itab-link`
-> 状态：已校验（含 1 项 ⚠️ 推断，见 9.2；基线 HEAD `50d3c55`；`npm run build` 于 2026-12-24 实测通过：3108 modules，CSS 194.83kB / gzip 33.59kB，JS 1,280.59kB / gzip 415.59kB）
+> 状态：已校验（含 1 项 ⚠️ 推断，见 9.2；基线 HEAD `6190cd1`；`npm run build` 于 2026-12-25 实测通过：主 chunk 592.07kB / gzip 204.44kB，react-vendor 独立 142.43kB / gzip 45.67kB，SettingsDrawer 63.51kB / WallpaperLibrary 17.19kB / AddIconDialog 25.99kB / CountdownSettingsModal 80.83kB 等拆为懒加载块；主 chunk 仍有 >500kB 警告）
 > 路径说明：本文件为项目长期架构记忆的权威入口 `D:\project\person\itab-link\memory\PROJECT_ARCHITECTURE.md`；2026-12-22 历史版归档于同目录 `PROJECT_ARCHITECTURE_2026-12-22.md`，`.workbuddy/memory/PROJECT_ARCHITECTURE.md` 仅保留指向本文件的指针。
 
 ---
@@ -16,7 +16,7 @@ cd D:\project\person\itab-link
 npm install
 npm run dev       # http://localhost:5179（server.host=0.0.0.0、port=5179、strictPort=true，不自动开浏览器）
 npm run dev:5178  # 备用端口：http://localhost:5178（vite --port 5178，CLI 覆盖 config 的 port）
-npm run build     # 产物在 dist/ — 2026-12-24 实测通过（vite 5.4.21，3108 modules；CSS 194.83kB / gzip 33.59kB，JS 1,280.59kB / gzip 415.59kB；Vite 有 >500kB 警告）
+npm run build     # 产物在 dist/ — 2026-12-25 实测通过（vite 5.4.21；主 chunk 592.07kB / gzip 204.44kB，react-vendor 142.43kB / gzip 45.67kB；主 chunk 仍有 >500kB 警告）
 npm run build:ext # Chrome 扩展打包：vite build → 校验 dist → release/itab-newtab-chrome-v1.0.0.zip（--skip-build 可跳过构建）
 npm run preview   # http://localhost:4173
 ```
@@ -26,11 +26,11 @@ npm run preview   # http://localhost:4173
 | 文件 | 作用 |
 | --- | --- |
 | `src/main.jsx`（15 行） | 挂载 ReactDOM、引入 antd reset + `global.css` + `widgets.css`、包 `ConfigProvider` |
-| `src/App.jsx`（134 行） | 页面骨架、antd `ConfigProvider` 主题/主题色/中文 locale、跟随系统深浅色、设置抽屉开关、`body.dataset.theme`、极简模式、壁纸库弹窗、必应每日自动更新（`bingAttemptRef` 防 StrictMode 重复请求） |
-| `src/store/ConfigContext.jsx`（196 行） | 全局唯一配置 Context：读/写 localStorage、`prepareConfig` 多阶段迁移链、`update` / `patchConfig` / `replaceConfig` / `resetConfig` |
+| `src/App.jsx`（151 行） | 页面骨架、antd `ConfigProvider` 主题/主题色/中文 locale、跟随系统深浅色、设置抽屉开关（`React.lazy` + `useLazyMounted`）、`body.dataset.theme`、极简模式、壁纸库弹窗（懒加载）、必应每日自动更新（`bingAttemptRef` 防 StrictMode 重复请求）、首屏后移除 `#app-boot` 占位 |
+| `src/store/ConfigContext.jsx`（249 行） | 全局唯一配置 Context：读/写 localStorage、`prepareConfig` 多阶段迁移链（时钟字号 px 换算）、`update` / `patchConfig` / `replaceConfig` / `resetConfig` |
 | `src/config/widgets.js`（97 行） | 小组件注册表 `WIDGETS`、5 种尺寸预设 `WIDGET_SIZES`、旧尺寸别名 `LEGACY_SIZE_ALIASES` / `LEGACY_TO_ICON_SIZE`、`normalizeWidgetSizeKey` |
-| `src/components/WidgetBoard.jsx`（912 行） | 56px 网格瀑布流看板：FLIP 拖拽换位、右键 5 尺寸菜单、滚轮切组、`NODES` 挂载、组件 CSS 按需导入 |
-| `src/components/GroupBar.jsx`（336 行） | 分组栏：切换/增删改分组、底部齿轮打开 `GroupSidebarSettings` |
+| `src/components/WidgetBoard.jsx`（1228 行） | 56px 网格瀑布流看板：FLIP 拖拽换位、右键 5 尺寸菜单、滚轮切组、`NODES` 挂载、组件 CSS 按需导入、`iconStyle` 外观变量注入、`AddIconDialog`/`FolderPanel`/`WidgetIconEditor` 懒加载 |
+| `src/components/SettingsDrawer.jsx`（1427 行） | 设置抽屉：自定义侧边导航（`.sd-shell`/`.sd-nav`，8 个标签页：外观/图标/时间/搜索栏/小组件/侧边栏/同步/关于），antd `Tabs` 已移除；`AboutSection` 懒加载 |
 | `src/components/widgets/WeatherWidget.jsx`（463 行） | 天气小组件：多城市列表、按 `visual` 档位裁剪、自动定位、详情弹窗宿主 |
 
 **修改代码前必读**
@@ -52,15 +52,16 @@ npm run preview   # http://localhost:4173
 
 **一句话定位**：纯前端「新标签页 / 起始页」应用（可打包为 Chrome MV3 新标签页扩展），面向中文用户提供搜索直达（内置 7 个引擎 + 自定义搜索引擎）、多分组小组件看板（天气、热搜榜、下班倒计时、旧历、图标 Dock、网页收藏、日历、备忘录、快捷操作、世界时钟共 10 个小组件，5 种图标单元尺寸）、面板图标卡片（含拖拽合并的文件夹）、壁纸库（必应历史 / Wallhaven / Deepin / 纯 CSS 动态壁纸 / 本地上传）；无后端、无路由、无登录，全部用户数据存在浏览器 localStorage，支持深浅色 / 跟随系统 / 主题色、JSON 导出导入、`ITAB1-` 同步码与 WebDAV 备份。
 
-**项目类型**：Node / Web Frontend（React SPA，Vite 构建）+ Chrome Extension MV3。扫描 92 文件：JavaScript 57 个 / 13335 行、CSS 24 个 / 13232 行、Markdown 5、JSON 4、HTML 1 / 17 行；`src/` 77 个文件（33 `.jsx` + 19 `.js` + 24 `.css`），另有 `scripts/` 2 个 `.mjs`、`public/background.js`、`vite.config.js`。
+**项目类型**：Node / Web Frontend（React SPA，Vite 构建）+ Chrome Extension MV3。扫描 101 文件：JavaScript 65 个 / 14308 行、CSS 25 个 / 13930 行、Markdown 5、JSON 4、HTML 1 / 96 行；`src/` 86 个文件，另有 `scripts/` 2 个 `.mjs`、`public/background.js`、`vite.config.js`、`index.html`（含 `#app-boot` 首屏占位骨架）。
 
 **显著特点**
 
 | 特点 | 对后续开发的含义 |
 | --- | --- |
-| `monolith-single-file`：`src/styles/CountdownWidget.css` 1580 行、`AddIconDialog.css` 1138 行、`WeatherDetailModal.css` 971 行、`MemoWidget.css` 940 行 | 原 `widgets.css` 7490 行已按组件拆分；超大 CSS 仍集中在复杂组件，改动须在对应组件 CSS 内定点追加，不要全局重排或格式化 |
-| CSS 按组件拆分 + `@` 别名按需导入（21 个 CSS 文件；`src/main.jsx:4-5`、`vite.config.js:9-13`、19 处组件 `import '@/styles/Xxx.css'`） | 新增/修改组件样式优先改同名 `src/styles/<组件名>.css`；全局设计变量与公共卡片/动画仍放 `global.css` / `widgets.css`；不要恢复向 `widgets.css` 堆积组件样式；组件 CSS 导入放所有 JS import 末尾 |
-| 56px 图标单元网格瀑布流 + 5 种尺寸 + FLIP 拖拽（`config/widgets.js:7-37`、`WidgetBoard.jsx:73-88`、`:313-358`、`:478-573`、`:761-785`） | 1x1 = 56×56 与图标等大；`grid-auto-flow: row dense`、`grid-auto-rows: 2px`、行跨度按 `ROW_SPAN_UNIT = (56+30)/2 = 43` 对齐；换位走 `previewOrder` + Web Animations API FLIP，不直接改 DOM 顺序；改间距/图标尺寸需同步 `CELL_GAP`/`ROW_GAP`/`BOOKMARK_ICON_SIZE`/`ROW_SPAN_UNIT`/`widgets.css` |
+| `monolith-single-file`：`src/styles/global.css` 1917 行、`CountdownWidget.css` 1580 行、`AddIconDialog.css` 1138 行、`WeatherDetailModal.css` 971 行、`MemoWidget.css` 940 行 | 原 `widgets.css` 7490 行已按组件拆分；超大 CSS 仍集中在复杂组件，改动须在对应组件 CSS 内定点追加，不要全局重排或格式化 |
+| 首屏代码分割（2026-12-25 `6190cd1`）：`React.lazy` + `Suspense` + `useLazyMounted`（`utils/lazy.js` 首次激活后保持挂载，关闭不丢内部状态）懒加载 SettingsDrawer / WallpaperLibrary（App）、AddIconDialog / FolderPanel / WidgetIconEditor（WidgetBoard）、GroupFormModal / GroupSidebarSettings（GroupBar）、CountdownSettingsModal（CountdownWidget）；`manualChunks` 拆出 react-vendor；`index.html` 的 `#app-boot` 纯 CSS 占位骨架在 React 首次提交后移除 | 首屏 JS 从 1,280.59kB 降至主 chunk 592.07kB（gzip 204.44kB）；新增重型弹窗/面板一律走 `lazy(() => import(...))` + `useLazyMounted(open)`，不要回退为静态 import；`useLazyMounted` 返回值控制渲染（`{mounted && <Suspense>...}`），`Suspense fallback={null}` |
+| CSS 按组件拆分 + `@` 别名按需导入（25 个 CSS 文件 = 2 全局 + 23 组件级；`src/main.jsx:4-5`、`vite.config.js:9-13`、23 处组件 `import '@/styles/Xxx.css'`） | 新增/修改组件样式优先改同名 `src/styles/<组件名>.css`；全局设计变量与公共卡片/动画仍放 `global.css` / `widgets.css`；不要恢复向 `widgets.css` 堆积组件样式；组件 CSS 导入放所有 JS import 末尾 |
+| 56px 图标单元网格瀑布流 + 5 种尺寸 + FLIP 拖拽（`config/widgets.js:7-37`、`WidgetBoard.jsx:81-88`、`:98-102`、`:134-176`、`:553-740`） | 默认 1x1 = 56×56 与图标等大；`grid-auto-flow: row dense`、`grid-auto-rows: 2px`；**行跨度单位已动态化**：`rowUnit = (iconSize + rowGap) / 2`，`iconSize`/`rowGap` 取自 `resolveIconStyle(config.iconStyle)`（`gapSync` 关时纵向沿用 `ROW_GAP=30`），改图标外观会同步改变网格几何；换位走 `previewOrder` + Web Animations API FLIP，不直接改 DOM 顺序；改间距/图标尺寸需同步 `ROW_GAP`/`BOOKMARK_ICON_SIZE`/`widgets.css` 与 `resolveIconStyle` |
 | `CONFIG_VERSION = 3` + 多阶段一次性迁移（`config/defaults.js:4`、`ConfigContext.jsx:45-136`） | 配置读取与导入共用 `prepareConfig`：旧顶层分组迁移 → 旧 150px 尺寸换算 → 天气 2x2 升级 → 尺寸 key 收敛 → 清理旧字段 → 记住分组；新增迁移必须配 `meta.*` 标记防止重复执行，且注意执行顺序（先按旧语义升级再换算尺寸） |
 | `no-tests-detected`：无测试文件与测试框架 | 任何改动依赖手动回归（主题/主题色/跟随系统、分组增删与滚轮切组、5 种尺寸与拖拽 FLIP、图标编辑、备忘录自动保存、导入导出、断网天气、扩展打包），必须运行 `npm run build`；不要声称跑过测试 |
 | `no-ci`：无 CI/CD 配置 | 校验只能在本地执行（第 8 章命令），提交前自行确认构建通过 |
@@ -133,15 +134,15 @@ npm run preview   # http://localhost:4173
 | 模块 | 职责 | 关键文件 | 对外接口 | 依赖方向 |
 | --- | --- | --- | --- | --- |
 | 入口装配 | 挂载、主题/主题色/跟随系统接线、页面骨架、设置抽屉状态、极简模式 | `src/main.jsx`（15）、`src/App.jsx`（94） | 默认导出 `App` | 依赖 store、utils/theme、全部顶层组件（含 GroupBar）；被 main 挂载 |
-| 全局状态 `store` | 唯一配置 Context：加载 + 6 段旧配置迁移（分组/图标单元/天气尺寸/旧字段/示例备忘录/记住分组）+ 递归合并 + 自动持久化 + 错误态 | `src/store/ConfigContext.jsx`（196） | `ConfigProvider`、`useConfig()` → `{ config, update, patchConfig, replaceConfig, resetConfig, storageError }` | 依赖 `config/defaults.js`、`config/widgets.js`（`LEGACY_TO_ICON_SIZE`）、`utils/groups.js`；被 17 个文件消费 |
-| 配置与注册表 `config` | 5 种尺寸预设/56px 图标单元常量/旧尺寸别名与换算、配置 schema 与静态常量、图标编辑常量、推荐站点目录、分组侧边栏默认值与规整、热搜平台目录与离线快照、壁纸扩展数据（动态壁纸 CSS / Deepin 清单） | `src/config/widgets.js`（97）、`src/config/defaults.js`（224）、`src/config/icons.js`（16）、`src/config/sites.js`（131）、`src/config/hotCatalog.js`（361）、`src/config/wallpapers.js`（66） | `CELL_SIZE`、`ROW_HEIGHT`、`ROW_GAP`、`WIDGETS`（含 category/emoji/hue）、`WIDGET_CATEGORIES`、`WIDGET_SIZES`、`WIDGET_SIZE_KEYS`、`LEGACY_SIZE_ALIASES`、`LEGACY_TO_ICON_SIZE`、`normalizeWidgetSizeKey`、`STORAGE_KEY`、`CONFIG_VERSION`、`createDefaultConfig()`、`SEARCH_ENGINES`、`HOT_WORDS`、`WALLPAPERS`、`SOLID_COLORS`、`THEME_COLORS`、`DEFAULT_THEME_COLOR`、`CLOCK_FONTS`、`CLOCK_COLORS`、`BOOKMARK_ICON_SIZE`（固定 56）、`BOOKMARK_SHAPE_RADIUS`、`resolveBookmarkRadius`、`GROUP_SIDEBAR_DEFAULTS`、`GROUP_SIDEBAR_WIDTH`、`GROUP_SIDEBAR_OPACITY`、`resolveGroupSidebar`、`ICON_MODES`、`EMOJI_PRESETS`、`ICON_COLORS`、`SITE_CATEGORIES`、`SITE_DIRECTORY`、`HOT_API_BASE`、`HOT_ICON_BASE`、`hotIconUrl`、`HOT_DEFAULT_SUBSCRIPTIONS`、`HOT_LEGACY_ALIASES`、`HOT_CATEGORY_ORDER`、`HOT_CATALOG_FALLBACK`、`HOT_SAMPLE_ITEMS`、`DYNAMIC_WALLPAPERS`、`DEEPIN_WALLPAPERS` 等 | 纯数据/纯函数；`defaults.js` → `utils/groups.js`（createGroup）；被 store / 组件 / 工具读取 |
-| 面板编排 | 56px 网格瀑布流 = 当前分组的小组件 + 面板图标卡片；FLIP 拖拽换位、右键 5 尺寸菜单、滚轮切组、滑动切换动画、`NODES` 挂载 | `src/components/WidgetBoard.jsx`（912）、`src/components/GroupBar.jsx`（336）、`src/components/Widget.jsx`（23） | 默认导出 `WidgetBoard({ onOpenSettings })`、`GroupBar()`、`Widget({ className, title, extra, children, delay, style, onClick, size })` | 依赖 store、config、utils/widgetSize、utils/groups、10 个 widget、AddIconDialog、BookmarkIcon；被 App 渲染 |
-| 业务小组件 `components/widgets` | 10 个小组件各自的内容渲染、配置弹窗、`xxxPlan(size)` 按 `visual` 裁剪；天气组件含多城市列表管理与详情弹窗宿主 | `WeatherWidget`（463）、`HotListWidget`（80）、`CountdownWidget`（694）、`AlmanacWidget`（50）、`DockWidget`（156）、`BookmarksWidget`（273）、`CalendarWidget`（119）、`MemoWidget`（490）、`QuickActionsWidget`（121）、`WorldClockWidget`（79） | 各自默认导出组件，props `{ delay, size }`（部分接收 `onOpenSettings`） | 依赖 Widget、store、config、services、utils（Dock→groups）；被 WidgetBoard 的 NODES 渲染 |
-| 设置抽屉 | 5 个标签页：外观（wallpaper：深浅色/跟随系统/主题色/壁纸/收藏图标形状/页脚，**图标大小滑杆已移除**）/ 时间（clock）/ 搜索（search：默认引擎 + 自定义引擎管理 + 历史）/ 小组件（widgets：当前分组显隐 + 工作时段）/ 同步（data，含 WebDAV） | `src/components/SettingsDrawer.jsx`（1069） | 默认导出 `SettingsDrawer({ open, tab, onTabChange, onClose })` | 依赖 store、config、utils/sync、utils/image、utils/theme、utils/groups、utils/searchEngines、antd；被 App 渲染 |
-| 共享 UI 组件 | 添加图标中心、图标编辑、日期详情、天气详情弹窗（多城市管理）、天气图标、分组侧边栏配置、图标渲染、时钟搜索、顶栏（右上角悬浮 + 自动隐藏）、背景、主题切换按钮、壁纸库、热搜榜弹窗（订阅拖拽）、文件夹面板、热搜平台图标 | `AddIconDialog.jsx`（796）、`IconFormDialog.jsx`（221）、`DateDetailModal.jsx`（166）、`WeatherDetailModal.jsx`（659）、`WeatherIcon.jsx`（152）、`Hero.jsx`（59）、`TopBar.jsx`（72）、`BookmarkIcon.jsx`（55）、`Background.jsx`（45）、`IconColorsRow.jsx`（34）、`ThemeSwitch.jsx`（37）、`GroupSidebarSettings.jsx`（107）、`SearchBar.jsx`（174）、`WallpaperLibrary.jsx`（706）、`HotListModal.jsx`（660）、`FolderPanel.jsx`（123）、`HotPlatformIcon.jsx`（106） | 默认导出组件；`BookmarkIcon` 另导出 `EMPTY_ICON`、`iconSignature` | 依赖 store、config、services（日期/天气/热搜/壁纸）、utils、图标常量；被 App / WidgetBoard / widgets 复用 |
+| 全局状态 `store` | 唯一配置 Context：加载 + 9 段旧配置迁移（时钟字号 px / 分组 / 图标单元 / 天气尺寸 / 旧字段 / 示例备忘录 / 记住分组 / 热搜订阅 / 壁纸规整）+ 递归合并 + 自动持久化 + 错误态 | `src/store/ConfigContext.jsx`（249） | `ConfigProvider`、`useConfig()` → `{ config, update, patchConfig, replaceConfig, resetConfig, storageError }` | 依赖 `config/defaults.js`、`config/widgets.js`（`LEGACY_TO_ICON_SIZE`）、`utils/groups.js`；被 17 个文件消费 |
+| 配置与注册表 `config` | 5 种尺寸预设/56px 图标单元常量/旧尺寸别名与换算、配置 schema 与静态常量、图标编辑常量、推荐站点目录、分组侧边栏默认值与规整、热搜平台目录与离线快照、壁纸扩展数据（动态壁纸 CSS / Deepin 清单）、**面板图标外观（`ICON_STYLE_DEFAULTS` / `ICON_STYLE_RANGES` / `ICON_NAME_COLORS` / `resolveIconStyle`）与搜索栏外观（`SEARCH_BAR_DEFAULTS` / `SEARCH_BAR_HEIGHT` / `SEARCH_BAR_RADIUS` / `SEARCH_BAR_OPACITY` / `resolveSearchBar`）与时钟字号（`CLOCK_SIZE`）** | `src/config/widgets.js`（97）、`src/config/defaults.js`（339）、`src/config/icons.js`（16）、`src/config/sites.js`（131）、`src/config/hotCatalog.js`（361）、`src/config/wallpapers.js`（66） | `CELL_SIZE`、`ROW_HEIGHT`、`ROW_GAP`、`WIDGETS`（含 category/emoji/hue）、`WIDGET_CATEGORIES`、`WIDGET_SIZES`、`WIDGET_SIZE_KEYS`、`LEGACY_SIZE_ALIASES`、`LEGACY_TO_ICON_SIZE`、`normalizeWidgetSizeKey`、`STORAGE_KEY`、`CONFIG_VERSION`、`createDefaultConfig()`（含 `iconStyle`、`search.showBar/barHeight/barRadius/barOpacity/showHistory`、`clock.show`、`meta.clockSizePx`）、`ICON_STYLE_DEFAULTS`、`ICON_STYLE_RANGES`、`ICON_NAME_COLORS`、`resolveIconStyle`、`SEARCH_BAR_DEFAULTS`、`SEARCH_BAR_HEIGHT`、`SEARCH_BAR_RADIUS`、`SEARCH_BAR_OPACITY`、`resolveSearchBar`、`CLOCK_SIZE`、`SEARCH_ENGINES`、`HOT_WORDS`、`WALLPAPERS`、`SOLID_COLORS`、`THEME_COLORS`、`DEFAULT_THEME_COLOR`、`CLOCK_FONTS`（新增 harmony）、`CLOCK_COLORS`、`BOOKMARK_ICON_SIZE`（固定 56）、`BOOKMARK_SHAPE_RADIUS`、`resolveBookmarkRadius`、`GROUP_SIDEBAR_DEFAULTS`、`GROUP_SIDEBAR_WIDTH`、`GROUP_SIDEBAR_OPACITY`、`resolveGroupSidebar`、`ICON_MODES`、`EMOJI_PRESETS`、`ICON_COLORS`、`SITE_CATEGORIES`、`SITE_DIRECTORY`、`HOT_API_BASE`、`HOT_ICON_BASE`、`hotIconUrl`、`HOT_DEFAULT_SUBSCRIPTIONS`、`HOT_LEGACY_ALIASES`、`HOT_CATEGORY_ORDER`、`HOT_CATALOG_FALLBACK`、`HOT_SAMPLE_ITEMS`、`DYNAMIC_WALLPAPERS`、`DEEPIN_WALLPAPERS` 等 | 纯数据/纯函数；`defaults.js` → `utils/groups.js`（createGroup）；被 store / 组件 / 工具读取 |
+| 面板编排 | 56px 网格瀑布流 = 当前分组的小组件 + 面板图标卡片；FLIP 拖拽换位、右键 5 尺寸菜单、滚轮切组、滑动切换动画、`NODES` 挂载、`iconStyle` 外观变量注入、AddIconDialog/FolderPanel/WidgetIconEditor 懒加载 | `src/components/WidgetBoard.jsx`（1228）、`src/components/GroupBar.jsx`（298）、`src/components/Widget.jsx`（23） | 默认导出 `WidgetBoard({ onOpenSettings })`、`GroupBar()`、`Widget({ className, title, extra, children, delay, style, onClick, size })` | 依赖 store、config、utils/widgetSize、utils/groups、10 个 widget、AddIconDialog、BookmarkIcon；被 App 渲染 |
+| 业务小组件 `components/widgets` | 10 个小组件各自的内容渲染、配置弹窗、`xxxPlan(size)` 按 `visual` 裁剪；天气组件含多城市列表管理与详情弹窗宿主；**倒计时组件已拆分：渲染壳 `CountdownWidget.jsx`（63 行，纯渲染 + 1s 定时器）+ 共享逻辑 `countdownShared.jsx`（268 行：常量、`readSettings`/`computeModel`/`buildCardStyle`/`CountdownContent` 纯函数）+ 配置弹窗 `CountdownSettingsModal.jsx`（415 行，懒加载）** | `WeatherWidget`（463）、`HotListWidget`（80）、`CountdownWidget`（63）、`countdownShared.jsx`（268）、`CountdownSettingsModal.jsx`（415）、`AlmanacWidget`（50）、`DockWidget`（156）、`BookmarksWidget`（273）、`CalendarWidget`（119）、`MemoWidget`（490）、`QuickActionsWidget`（121）、`WorldClockWidget`（79） | 各自默认导出组件，props `{ delay, size }`（部分接收 `onOpenSettings`） | 依赖 Widget、store、config、services、utils（Dock→groups）；被 WidgetBoard 的 NODES 渲染 |
+| 设置抽屉 | 8 个标签页（自定义侧边导航 `.sd-shell`/`.sd-side`/`.sd-nav`，antd `Tabs` 已移除，`closable={false}`、宽 `min(580px, 100vw)`）：外观（深浅色/跟随系统/主题色/壁纸/收藏图标形状/页脚）/ **图标**（形状/大小/圆角/不透明度/间距/名称/最大宽度 + 重置图标布局）/ 时间（显示开关 + 大小/字体/颜色）/ **搜索栏**（外观 showBar/barHeight/barRadius/barOpacity + 默认引擎 + 自定义引擎管理 + 历史开关 showHistory）/ 小组件（当前分组显隐 + 工作时段）/ 侧边栏 / 同步（含 WebDAV）/ 关于（`AboutSection`，版本读 `package.json`） | `src/components/SettingsDrawer.jsx`（1427）、`src/components/AboutSection.jsx`（250） | 默认导出 `SettingsDrawer({ open, tab, onTabChange, onClose, onOpenWallpaperLibrary })` | 依赖 store、config、utils/sync、utils/image、utils/theme、utils/groups、utils/searchEngines、antd；被 App 渲染（`React.lazy` 懒加载） |
+| 共享 UI 组件 | 添加图标中心、图标编辑、日期详情、天气详情弹窗（多城市管理）、天气图标、分组侧边栏配置、图标渲染、时钟搜索、顶栏（右上角悬浮 + 自动隐藏）、背景、主题切换按钮、壁纸库、热搜榜弹窗（订阅拖拽）、文件夹面板、热搜平台图标、**分组表单弹窗 `GroupFormModal`（从 GroupBar 拆出，懒加载）**、**小组件角标图标编辑 `WidgetIconEditor`（懒加载，固定浅色主题）**、**关于面板 `AboutSection`（懒加载）** | `AddIconDialog.jsx`（796）、`IconFormDialog.jsx`（221）、`DateDetailModal.jsx`（166）、`WeatherDetailModal.jsx`（659）、`WeatherIcon.jsx`（152）、`Hero.jsx`（64）、`TopBar.jsx`（72）、`BookmarkIcon.jsx`（55）、`Background.jsx`（45）、`IconColorsRow.jsx`（34）、`ThemeSwitch.jsx`（37）、`GroupSidebarSettings.jsx`（107）、`SearchBar.jsx`（184）、`WallpaperLibrary.jsx`（706）、`HotListModal.jsx`（660）、`FolderPanel.jsx`（123）、`HotPlatformIcon.jsx`（106）、`GroupFormModal.jsx`（77）、`WidgetIconEditor.jsx`（69）、`AboutSection.jsx`（250） | 默认导出组件；`BookmarkIcon` 另导出 `EMPTY_ICON`、`iconSignature` | 依赖 store、config、services（日期/天气/热搜/壁纸）、utils、图标常量；被 App / WidgetBoard / widgets 复用 |
 | 服务层 `services` | 天气请求与降级（geocoding/定位/摘要/预报/AQI）；节气/农历/黄历/周次纯计算与缓存；热搜榜实时接口（目录+榜单双端点、内存+localStorage 双缓存、inflight 去重、stale/离线兜底、后台预取）；壁纸库远程源（必应/Wallhaven/Deepin，6h 缓存与 stale 降级） | `src/services/weather.js`（445）、`src/services/almanac.js`（462）、`src/services/hotList.js`（267）、`src/services/wallpapers.js`（191） | 天气：`loadWeather`、`fetchLiveWeather`、`loadWeatherSummary`、`fetchWeatherSummary`、`locateCity`、`searchPlaces`、`mockWeather`；历法：`solarTerms`、`nextSolarTerm`、`solarTermOfDay`、`dayOfYear`、`yearWeek`、`isoWeek`、`lunarParts`、`festivalsOf`、`dayLabel`、`dayAlmanac`；热搜：`getCatalogSync`、`loadCatalog`、`getHotSnapshot`、`loadHotList`、`prefetchHotLists`、`normalizeSubscriptions`、`formatHotValue`；壁纸：`formatBingDate`、`fetchBingWallpapers`、`fetchBingToday`、`fetchWallhavenWallpapers`、`bingThumb`、`bingUhd` | `hotList.js` → `config/hotCatalog.js`；`wallpapers.js` 零 import；`weather.js`/`almanac.js` 零 import；被 Weather/Almanac/HotList/WallpaperLibrary/App 使用 |
-| 工具层 `utils` | 导入导出/同步码/WebDAV、分组数据规整、面板图标文件夹（拖拽合并/重命名/解散）、主题色/跟随系统、自定义搜索引擎、尺寸解析、格式化/URL 判定、图片压缩/壁纸 URL 解析、跨组件事件总线 | `src/utils/sync.js`（214）、`groups.js`（137）、`folders.js`（124）、`theme.js`（95）、`searchEngines.js`（90）、`widgetSize.js`（50）、`format.js`（62）、`image.js`（62）、`events.js`（15） | `sync`：`buildExportPayload`、`downloadConfig`、`readConfigFile`、`makeSyncCode`、`parseSyncCode`、`copyText`、`backupToWebdav`、`restoreFromWebdav`、`probeWebdav`、`storageUsage`；`groups`：`GROUP_ICON_PRESETS`、`createWidgetsMap`、`createLayout`、`createGroupId`、`createGroup`、`migrateLegacyGroups`、`normalizeGroups`、`getActiveGroup`、`patchGroup`；`folders`：`DEFAULT_FOLDER_NAME`、`FOLDER_NAME_MAX`、`createIconId`、`isFolder`、`normalizeBoardIcons`、`boardHasSiteUrl`、`mergeBoardIcons`、`renameFolderInIcons`、`ungroupFolderInIcons`；`theme`：`useSystemDark`、`resolveIsDark`、`normalizeThemeColor`、`buildAccentPalette`、`applyAccentPalette`；`searchEngines`：`ENGINE_COLORS`、`normalizeEngineUrl`、`isBuiltinEngine`、`createEngineKey`、`sanitizeEngine`、`normalizeCustomEngines`、`getAllEngines`、`resolveEngine`、`buildSearchUrl`、`validateEngineDraft`；`widgetSize`：`resolveWidgetSize`、`SIZE_TIERS`；`format`：`pad`、`WEEK_TEXT`、`WEEK_SHORT`、`lunarText`、`faviconUrl`、`siteLetter`、`hueOf`、`letterGradient`、`looksLikeUrl`、`normalizeUrl`；`image`：`resolveWallpaperImageUrl`、`readImageAsDataUrl`；`events`：`emit`、`on` | `groups`/`widgetSize`/`folders` → widgets；`theme`/`searchEngines`/`sync` → defaults；其余零依赖 |
-| 样式层 `styles` | 2 个全局文件（`global.css` 设计变量/主题作用域/页面骨架/极简模式/抽屉与响应式 1415 行；`widgets.css` 公共卡片/56px 网格瀑布流/FLIP 状态/通用尺寸档位 465 行）+ 22 个组件级 CSS（由组件按需 import） | `global.css`（1415）、`widgets.css`（465）、`WidgetBoard.css`、`GroupBar.css`、`GroupSidebarSettings.css`、`AddIconDialog.css`（1138）、`IconFormDialog.css`、`BookmarkIcon.css`、`ThemeSwitch.css`、`DateDetailModal.css`、`WeatherDetailModal.css`（971）、`WeatherWidget.css`、`HotListWidget.css`、`CountdownWidget.css`（1580）、`AlmanacWidget.css`、`DockWidget.css`、`BookmarksWidget.css`、`CalendarWidget.css`、`MemoWidget.css`（940）、`QuickActionsWidget.css`、`WorldClockWidget.css`、`WallpaperLibrary.css`（1033）、`HotListModal.css`（1133）、`FolderPanel.css`（246） | CSS 变量 `--text-1/2/3`、`--card-bg*`、`--card-border*`、`--chip-bg*`、`--divider`、`--panel-bg`、`--accent/-strong/-soft/-rgb`（JS 动态写入）、`--radius-card`；类 `widget-slot`、`widget-*`、`is-*`、`board-group-*`、`memo-*`、`ad-*`、`wcm-*`、`wi-*`、`wd-*`、`bm-*`、`topbar-*`、`hlm-*`、`wpl-*`、`folder-*` | `main.jsx:4-5` 全局引两份；22 个组件各自 `import '@/styles/Xxx.css'`；不依赖 JS 逻辑 |
+| 工具层 `utils` | 导入导出/同步码/WebDAV、分组数据规整、面板图标文件夹（拖拽合并/重命名/解散）、主题色/跟随系统、自定义搜索引擎、尺寸解析、格式化/URL 判定、图片压缩/壁纸 URL 解析、跨组件事件总线、**懒加载挂载保持 `useLazyMounted`** | `src/utils/sync.js`（214）、`groups.js`（137）、`folders.js`（124）、`theme.js`（95）、`searchEngines.js`（90）、`widgetSize.js`（50）、`format.js`（62）、`image.js`（62）、`events.js`（15）、`lazy.js`（10） | `sync`：`buildExportPayload`、`downloadConfig`、`readConfigFile`、`makeSyncCode`、`parseSyncCode`、`copyText`、`backupToWebdav`、`restoreFromWebdav`、`probeWebdav`、`storageUsage`；`groups`：`GROUP_ICON_PRESETS`、`createWidgetsMap`、`createLayout`、`createGroupId`、`createGroup`、`migrateLegacyGroups`、`normalizeGroups`、`getActiveGroup`、`patchGroup`；`folders`：`DEFAULT_FOLDER_NAME`、`FOLDER_NAME_MAX`、`createIconId`、`isFolder`、`normalizeBoardIcons`、`boardHasSiteUrl`、`mergeBoardIcons`、`renameFolderInIcons`、`ungroupFolderInIcons`；`theme`：`useSystemDark`、`resolveIsDark`、`normalizeThemeColor`、`buildAccentPalette`、`applyAccentPalette`；`searchEngines`：`ENGINE_COLORS`、`normalizeEngineUrl`、`isBuiltinEngine`、`createEngineKey`、`sanitizeEngine`、`normalizeCustomEngines`、`getAllEngines`、`resolveEngine`、`buildSearchUrl`、`validateEngineDraft`；`widgetSize`：`resolveWidgetSize`、`SIZE_TIERS`；`format`：`pad`、`WEEK_TEXT`、`WEEK_SHORT`、`lunarText`、`faviconUrl`、`siteLetter`、`hueOf`、`letterGradient`、`looksLikeUrl`、`normalizeUrl`；`image`：`resolveWallpaperImageUrl`、`readImageAsDataUrl`；`events`：`emit`、`on`；`lazy`：`useLazyMounted(active)` | `groups`/`widgetSize`/`folders` → widgets；`theme`/`searchEngines`/`sync` → defaults；`lazy` 零依赖；其余零依赖 |
+| 样式层 `styles` | 2 个全局文件（`global.css` 设计变量/主题作用域/页面骨架/极简模式/抽屉与响应式/搜索栏与图标外观变量 1917 行；`widgets.css` 公共卡片/56px 网格瀑布流/FLIP 状态/通用尺寸档位 465 行）+ 23 个组件级 CSS（由组件按需 import） | `global.css`（1917）、`widgets.css`（465）、`WidgetBoard.css`、`GroupBar.css`、`GroupSidebarSettings.css`、`AddIconDialog.css`（1138）、`IconFormDialog.css`、`BookmarkIcon.css`、`ThemeSwitch.css`、`DateDetailModal.css`、`WeatherDetailModal.css`（971）、`WeatherWidget.css`、`HotListWidget.css`、`CountdownWidget.css`（1580）、`AlmanacWidget.css`、`DockWidget.css`、`BookmarksWidget.css`、`CalendarWidget.css`、`MemoWidget.css`（940）、`QuickActionsWidget.css`、`WorldClockWidget.css`、`WallpaperLibrary.css`（1033）、`HotListModal.css`（1133）、`FolderPanel.css`（246）、`AboutSection.css`（172） | CSS 变量 `--text-1/2/3`、`--card-bg*`、`--card-border*`、`--chip-bg*`、`--divider`、`--panel-bg`、`--accent/-strong/-soft/-rgb`（JS 动态写入）、`--radius-card`、`--sb-height`/`--sb-radius`/`--sb-opacity`（搜索栏，SearchBar 内联）、`--clock-size`/`--clock-font`/`--clock-color`（Hero）、`--icon-name-size`/`--icon-name-color`（WidgetBoard）；类 `widget-slot`、`widget-*`、`is-*`、`board-group-*`、`memo-*`、`ad-*`、`wcm-*`、`wi-*`、`wd-*`、`bm-*`、`topbar-*`、`hlm-*`、`wpl-*`、`folder-*`、`sd-*`（设置抽屉侧边导航）、`group-*`（分组表单）、`wi-*`（图标编辑器）、`about-*` | `main.jsx:4-5` 全局引两份；23 个组件各自 `import '@/styles/Xxx.css'`；不依赖 JS 逻辑 |
 | 扩展外壳 `public/` + `scripts/` | Chrome MV3 清单、service worker、图标生成与一键打包 | `public/manifest.json`（30）、`public/background.js`（4）、`public/icons/icon{16,32,48,128}.png`、`scripts/build-icons.mjs`（131）、`scripts/pack-extension.mjs`（175） | `npm run build:ext` → `release/itab-newtab-chrome-v{version}.zip`；`node scripts/build-icons.mjs` 重新生成图标 | 依赖 `vite.config.js` 的 `base: './'` 与 `package.json` 的 `version`；不进入 `src` 运行时依赖图 |
 
 **目录结构（2 层，取自扫描结果；隐藏目录 `.workbuddy/` 为工作记忆）**
@@ -154,13 +155,13 @@ itab-link/
 |-- release/                # 扩展打包产物 itab-newtab-chrome-v1.0.0.zip（已提交）
 |-- scripts/                # build-icons.mjs / pack-extension.mjs
 |-- src/
-|   |-- components/         # 22 个共享/页面组件 + widgets/ 10 个小组件；组件各自引入同名 CSS
-|   |   `-- widgets/
+|   |-- components/         # 25 个共享/页面组件 + widgets/ 10 个小组件 + countdownShared.jsx；组件各自引入同名 CSS
+|   |   `-- widgets/        # 含 countdownShared.jsx / CountdownSettingsModal.jsx
 |   |-- config/             # widgets.js / defaults.js / icons.js / sites.js / hotCatalog.js / wallpapers.js
 |   |-- services/           # weather.js / almanac.js / hotList.js / wallpapers.js
 |   |-- store/              # ConfigContext.jsx
-|   |-- styles/             # global.css + widgets.css + 22 个组件级 CSS
-|   |-- utils/              # events / folders / format / groups / image / searchEngines / sync / theme / widgetSize
+|   |-- styles/             # global.css + widgets.css + 23 个组件级 CSS
+|   |-- utils/              # events / folders / format / groups / image / lazy / searchEngines / sync / theme / widgetSize
 |   |-- App.jsx
 |   `-- main.jsx
 |-- .gitignore
@@ -179,13 +180,13 @@ itab-link/
 ```
 main.jsx createRoot → <ConfigProvider> → useState(loadConfig) 读 localStorage[STORAGE_KEY]
 → prepareConfig(raw)：
-    migrateIconGridUnit(upgradeWeatherDefaultSize(raw))            // 一次性尺寸迁移，写 meta.weather2x2 / meta.iconGridUnit
+    migrateClockSizePx(migrateIconGridUnit(upgradeWeatherDefaultSize(raw)))  // 一次性迁移链，写 meta.clockSizePx / meta.weather2x2 / meta.iconGridUnit
     → mergeConfig(createDefaultConfig(), migrateLegacyGroups(...)) // 分组迁移 + 默认字段补齐
     → normalizeGroups → dropLegacyBookmarkIconSize → dropLegacyMemoSample → applyRememberGroup
 → App 渲染 → 任意配置变更 → useEffect 写回 localStorage
 ```
 
-- 关键位置：`src/main.jsx:9-15`；`src/store/ConfigContext.jsx:11-31`（mergeConfig）、`:34-45`（dropLegacyMemoSample）、`:48-53`（applyRememberGroup：不记住分组时每次回到第一个分组）、`:56-62`（dropLegacyBookmarkIconSize 清理旧 `bookmarkStyle.iconSize`）、`:69-92`（upgradeWeatherDefaultSize：旧天气 1x1 → 2x2，`meta.weather2x2` 标记）、`:95-105`（mapIconUnitSizes）、`:112-128`（migrateIconGridUnit：`LEGACY_TO_ICON_SIZE` 换算，`meta.iconGridUnit` 标记）、`:134-143`（migrateHotSubscriptions：旧平台 key → 接口 id）、`:146-158`（normalizeWallpaper：壁纸类型白名单与收藏规整）、`:161-172`（prepareConfig 管线，顺序不可调换）、`:174-187`（loadConfig）、`:189-201`（Provider 与写回）、`:203-218`（四个写方法）；`src/utils/groups.js:60-79`（migrateLegacyGroups）、`:82-116`（normalizeGroups）；`src/config/widgets.js:39-77`（LEGACY_SIZE_ALIASES / LEGACY_TO_ICON_SIZE / normalizeWidgetSizeKey）；`src/config/defaults.js:4-5`（`STORAGE_KEY = 'itab.newtab.config.v1'`、`CONFIG_VERSION = 3`）、`:190-224`（createDefaultConfig，默认含 `meta.weather2x2: true`、`meta.iconGridUnit: true` 使新用户跳过迁移）。
+- 关键位置：`src/main.jsx:9-15`；`src/store/ConfigContext.jsx:11-31`（mergeConfig）、`:34-45`（dropLegacyMemoSample）、`:48-53`（applyRememberGroup：不记住分组时每次回到第一个分组）、`:56-62`（dropLegacyBookmarkIconSize 清理旧 `bookmarkStyle.iconSize`）、`:69-92`（upgradeWeatherDefaultSize：旧天气 1x1 → 2x2，`meta.weather2x2` 标记）、`:95-105`（mapIconUnitSizes）、`:112-128`（migrateIconGridUnit：`LEGACY_TO_ICON_SIZE` 换算，`meta.iconGridUnit` 标记）、`:145-161`（migrateClockSizePx：旧百分比字号 ×1.3 换算 px 并钳制 60–160，`meta.clockSizePx` 标记）、`:163-179`（prepareConfig 管线，顺序不可调换）、`:181-194`（loadConfig）、`:196-209`（Provider 与写回）、`:211-226`（四个写方法）；`src/utils/groups.js:60-79`（migrateLegacyGroups）、`:82-116`（normalizeGroups）；`src/config/widgets.js:39-77`（LEGACY_SIZE_ALIASES / LEGACY_TO_ICON_SIZE / normalizeWidgetSizeKey）；`src/config/defaults.js:4-5`（`STORAGE_KEY = 'itab.newtab.config.v1'`、`CONFIG_VERSION = 3`）、`:280-339`（createDefaultConfig，默认含 `meta.weather2x2: true`、`meta.iconGridUnit: true`、`meta.clockSizePx: true` 使新用户跳过迁移）。
 - 持久化失败：`catch` 后 `console.warn('[iTab] 配置写入本地存储失败', error)` 并 `setStorageError('本地存储空间不足，壁纸图片可能过大')`（`ConfigContext.jsx:197-200`），设置抽屉展示。
 - 导入同样走 `prepareConfig`：`replaceConfig`（`ConfigContext.jsx:212-216`）保证旧格式导出文件也能直接导入并触发同一次迁移。
 - 可扩展挂载点：新增配置段 → 在 `createDefaultConfig()`（`defaults.js:190-224`）加字段带默认值；旧缓存自动由 mergeConfig 补齐；新增一次性迁移 → 在 `prepareConfig` 管线追加独立纯函数 + `config.meta.<flag>` 标记，且放在 `mergeConfig` 之前以识别旧值。
@@ -202,8 +203,8 @@ TopBar / ThemeSwitch / SettingsDrawer 切换 → update({ theme, followSystem:fa
 → ④ .app[data-theme] 与 CSS [data-theme='light'] 变量覆盖（global.css:4-37 为默认色兜底）
 ```
 
-- 关键位置：`src/utils/theme.js:13-23`（useSystemDark + 订阅 change）、`:29-32`（resolveIsDark）、`:63-66`（normalizeThemeColor）、`:74-83`（buildAccentPalette）、`:89-96`（applyAccentPalette）；`src/App.jsx:21`、`:25`、`:29-30`、`:33-35`（body.dataset.theme）、`:38-40`（applyAccentPalette）、`:43-57`（AntConfigProvider token.colorPrimary / contentBg / Drawer bg）；`src/components/TopBar.jsx:44`（主题切换按钮，手动切换同时关 followSystem）、`ThemeSwitch.jsx:21`、`:30`；`src/components/SettingsDrawer.jsx:284`（外观卡片同时关 followSystem）、`:296`（跟随系统开关）、`:317`/`:331`（主题色预设/自定义）；`src/config/defaults.js:159-160`（`THEME_COLORS` 9 色 / `DEFAULT_THEME_COLOR`）。
-- 弹窗内切换：`DateDetailModal.jsx:53` 与 `CountdownWidget.jsx:425` 挂 `ThemeSwitch`，写回同一 `config.theme` 并关闭 followSystem；整页抽屉用 `rootClassName` 的 `sd-dark`/`sd-light`（`SettingsDrawer.jsx:1052`）。
+- 关键位置：`src/utils/theme.js:13-23`（useSystemDark + 订阅 change）、`:29-32`（resolveIsDark）、`:63-66`（normalizeThemeColor）、`:74-83`（buildAccentPalette）、`:89-96`（applyAccentPalette）；`src/App.jsx:75-76`（isDark/themeColor）、`:80`（body.dataset.theme）、`:85`（applyAccentPalette）、`:89-103`（AntConfigProvider token.colorPrimary / contentBg / Drawer bg）；`src/components/TopBar.jsx:44`（主题切换按钮，手动切换同时关 followSystem）、`ThemeSwitch.jsx:21`、`:30`；`src/components/SettingsDrawer.jsx:284`（外观卡片同时关 followSystem）、`:296`（跟随系统开关）、`:317`/`:331`（主题色预设/自定义）；`src/config/defaults.js:159-160`（`THEME_COLORS` 9 色 / `DEFAULT_THEME_COLOR`）。
+- 弹窗内切换：`DateDetailModal.jsx:53` 与 `CountdownWidget.jsx:425` 挂 `ThemeSwitch`，写回同一 `config.theme` 并关闭 followSystem；整页抽屉用 `rootClassName` 的 `sd-dark`/`sd-light`（`SettingsDrawer.jsx:1375`）。
 - 可扩展挂载点：新增语义颜色先加 `global.css` 变量（暗/浅各一份）；需要主题色的视觉一律用 `var(--accent*)`，不要手写定值；新弹窗需要切换时挂 `<ThemeSwitch />`，不要自写主题状态。
 
 ### 链路 3：56px 网格瀑布流、5 种尺寸与 FLIP 拖拽换位
@@ -223,7 +224,7 @@ GroupBar 切换 / 看板滚轮 → update({ activeGroupId }) → WidgetBoard act
 右键：openContextMenu → 5 格 WIDGET_SIZES → applySize(patchActiveGroup layout.sizes) / 编辑图标 / 编辑主页 / 删除
 ```
 
-- 关键位置：`src/components/WidgetBoard.jsx:42-53`（NODES）、`:64-77`（hasInnerScroll）、`:85-88`（resolveSize）、`:91-106`（FLIP 参数、`ROW_TRACK_HEIGHT=2`、`ROW_SPAN_UNIT=(56+30)/2=43`、`resolveCardRowSpan`）、`:107-120`（arraysEqual / insertKeyBefore）、`:136-176`（findInsertBeforeKey，使用 offsetLeft/offsetTop 避开动画位移干扰）、`:257-278`（cells / visible）、`:330-345`（ResizeObserver 防重叠兜底）、`:376-427`（prepareSlotFlip + useLayoutEffect FLIP + prefers-reduced-motion 检查）、`:444-491`（handleBoardWheel）、`:511-513`（patchActiveGroup）、`:543-718`（拖拽全链路：resolvePreviewOrder / handleDragStart / handleBoardDragOver / handleBoardDrop / handleDragEnd）、`:798-823`（openContextMenu / applySize）、`:869-918`（createPortal 右键菜单与 modals 公共节点）；`src/config/widgets.js:7-37`（CELL_SIZE=56、ROW_GAP=30、spanSize、5 种 WIDGET_SIZES 含 visual）；`src/utils/widgetSize.js:12-50`（SIZE_TIERS xs/sm/md、fallbackPresetKey、resolveWidgetSize）；`src/components/Widget.jsx:1-23`（`is-{tier}` 与 `is-{visual}`）；`src/styles/widgets.css:12-38`（`grid-template-columns: repeat(auto-fill, 56px)`、`grid-auto-rows: 2px`、`grid-auto-flow: row dense`）、`:86-115`（槽位与 caption）、`:157-188`（拖拽/入场态）、`:372-465`（通用尺寸档位与 mini/bar/column）。
+- 关键位置：`src/components/WidgetBoard.jsx:45-55`（NODES）、`:66-79`（hasInnerScroll）、`:81-88`（resolveSize，iconSize/gap 来自 resolveIconStyle）、`:91-106`（FLIP 参数、`ROW_TRACK_HEIGHT=2`、`resolveCardRowSpan` 以动态 `rowUnit = (iconSize + rowGap) / 2` 计算）、`:105-120`（arraysEqual / insertKeyBefore）、`:134-176`（findInsertBeforeKey，使用 offsetLeft/offsetTop 避开动画位移干扰）、`:199-211`（iconStyle → boardStyle CSS 变量与 maxWidth）、`:268-291`（cells / visible）、`:339-355`（ResizeObserver 防重叠兜底）、`:387-433`（prepareSlotFlip + useLayoutEffect FLIP + prefers-reduced-motion 检查）、`:455-491`（handleBoardWheel）、`:523-524`（patchActiveGroup）、`:553-740`（拖拽全链路：resolvePreviewOrder / handleDragStart / handleBoardDragOver / handleBoardDrop / handleDragEnd）、`:810-835`（openContextMenu / applySize）、`:856-878`（openIconModal / removeBoardIcon）、`:1102-1215`（createPortal 右键菜单与 modals 公共节点）；`src/config/widgets.js:7-37`（CELL_SIZE=56、ROW_GAP=30、spanSize、5 种 WIDGET_SIZES 含 visual）；`src/utils/widgetSize.js:12-50`（SIZE_TIERS xs/sm/md、fallbackPresetKey、resolveWidgetSize）；`src/components/Widget.jsx:1-23`（`is-{tier}` 与 `is-{visual}`）；`src/styles/widgets.css:12-38`（`grid-template-columns: repeat(auto-fill, 56px)`、`grid-auto-rows: 2px`、`grid-auto-flow: row dense`）、`:86-115`（槽位与 caption）、`:157-188`（拖拽/入场态）、`:372-465`（通用尺寸档位与 mini/bar/column）。
 - 5 种尺寸与 `visual` 视觉档位映射（`config/widgets.js:29-35`）：`1x1 → mini`（56×56，xs）、`2x1 → bar`（142×56，xs）、`1x2 → column`（56×142，xs）、`2x2 → '1x1'`（142×142，sm，沿用旧 1x1 内容计划）、`4x2 → '2x1'`（314×142，md，沿用旧 2x1 内容计划）。各组件 `xxxPlan(size)` 统一以 `const key = size?.visual || size?.key || ''` 读取（如 `WeatherWidget.jsx:20-29`、`MemoWidget.jsx:21-43`、`CountdownWidget.jsx:85-94`）。
 - 可扩展挂载点：新增小组件 → 见 7.2；新尺寸预设 → `WIDGET_SIZES` + `SIZE_TIERS` + `LEGACY_SIZE_ALIASES` + `WidgetBoard` 右键 5 格样式（`WidgetBoard.css:54-84`）同步；新拖拽/菜单行为 → `WidgetBoard.jsx:478-597` / `:824-907`。
 
@@ -308,7 +309,7 @@ CalendarWidget 点日期或「详情」→ openDetail(date) → <DateDetailModal
 删除分组 → modal.confirm → 至少保留 1 个，activeGroupId 失效时回退相邻分组
 ```
 
-- 关键位置：`src/components/GroupBar.jsx:19-21`（EDGE_ZONE 24 / HIDE_DELAY 260）、`:24`（clonePlain）、`:39`（resolveGroupSidebar）、`:63-80`（右边缘显隐）、`:115-142`（submitDialog：编辑/新增 + 复制当前分组）、`:144-169`（removeGroup）、`:171-173`（switchGroup）、`:259`（GroupSidebarSettings）；`src/components/WidgetBoard.jsx:59-61`（WHEEL_SWITCH_COOLDOWN 600 / WHEEL_GESTURE_IDLE 180）、`:64-77`（hasInnerScroll）、`:211`（slideDir state）、`:388-423`（方向计算 useLayoutEffect）、`:444-491`（handleBoardWheel，`:464` 附近为 `board.contains(event.target)` 拦截）；`src/utils/groups.js:35-38`（createGroupId）、`:41-57`（createGroup）、`:119-124`（getActiveGroup）、`:126-138`（patchGroup）；样式 `src/styles/widgets.css:55-84`（切换动画）、`src/styles/WidgetBoard.css`、`:1`（看板）。
+- 关键位置：`src/components/GroupBar.jsx:19-21`（EDGE_ZONE 24 / HIDE_DELAY 260）、`:24`（clonePlain）、`:39`（resolveGroupSidebar）、`:63-80`（右边缘显隐）、`:115-142`（submitDialog：编辑/新增 + 复制当前分组，表单 UI 已拆至懒加载 `GroupFormModal`）、`:144-169`（removeGroup）、`:171-173`（switchGroup）、`:259`（GroupSidebarSettings 懒加载）；`src/components/WidgetBoard.jsx:59-61`（WHEEL_SWITCH_COOLDOWN 600 / WHEEL_GESTURE_IDLE 180）、`:64-77`（hasInnerScroll）、`:211`（slideDir state）、`:388-423`（方向计算 useLayoutEffect）、`:444-491`（handleBoardWheel，`:464` 附近为 `board.contains(event.target)` 拦截）；`src/utils/groups.js:35-38`（createGroupId）、`:41-57`（createGroup）、`:119-124`（getActiveGroup）、`:126-138`（patchGroup）；样式 `src/styles/widgets.css:55-84`（切换动画）、`src/styles/WidgetBoard.css`、`:1`（看板）。
 - 可扩展挂载点：分组级新属性 → 加进 `createGroup` / `normalizeGroups` 默认字段并在 `patchGroup` 白名单加字段（当前只支持 name/icon/boardIcons/widgets/layout）；分组切换动画只认 `is-switch-up` / `is-switch-down`。
 
 ### 链路 10：备忘录（MemoWidget）自动保存与窗口编辑
@@ -357,14 +358,25 @@ HotListWidget 首屏 → getHotSnapshot(首个订阅平台) 同步取最佳快�
 - 关键位置：`src/services/wallpapers.js:8-13`（缓存常量）、`:16-21`（formatBingDate）、`:41-51`（fetchJson）、`:84-112`（requestBing 并发 + 回退）、`:115-129`（fetchBingWallpapers）、`:132-161`（fetchBingToday）、`:176-191`（fetchWallhavenWallpapers）；`src/config/wallpapers.js:7-38`（DYNAMIC_WALLPAPERS）、`:41-66`（DEEPIN_WALLPAPERS）；`src/config/defaults.js:35-84`（WALLPAPERS）、`:86`（SOLID_COLORS）；`src/store/ConfigContext.jsx:146-158`（normalizeWallpaper 类型白名单与收藏规整）；`src/App.jsx:42-63`（每日自动更新 effect + bingAttemptRef）；`src/components/WallpaperLibrary.jsx:108` 起（弹窗主体）。
 - 可扩展挂载点：新壁纸远程源照抄 7.21（fetchJson + 缓存 + stale 降级）；壁纸类型新增必须同步 `WALLPAPER_TYPES` 白名单（`ConfigContext.jsx:146`）与 WallpaperLibrary 分类；导出时 `buildExportPayload` 剥离 `wallpaper.image`（本地上传图），`presetKey`/动态壁纸 CSS 字符串保留。
 
+### 链路 13：面板图标外观 / 搜索栏外观 / 时钟字号（resolveXxx → CSS 变量）
+
+```
+设置抽屉「图标」标签 → patchConfig({ iconStyle: { shape/size/radius/opacity/gap/gapSync/showName/nameSize/nameColor/maxWidthUnit/maxWidthPx/maxWidthPercent } })
+→ WidgetBoard：iconStyle = resolveIconStyle(config.iconStyle)（补默认值 + 钳制非法值）
+→ 看板容器内联 CSS 变量：--icon-name-size / --icon-name-color / maxWidth；图标卡片 --bm-size / --bm-radius / --bm-opacity
+设置抽屉「搜索栏」标签 → patchConfig({ search: { showBar/barHeight/barRadius/barOpacity } })
+→ SearchBar：bar = resolveSearchBar(config.search) → .search-box 内联 --sb-height / --sb-radius / --sb-opacity；showHistory=false 时不读写 history
+Hero：clock.show=false 隐藏时钟；size（px）→ --clock-size（旧 % 已由 migrateClockSizePx 换算）
+```
+
 ---
 
 ## 5. 设计模式与实现约定
 
 ### 全局单例配置 Context
 
-- **实现位置**：`src/store/ConfigContext.jsx:189-232`
-- **结构说明**：`ConfigProvider` 持有一个 `config` 状态与 `storageError`；loadConfig 与 replaceConfig 共用 `prepareConfig`（`:161-172`）；`useMemo` 组装 `{ config, update, patchConfig, replaceConfig, resetConfig, storageError }`；`useConfig()` 读取并校验必须包在 Provider 内（`:228-232`）。19 个文件消费（App、AddIconDialog、Background、GroupBar、GroupSidebarSettings、Hero、SearchBar、SettingsDrawer、ThemeSwitch、TopBar、WallpaperLibrary、WidgetBoard、BookmarksWidget、CountdownWidget、DockWidget、HotListWidget、MemoWidget、QuickActionsWidget、WeatherWidget）。
+- **实现位置**：`src/store/ConfigContext.jsx:206-249`
+- **结构说明**：`ConfigProvider` 持有一个 `config` 状态与 `storageError`；loadConfig 与 replaceConfig 共用 `prepareConfig`（`:163-179`）；`useMemo` 组装 `{ config, update, patchConfig, replaceConfig, resetConfig, storageError }`；`useConfig()` 读取并校验必须包在 Provider 内（`:245-249`）。21 个文件消费（App、AddIconDialog、AboutSection、Background、GroupBar、GroupSidebarSettings、Hero、SearchBar、SettingsDrawer、ThemeSwitch、TopBar、WallpaperLibrary、WidgetBoard、BookmarksWidget、CountdownWidget、CountdownSettingsModal、DockWidget、HotListWidget、MemoWidget、QuickActionsWidget、WeatherWidget）。
 - **解决的问题**：全部用户偏好与业务数据只有一份真源，写入即持久化；避免 prop drilling 与多份本地 state 失同步。
 - **沿用要求**：新增任何用户配置必须挂进此 Context 的 `config`（经 `createDefaultConfig` 给默认值），禁止新建第二个全局 store 或组件级 localStorage 读写。
 
@@ -377,8 +389,8 @@ HotListWidget 首屏 → getHotSnapshot(首个订阅平台) 同步取最佳快�
 
 ### 递归深合并 + 一次性版本迁移管线
 
-- **实现位置**：`src/store/ConfigContext.jsx:11-31`（mergeConfig）、`:34-158`（8 个迁移/清理函数与 prepareConfig）、`:174-187`（loadConfig）、`:212-216`（replaceConfig）；`src/config/widgets.js:39-77`（旧 key 映射）；`src/utils/groups.js:60-116`（分组迁移与规整）。
-- **结构说明**：以默认配置为 base 逐 key 合并（数组整体替换、对象递归、额外自定义字段保留）；迁移管线先执行带 `meta` 标记的一次性升级（`upgradeWeatherDefaultSize` → `migrateIconGridUnit`，避免新语义 key 被误当旧 key），再合并默认值、迁移旧分组、规整尺寸 key、删除废弃字段，最后按 `groupSidebar.rememberGroup` 决定是否复位 `activeGroupId`。`loadConfig` / `replaceConfig` 后强制回写 `CONFIG_VERSION = 3`。
+- **实现位置**：`src/store/ConfigContext.jsx:11-31`（mergeConfig）、`:34-179`（9 个迁移/清理函数与 prepareConfig）、`:181-194`（loadConfig）、`:211-216`（replaceConfig）；`src/config/widgets.js:39-77`（旧 key 映射）；`src/utils/groups.js:60-116`（分组迁移与规整）。
+- **结构说明**：以默认配置为 base 逐 key 合并（数组整体替换、对象递归、额外自定义字段保留）；迁移管线先执行带 `meta` 标记的一次性升级（`migrateClockSizePx(migrateIconGridUnit(upgradeWeatherDefaultSize(raw)))`，避免新语义 key 被误当旧 key），再合并默认值、迁移旧分组、规整尺寸 key、删除废弃字段，最后按 `groupSidebar.rememberGroup` 决定是否复位 `activeGroupId`。`loadConfig` / `replaceConfig` 后强制回写 `CONFIG_VERSION = 3`。
 - **解决的问题**：旧缓存、旧导出文件、旧云端备份在新网格体系下视觉尺寸不跳变；新字段自动补默认值，废弃字段自动清理。
 - **沿用要求**：配置结构只增不删；新字段必须进 `createDefaultConfig()`；新增迁移只能加在 `prepareConfig` 管线并配 `config.meta.<flag>` 一次性标记；不要在组件里判断旧字段或另写浅合并逻辑。
 
@@ -433,17 +445,24 @@ HotListWidget 首屏 → getHotSnapshot(首个订阅平台) 同步取最佳快�
 
 ### 组件级 CSS 按需导入（@ 别名）
 
-- **实现位置**：`vite.config.js:9-13`（`alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) }`）；`src/main.jsx:4-5`（仅全局 `global.css` + `widgets.css`）；19 个组件末尾 `import '@/styles/<组件名>.css'`（如 `WidgetBoard.jsx:22`、`WeatherWidget.jsx:8`、`MemoWidget.jsx:13`、`AddIconDialog.jsx:30`）。
+- **实现位置**：`vite.config.js:9-13`（`alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) }`）；`src/main.jsx:4-5`（仅全局 `global.css` + `widgets.css`）；23 个组件末尾 `import '@/styles/<组件名>.css'`（如 `WidgetBoard.jsx:22`、`WeatherWidget.jsx:8`、`MemoWidget.jsx:13`、`AddIconDialog.jsx:30`）。
 - **结构说明**：公共设计变量、页架、卡片基础、栅格与通用档位留在 `global.css` / `widgets.css`；各组件私有布局、弹窗、响应式断点拆到同名 CSS 文件，由组件自身引入；Vite 构建时把 `@` 解析成相对资源，产物兼容 `chrome-extension://`。
 - **解决的问题**：原 7490 行 `widgets.css` 巨型文件难以维护，拆分后样式与组件同频改动、按需加载。
 - **沿用要求**：新增组件必须建 `src/styles/<组件名>.css` 并在组件末尾 import；修改公共卡片/栅格/设计变量才动 `global.css` / `widgets.css`；别名 `@` 仅用于样式导入，业务 JS 仍使用相对路径。
 
 ### 网格瀑布流与 FLIP 拖拽换位
 
-- **实现位置**：`src/components/WidgetBoard.jsx:91-106`（`ROW_TRACK_HEIGHT=2`、`ROW_SPAN_UNIT=43`、`resolveCardRowSpan`）、`:136-176`（findInsertBeforeKey）、`:330-345`（ResizeObserver 同步行跨度）、`:376-427`（prepareSlotFlip + useLayoutEffect FLIP）、`:543-718`（拖拽全链路）、`:1042-1102`（gridColumn/gridRow 计算）；`src/styles/widgets.css:13-38`、`:86-115`、`:157-188`；`src/styles/WidgetBoard.css:54-84`。
+- **实现位置**：`src/components/WidgetBoard.jsx:91-106`（`ROW_TRACK_HEIGHT=2`、动态 `rowUnit`/`resolveCardRowSpan`）、`:134-176`（findInsertBeforeKey）、`:339-355`（ResizeObserver 同步行跨度）、`:387-433`（prepareSlotFlip + useLayoutEffect FLIP）、`:553-740`（拖拽全链路）、`:1102-1215`（gridColumn/gridRow 计算）；`src/styles/widgets.css:13-38`、`:86-115`、`:157-188`；`src/styles/WidgetBoard.css:54-84`。
 - **结构说明**：隐藏组件相对位置不变，拖拽期间仅改 `previewOrder` 映射 CSS `order`；指针锚点用 `offsetLeft/offsetTop` 而非 `getBoundingClientRect` 避开进行中动画位移；`useLayoutEffect` 在绘制前取消旧动画并基于新旧 rect 差启动 280ms `node.animate` FLIP；入场动画播完或拖拽开始即标 `is-entered`，换位只走 FLIP 不重播 `widgetIn`。
 - **解决的问题**：瀑布流密集回填下拖拽换位不跳变、不中断原生拖拽、不触发入场闪烁，且内容撑高不压下方元素。
 - **沿用要求**：修改拖拽/排序逻辑必须保持 `previewOrderRef` / `dragKeyRef` / `committedDropRef` 与 `SWAP_MIN_INTERVAL=80` / `SWAP_MIN_MOVE=8` 防抖；不要删除 `is-entered` 标记、`ResizeObserver` 兜底、`prefers-reduced-motion` 分支或 `offsetLeft` 坐标口径。
+
+### 首屏代码分割（React.lazy + useLazyMounted）
+
+- **实现位置**：`src/utils/lazy.js:4-10`（`useLazyMounted(active)`：首次激活后 `mounted` 恒 true，关闭抽屉/弹窗不卸载）；`src/App.jsx:19-20`（SettingsDrawer / WallpaperLibrary `lazy`）、`:29-30`（两个 `useLazyMounted`）、`:130-145`（`{mounted && <Suspense fallback={null}>…}`）；`src/components/WidgetBoard.jsx:35-37`（AddIconDialog / FolderPanel / WidgetIconEditor lazy）、`src/components/GroupBar.jsx:17-18`（GroupFormModal / GroupSidebarSettings lazy）、`src/components/widgets/CountdownWidget.jsx`（CountdownSettingsModal lazy）；`vite.config.js:15-23`（`manualChunks` 拆 react-vendor）；`index.html:8-87`（`#app-boot` 纯 CSS 占位骨架，App `useEffect` 首次提交后移除）
+- **结构说明**：重型 UI（设置抽屉、壁纸库、图标弹窗、分组表单、倒计时配置弹窗）全部 `lazy(() => import(...))`；宿主用 `useLazyMounted(open)` 控制挂载——首次打开才下载代码，关闭后保持挂载不丢内部状态（如表单草稿）；`Suspense fallback={null}` 首次加载期间不渲染；react/react-dom/scheduler 单独成 chunk
+- **解决的问题**：首屏 JS 从 1,280.59kB（gzip 415.59kB）降至主 chunk 592.07kB（gzip 204.44kB），新标签页打开即用
+- **沿用要求**：新增重型弹窗/面板/抽屉**必须**走 `lazy + useLazyMounted + Suspense` 三件套，不要静态 import 进主包；轻量小组件（NODES 内 10 个）保持静态导入；不要给 `useLazyMounted` 加「关闭即卸载」逻辑（会丢状态）
 
 **已排除的伪模式（扫描信号 ≠ 结论）**
 
@@ -470,7 +489,8 @@ HotListWidget 首屏 → getHotSnapshot(首个订阅平台) 同步取最佳快�
 | 行宽 | 无成文上限；现有约 57 行超过 120 字符，以语义完整为准，不要为凑行宽拆碎表达式 | 扫描 `style.long_lines_over_120` |
 | 文件命名 | 组件 `PascalCase.jsx`；配置/服务/工具 `camelCase.js`；样式与组件同名 `PascalCase.css`（全局例外：`global.css` / `widgets.css`）；Node 脚本 `kebab-case.mjs` | `src/components/DateDetailModal.jsx`、`src/styles/WeatherWidget.css`、`src/styles/global.css`、`scripts/pack-extension.mjs` |
 | CSS 组织 | 组件私有样式放 `src/styles/<组件名>.css`，由组件末尾 `import '@/styles/<组件名>.css'`；公共规则留 `widgets.css`，设计变量留 `global.css` | `src/main.jsx:4-5`、`src/components/WidgetBoard.jsx:22`、`src/styles/widgets.css:1-2` |
-| CSS 命名 | kebab-case 类名；状态类 `is-*`；组件前缀（`widget-`、`sd-`、`dp-`、`cd-`、`bm-`、`cal-`、`wcm-`、`wi-`、`wd-`、`ad-`、`memo-`、`board-group-`、`engine-`、`appearance-`、`topbar-`、`hlm-`、`wpl-`、`folder-`） | `src/components/Widget.jsx:10`、`src/components/SettingsDrawer.jsx:1052`、`src/styles/widgets.css:86-115`、`src/styles/WidgetBoard.css:23-84` |
+| CSS 命名 | kebab-case 类名；状态类 `is-*`；组件前缀（`widget-`、`sd-`、`dp-`、`cd-`、`bm-`、`cal-`、`wcm-`、`wi-`、`wd-`、`ad-`、`memo-`、`board-group-`、`engine-`、`appearance-`、`topbar-`、`hlm-`、`wpl-`、`folder-`、`group-`、`about-`） | `src/components/Widget.jsx:10`、`src/components/SettingsDrawer.jsx:1375`、`src/styles/widgets.css:86-115`、`src/styles/WidgetBoard.css:23-84` |
+| CSS 变量注入 | 外观类配置由组件内联写 CSS 变量：`--sb-*`（SearchBar）、`--clock-size/--clock-font/--clock-color`（Hero）、`--icon-name-size/--icon-name-color` 与卡片 `--bm-size/--bm-radius/--bm-opacity`（WidgetBoard）；主题色 `--accent*` 例外，只由 `utils/theme.js` 写 | `src/components/SearchBar.jsx:101-107`、`src/components/Hero.jsx:22-24`、`src/components/WidgetBoard.jsx:199-210`、`:1025`、`:1080` |
 
 ### 6.2 命名
 
@@ -478,7 +498,7 @@ HotListWidget 首屏 → getHotSnapshot(首个订阅平台) 同步取最佳快�
 | --- | --- | --- |
 | 变量 / 函数 | camelCase | `src/components/WidgetBoard.jsx:178-243` |
 | 组件 | PascalCase，`export default function Xxx()`；需要缓存时配合 `memo(Xxx)` | `src/components/Widget.jsx:1`、`src/components/SearchBar.jsx:150`、`src/components/widgets/DockWidget.jsx:27` |
-| 常量 | 模块级常量 UPPER_SNAKE（`STORAGE_KEY`、`CONFIG_VERSION`、`WIDGETS`、`WIDGET_SIZES`、`WIDGET_SIZE_KEYS`、`SIZE_TIERS`、`ROW_SPAN_UNIT`、`LIGHT_MODAL_THEME`） | `src/config/defaults.js:3-4`、`src/config/widgets.js:8-37`、`src/utils/widgetSize.js:12-18`、`src/components/WidgetBoard.jsx:62-82` |
+| 常量 | 模块级常量 UPPER_SNAKE（`STORAGE_KEY`、`CONFIG_VERSION`、`WIDGETS`、`WIDGET_SIZES`、`WIDGET_SIZE_KEYS`、`SIZE_TIERS`、`ROW_GAP`、`ROW_TRACK_HEIGHT`、`LIGHT_MODAL_THEME`；行跨度单位 `rowUnit` 已动态化，不再是常量 `ROW_SPAN_UNIT`） | `src/config/defaults.js:3-4`、`src/config/widgets.js:8-37`、`src/utils/widgetSize.js:12-18`、`src/components/WidgetBoard.jsx:81-106` |
 | 模块私有函数 | camelCase 小写、不导出（`weatherPlan`、`findInsertBeforeKey`、`migrateIconGridUnit`、`webdavDirUrl`） | `src/components/widgets/WeatherWidget.jsx:20`、`src/components/WidgetBoard.jsx:119`、`src/store/ConfigContext.jsx:110`、`src/utils/sync.js:114-139` |
 | 布尔值 | `is` 前缀或形容词（`isDark`、`isToday`、`live`、`narrow`、`mini`、`bar`、`column`） | `src/App.jsx:25`、`src/components/widgets/WeatherWidget.jsx:22`、`src/services/weather.js:82` |
 | 事件处理 | 组件内 handler 用 `handleXxx`；回调 prop 用 `onXxx`（`onClick`、`onCancel`、`onSubmit`、`onOpenSettings`）；按钮必须 `type="button"` | `src/components/SearchBar.jsx:53-67`、`src/components/WidgetBoard.jsx:491-573`、`src/components/IconFormDialog.jsx:32-33` |
@@ -509,7 +529,7 @@ HotListWidget 首屏 → getHotSnapshot(首个订阅平台) 同步取最佳快�
 | `src/components/SearchBar.jsx` | 早期用 `update({ search: { ...config.search, ... } })` 展开旧值 | 2026-12-23 自定义搜索引擎改造后已全部改为 `patchConfig({ search: { ... } })`（`:37`、`:46`） | 已修复，保留记录 |
 | 扫描摘要 `style.indentation` | 报告为「4 空格」 | 扫描器按行首空格总宽度统计，把 2 空格的多级缩进计为 4 | 以 6.1 的「2 空格」为准 |
 | `src/utils/widgetSize.js:46` | `SIZE_TIERS[preset.key] \|\| 'lg'` 的兜底档位 `'lg'` 在当前 3 档（xs/sm/md）中不存在 | 旧 5 档体系遗留，当前 `preset.key` 恒为 5 种合法 key，实际不会触发 | 属无害死分支；若恢复更多档位需同步 `SIZE_TIERS` 与 `widgets.css` |
-| `README.md:124` | 项目结构段仍写 `styles/ # global.css、widgets.css`，未反映 22 个组件级 CSS | 2026-12-24 `91e9bad` 拆分 CSS 后的文档滞后（README 其他段落已更新 5 尺寸与迁移） | 待补更新；以本文件第 3 章为准 |
+| `README.md:124` | 项目结构段仍写 `styles/ # global.css、widgets.css`，未反映 23 个组件级 CSS | 2026-12-24 `91e9bad` 拆分 CSS 后的文档滞后（README 其他段落已更新 5 尺寸与迁移） | 待补更新；以本文件第 3 章为准 |
 
 ---
 
@@ -529,15 +549,16 @@ HotListWidget 首屏 → getHotSnapshot(首个订阅平台) 同步取最佳快�
   ├─ 分组内布局/图标/显隐 → getActiveGroup + patchGroup（7.14）
   ├─ 依赖旧数组/旧值 → useConfig().update((current) => ...)
   ├─ 新配置段 → 先在 config/defaults.js 的 createDefaultConfig 给默认值，再写 config.xxx?.yyy 读取
+  ├─ 外观类配置（面板图标/搜索栏/时钟）→ 照抄 resolveIconStyle / resolveSearchBar：DEFAULTS + RANGES + resolveXxx（补默认值 + 钳制非法值）
   └─ 旧配置字段迁移/清理 → ConfigContext.jsx 的 prepareConfig 管线 + config.meta.<flag> 标记（7.3）
 要做多分组 / 切组？
-  ├─ 分组数据 → utils/groups.js（7.14）；分组栏 → components/GroupBar.jsx
+  ├─ 分组数据 → utils/groups.js（7.14）；分组栏 → components/GroupBar.jsx；分组表单 → GroupFormModal（懒加载）
   └─ 分组切换动画 → WidgetBoard slideDir + widgets.css .is-switch-up/down
 要改主题 / 主题色 / 深色适配？
   ├─ 主题色、跟随系统 → utils/theme.js（7.15）+ App.jsx 接线
   └─ 样式取值 → var(--accent*) / [data-theme='light']（第 6.4 主题与颜色）
-要改搜索引擎？
-  ├─ 内置引擎 → config/defaults.js 的 SEARCH_ENGINES
+要改搜索引擎 / 搜索栏？
+  ├─ 内置引擎 → config/defaults.js 的 SEARCH_ENGINES；搜索栏外观 → resolveSearchBar（showBar/barHeight/barRadius/barOpacity）
   └─ 自定义引擎校验/拼接 → utils/searchEngines.js（7.16）
 要拉外部数据？
   ├─ HTTP 数据源 → 照抄 services/weather.js 三段式（7.9）
@@ -545,15 +566,17 @@ HotListWidget 首屏 → getHotSnapshot(首个订阅平台) 同步取最佳快�
   ├─ 图片类远程源（壁纸/图库）→ 照抄 services/wallpapers.js 缓存 + stale 降级（7.21）
   └─ 纯计算数据（历法/统计）→ services/ 纯函数 + Map 缓存（7.11）
 要做 UI 弹窗/提示？
-  ├─ 图标编辑 → 网页收藏用 IconFormDialog；面板图标用 AddIconDialog + IconColorsRow + config/icons.js（7.5）
+  ├─ 图标编辑 → 网页收藏用 IconFormDialog；面板图标用 AddIconDialog + IconColorsRow + config/icons.js（7.5）；小组件角标 → WidgetIconEditor（懒加载）
   ├─ 普通消息 → const { message } = App.useApp()
-  └─ 弹窗主题 → 7.10（默认跟随全局主题；仅「含表单且不切主题」才包 LIGHT_MODAL_THEME）
+  ├─ 弹窗主题 → 7.10（默认跟随全局主题；仅「含表单且不切主题」才包 LIGHT_MODAL_THEME）
+  └─ 重型弹窗/抽屉/面板 → lazy + useLazyMounted + Suspense（7.23），不要静态 import 进主包
 要展示站点图标/卡片？
   ├─ 站点图标 → 复用 BookmarkIcon（7.7）
   ├─ 面板图标卡片 → AddIconDialog + boardIcons（7.5）；含文件夹 → utils/folders.js（7.20）
   └─ 卡片外壳 → 复用 Widget（7.6）
 要改看板尺寸 / 拖拽 / 网格？
   ├─ 尺寸预设与旧 key 映射 → config/widgets.js + utils/widgetSize.js（7.4）
+  ├─ 面板图标外观（大小/圆角/透明度/间距/名称/最大宽度）→ resolveIconStyle + WidgetBoard CSS 变量（链路 13）
   └─ 拖拽/FLIP/行跨度 → WidgetBoard.jsx + widgets.css（7.19）
 要发 Chrome 扩展包？
   └─ npm run build:ext（7.17）；新增静态文件须进 public/manifest.json 并由脚本校验
@@ -566,6 +589,8 @@ HotListWidget 首屏 → getHotSnapshot(首个订阅平台) 同步取最佳快�
 | 用户配置读写/持久化/版本迁移 | `src/store/ConfigContext.jsx` | 只经 `useConfig()`；禁止业务组件直接 `localStorage`；迁移只加在 `prepareConfig` |
 | 分组读写/迁移/规整/尺寸收敛 | `src/utils/groups.js` | `getActiveGroup` / `patchGroup` / `createGroup` / `normalizeGroups` / `normalizeLayoutSizes`；禁止手拼 `config.groups`（增删分组除外） |
 | 小组件注册/默认布局/5 种尺寸/旧尺寸映射 | `src/config/widgets.js` + `src/utils/widgetSize.js` | `WIDGETS` / `WIDGET_SIZES` / `LEGACY_SIZE_ALIASES` / `LEGACY_TO_ICON_SIZE` / `normalizeWidgetSizeKey` / `resolveWidgetSize` |
+| 面板图标外观/搜索栏外观/时钟字号等外观配置 | `src/config/defaults.js` 的 `resolveIconStyle` / `resolveSearchBar` / `CLOCK_SIZE` | 照抄 7.24「DEFAULTS + RANGES + resolveXxx」三件套；禁止组件内散落兜底读取 |
+| 重型弹窗懒加载 | `src/utils/lazy.js` + `React.lazy` + `Suspense` | 照抄 7.23 三件套；禁止把重型 UI 静态 import 进主包 |
 | 主题深浅色/主题色 | `src/utils/theme.js` | `useSystemDark` / `resolveIsDark` / `normalizeThemeColor` / `applyAccentPalette`；禁止组件自建 matchMedia 或重定义 `--accent*` |
 | 自定义搜索引擎 | `src/utils/searchEngines.js` | `getAllEngines` / `resolveEngine` / `buildSearchUrl` / `validateEngineDraft` / `sanitizeEngine` |
 | 图标编辑表单与配色 | `src/components/IconFormDialog.jsx` + `AddIconDialog.jsx` + `IconColorsRow.jsx` + `src/config/icons.js` + `src/config/sites.js` | 收藏用 `IconFormDialog`；面板图标用 `AddIconDialog`；配色共享 `IconColorsRow` |
@@ -763,7 +788,7 @@ HotListWidget 首屏 → getHotSnapshot(首个订阅平台) 同步取最佳快�
 
 - **类型**：工具层 + 状态约定
 - **载体文件**：`src/utils/theme.js:13-23`（useSystemDark）、`:29-32`（resolveIsDark）、`:63-66`（normalizeThemeColor）、`:74-83`（buildAccentPalette）、`:89-96`（applyAccentPalette）；`src/App.jsx:21`、`:25`、`:29-30`、`:33-40`；`src/components/SettingsDrawer.jsx:63-67`、`:284`、`:296`、`:317`、`:331`；`ThemeSwitch.jsx:12-13`、`TopBar.jsx:13-14`；`src/config/defaults.js:159-160`；`src/styles/global.css:2-37`
-- **复用范围**：App、SettingsDrawer、ThemeSwitch、TopBar 4 处解析 `isDark`；`--accent*` 被全局与 19 个组件级 CSS 引用
+- **复用范围**：App、SettingsDrawer、ThemeSwitch、TopBar 4 处解析 `isDark`；`--accent*` 被全局与 23 个组件级 CSS 引用
 - **复用方式**：
 
   ```js
@@ -806,14 +831,14 @@ HotListWidget 首屏 → getHotSnapshot(首个订阅平台) 同步取最佳快�
   node scripts/build-icons.mjs                    # 重新生成 public/icons/icon{16,32,48,128}.png
   ```
 
-- **新增功能时的动作**：新增需要随扩展分发的静态文件放 `public/`（Vite 原样拷进 `dist/`），需在 `manifest.json` 引用的路径会被 `pack-extension.mjs` 自动校验；`package.json.version` 与 `manifest.json.version` 必须同步（脚本 `:33-35` 校验）；不得引入 `eval` / `new Function`；不要改 `base: './'` 或删除 `@` 别名（`main.jsx` 与 19 个组件依赖它）。
+- **新增功能时的动作**：新增需要随扩展分发的静态文件放 `public/`（Vite 原样拷进 `dist/`），需在 `manifest.json` 引用的路径会被 `pack-extension.mjs` 自动校验；`package.json.version` 与 `manifest.json.version` 必须同步（脚本 `:33-35` 校验）；不得引入 `eval` / `new Function`；不要改 `base: './'` 或删除 `@` 别名（`main.jsx` 与 23 个组件依赖它）。
 - **破坏风险**：`manifest.json` 引用的文件缺失、图标不是 PNG 或尺寸不符、index.html 出现绝对路径 `/xxx` 都会让打包失败；`release/` 未在 `.gitignore` 中且已提交 zip，每次重打包会产生二进制 diff（见 9.2）；`host_permissions` 为 `http://*/*` 与 `https://*/*`，新增权限需评估扩展商店审核文案。
 
 ### 7.18 复用模式：组件级 CSS 拆分与按需导入
 
 - **类型**：样式 / 工程约定
-- **载体文件**：`vite.config.js:9-13`（`@` 别名）、`src/main.jsx:4-5`（全局 2 份）、19 个组件末尾 `import '@/styles/<组件名>.css'`、`src/styles/widgets.css:1-2`（公共样式声明）、`src/styles/global.css:1-37`（设计变量）
-- **复用范围**：19 个共享/业务组件各自一份 CSS，覆盖 10 个小组件、设置外弹窗与分组栏；全局仅 2 份
+- **载体文件**：`vite.config.js:9-13`（`@` 别名）、`src/main.jsx:4-5`（全局 2 份）、23 个组件末尾 `import '@/styles/<组件名>.css'`、`src/styles/widgets.css:1-2`（公共样式声明）、`src/styles/global.css:1-37`（设计变量）
+- **复用范围**：23 个共享/业务组件各自一份 CSS，覆盖 10 个小组件、设置外弹窗、分组栏与设置抽屉；全局仅 2 份
 - **复用方式**：
 
   ```jsx
@@ -822,7 +847,7 @@ HotListWidget 首屏 → getHotSnapshot(首个订阅平台) 同步取最佳快�
   ```
 
 - **新增功能时的动作**：**应新建** `src/styles/<组件名>.css`（与组件同名 PascalCase）并在组件末尾 import；公共 design token、卡片基础、网格与通用档位才**应扩展** `global.css` / `widgets.css`；不要在 `widgets.css` 里追加新组件私有规则。
-- **破坏风险**：`@` 别名被删除会导致全部 19 个组件与 `main.jsx` 打包失败；组件 CSS 通过全局样式表注入（非 CSS Modules），同名类选择器会跨组件污染，新增类名务必加组件前缀；断点分散在各组件 CSS（560/760/860/900/1080/1180），改全局断点需逐文件核对。
+- **破坏风险**：`@` 别名被删除会导致全部 23 个组件与 `main.jsx` 打包失败；组件 CSS 通过全局样式表注入（非 CSS Modules），同名类选择器会跨组件污染，新增类名务必加组件前缀；断点分散在各组件 CSS（560/760/860/900/1080/1180），改全局断点需逐文件核对。
 
 ### 7.19 复用模式：网格瀑布流与 FLIP 拖拽换位
 
@@ -830,7 +855,7 @@ HotListWidget 首屏 → getHotSnapshot(首个订阅平台) 同步取最佳快�
 - **载体文件**：`src/components/WidgetBoard.jsx:91-106`、`:136-176`、`:330-345`、`:376-427`、`:543-718`、`:1042-1102`；`src/styles/widgets.css:13-38`、`:86-115`、`:157-188`；`src/styles/WidgetBoard.css:54-84`
 - **复用范围**：当前分组全部可见单元（10 个小组件 + `bi:` 自定义图标）共用同一套拖拽与网格对齐
 - **复用方式**：直接复用 `WidgetBoard` 的槽位渲染，无需在子组件内实现拖拽；需要新网格行为时沿用 `prepareSlotFlip()` + `useLayoutEffect` + `node.animate` 与 `offsetLeft/offsetTop` 锚点计算
-- **新增功能时的动作**：**应复用**现有看板容器与槽位 `data-key` / `.widget-slot` / `.is-widget-cell` 约定；新增卡片内容只改组件自身，不新增拖拽监听；若调整网格几何（`CELL_SIZE` / `ROW_GAP` / `ROW_SPAN_UNIT` / `grid-auto-rows`），必须同步 `config/widgets.js:7-35`、`WidgetBoard.jsx:79-88`、`:761-785` 与 `widgets.css:13-38`、`:86-115`。
+- **新增功能时的动作**：**应复用**现有看板容器与槽位 `data-key` / `.widget-slot` / `.is-widget-cell` 约定；新增卡片内容只改组件自身，不新增拖拽监听；若调整网格几何（`CELL_SIZE` / `ROW_GAP` / `ROW_TRACK_HEIGHT` / `grid-auto-rows`），必须同步 `config/widgets.js:7-35`、`WidgetBoard.jsx:81-106` 与 `widgets.css:13-38`、`:86-115`；**改 `iconStyle.size`/`gap` 会联动行跨度**（`rowUnit = (iconSize + rowGap) / 2`），改外观范围滑块时须回归瀑布流对齐
 - **破坏风险**：`previewOrder` 仅改 CSS `order` 而 DOM 顺序不变，任何依赖 DOM 顺序的逻辑（如键盘导航、querySelectorAll 索引）会与视觉顺序不一致；`is-entered` 缺失会让换位重播 `widgetIn` 闪烁；`SWAP_MIN_INTERVAL=80` / `SWAP_MIN_MOVE=8` 防抖移除会造成边界抖动；`ResizeObserver` 缺失会导致内容撑高压住下方卡片。
 
 ### 7.20 复用模式：面板图标文件夹（utils/folders.js）
@@ -882,6 +907,45 @@ HotListWidget 首屏 → getHotSnapshot(首个订阅平台) 同步取最佳快�
 - **新增功能时的动作**：接「目录 + 榜单」或「多端点带缓存」的第三方接口时照抄本模式：内存优先 + localStorage 持久化 + inflight Promise 去重 + TTL 判定 + 失败回退 stale/离线快照 + 返回 `{ live, stale, fallback, error }` 标记；目录类缓存 TTL 放宽（12h）、列表类收紧（5min）；离线兜底数据放 `config/` 纯数据。
 - **破坏风险**：返回对象的 `live/stale/fallback/error` 字段被 HotListWidget / HotListModal 直接消费（UI 显示「演示数据」提示），改契约需同步两处；`inflight` Map 是模块级状态，组件卸载不清理（靠 Promise 自然结束）；订阅 id 是接口平台 id（`WnBe01o371` 这类），旧内置 key 只能经 `HOT_LEGACY_ALIASES` 迁移，不要在组件里硬编码平台 id。
 
+### 7.23 复用模式：首屏代码分割（React.lazy + useLazyMounted）
+
+- **类型**：工程化 / 组合式
+- **载体文件**：`src/utils/lazy.js:4-10`（`useLazyMounted`）、`src/App.jsx:19-20`、`:130-145`（SettingsDrawer / WallpaperLibrary）、`src/components/WidgetBoard.jsx:35-37`（AddIconDialog / FolderPanel / WidgetIconEditor）、`src/components/GroupBar.jsx:17-18`（GroupFormModal / GroupSidebarSettings）、`src/components/widgets/CountdownWidget.jsx`（CountdownSettingsModal）、`vite.config.js:15-23`（manualChunks react-vendor）、`index.html:8-87`（`#app-boot` 占位骨架）
+- **复用范围**：6 个宿主共 8 个重型 UI 全部懒加载；首屏主 chunk 592.07kB（gzip 204.44kB）
+- **复用方式**：
+
+  ```jsx
+  const HeavyPanel = lazy(() => import('./HeavyPanel'))
+  const mounted = useLazyMounted(open)   // 首次激活后保持挂载，关闭不丢状态
+  // …
+  {mounted && (
+    <Suspense fallback={null}>
+      <HeavyPanel open={open} onClose={…} />
+    </Suspense>
+  )}
+  ```
+
+- **新增功能时的动作**：**必须**——新增含 antd 表单的重型弹窗/抽屉/面板（预计 >30kB）走此三件套；宿主需保留内部状态（草稿/滚动位置）时用 `useLazyMounted` 而非 `open && <X/>`；`Suspense fallback` 用 `null`（首屏已有 `#app-boot`，弹窗内不用骨架）；不要给已拆分组件加回静态 import
+- **破坏风险**：`useLazyMounted` 语义是「首次激活后常驻」，误改为随 open 卸载会丢表单草稿；`manualChunks` 只匹配 `node_modules` 内 react 系，改匹配规则会把业务代码卷进 vendor chunk；`#app-boot` 移除时机在 App 首个 `useEffect`，若首屏白屏先查该 effect 是否被异常中断
+
+### 7.24 复用模式：外观配置 resolveXxx（DEFAULTS + RANGES + 钳制读取）
+
+- **类型**：配置 / 纯函数
+- **载体文件**：`src/config/defaults.js:106-160`（ICON_STYLE_DEFAULTS / ICON_STYLE_RANGES / ICON_NAME_COLORS / resolveIconStyle）、`:192-227`（SEARCH_BAR_DEFAULTS / SEARCH_BAR_HEIGHT / SEARCH_BAR_RADIUS / SEARCH_BAR_OPACITY / resolveSearchBar）、`:219-222`（CLOCK_SIZE）、`resolveGroupSidebar`（`:167-190`）、`resolveBookmarkRadius`（`:94-103`）；消费方 `WidgetBoard.jsx:199-210`（iconStyle → CSS 变量）、`SearchBar.jsx:21`（bar）、`Hero.jsx:13-22`（clock）、`SettingsDrawer.jsx:113-114`
+- **复用范围**：面板图标外观（11 项）、搜索栏外观（4 项 + 历史开关）、时钟字号、分组侧边栏、收藏图标形状共 6 套外观配置全部走「默认值 + 滑杆范围 + resolve 钳制」口径
+- **复用方式**：
+
+  ```js
+  // defaults.js：默认值、范围、读取器三件套
+  export const XXX_DEFAULTS = { field: 56 }
+  export const XXX_RANGES = { field: { min: 40, max: 88, step: 1 } }
+  export function resolveXxx(source) { /* 补默认值 + clamp 钳制 + 白名单归一 */ }
+  // 组件：const value = resolveXxx(config.xxx)
+  ```
+
+- **新增功能时的动作**：新增任何「滑杆/开关可调外观」照抄三件套：DEFAULTS 进 `createDefaultConfig`、`RANGES` 供设置表单 min/max/step、组件一律经 `resolveXxx` 读取（禁止在组件里 `Number(config.xxx?.size) || 56` 散落兜底）；设置表单字段名与配置字段名可不同（如 `showBar` ↔ `show`），映射只写在 resolve 内
+- **破坏风险**：resolve 输出字段是 WidgetBoard / SearchBar / Hero 的消费契约，字段改名需三处同步；RANGES 与设置抽屉 Slider 的 min/max 必须一致（两处硬编码）；旧配置非法值由 resolve 钳制，跳过 resolve 直接读原始值会渲染出越界样式
+
 ---
 
 ## 8. 依赖与工程化约定
@@ -898,11 +962,11 @@ HotListWidget 首屏 → getHotSnapshot(首个订阅平台) 同步取最佳快�
 | --- | --- | --- |
 | 插件 | `@vitejs/plugin-react` | `vite.config.js:2-3`、`:8` |
 | base | `'./'`（相对路径，保证 `chrome-extension://` 下资源可加载；`pack-extension.mjs` 会校验 dist/index.html 无绝对路径） | `vite.config.js:6-7` |
-| 路径别名 | `@` → `./src`（`fileURLToPath(new URL('./src', import.meta.url))`），供 `main.jsx` 与 19 个组件引入 `styles/*.css`；⚠️ 当前为已暂存未提交改动 | `vite.config.js:1`、`:9-13`；`src/main.jsx:4-5` |
+| 路径别名 | `@` → `./src`（`fileURLToPath(new URL('./src', import.meta.url))`），供 `main.jsx` 与 23 个组件引入 `styles/*.css` | `vite.config.js:1`、`:9-13`；`src/main.jsx:4-5` |
 | 开发服务器 | `host: '0.0.0.0'`、`port: 5179`、`strictPort: true`、`open: false`（端口写死在 vite.config.js，2026-12-24 迁移自 npm script） | `vite.config.js:14`；`package.json:7` |
 | 端口 | dev 5179 / preview 4173；备用 `npm run dev:5178`（CLI 覆盖 config 端口） | `vite.config.js:14`；`package.json:7-8` |
 | 代理 / 环境变量 | 无 | `vite.config.js` |
-| 分包 / 优化 | 未配置 `manualChunks` 或动态 import；2026-12-24 实测输出 CSS 194.83kB（gzip 33.59kB）、JS 1,280.59kB（gzip 415.59kB），Vite 有 `chunks are larger than 500 kB` 警告 | 2026-12-24 `npm run build` 输出；`vite.config.js` |
+| 分包 / 优化 | `build.rollupOptions.output.manualChunks` 把 react/react-dom/scheduler 拆为 `react-vendor`（142.43kB / gzip 45.67kB）；重型 UI 走 `React.lazy`（7.23）；2026-12-25 实测主 chunk 592.07kB（gzip 204.44kB），仍有 `chunks are larger than 500 kB` 警告 | `vite.config.js:15-23`；2026-12-25 `npm run build` 输出 |
 | 构建产物 | `dist/`（已 gitignore）；`public/` 下 manifest.json / background.js / icons/ 原样拷入 dist | `.gitignore:2`；`public/` |
 | 扩展包 | `npm run build:ext` → `release/itab-newtab-chrome-v{version}.zip`（当前 1.0.0；校验 manifest_version=3、version 与 package.json 一致、引用文件存在、PNG 尺寸、无 eval） | `scripts/pack-extension.mjs:20-175`；`package.json:9` |
 | 图标生成 | `node scripts/build-icons.mjs` 生成 16/32/48/128 PNG 到 `public/icons/` | `scripts/build-icons.mjs:8-131` |
@@ -912,14 +976,14 @@ HotListWidget 首屏 → getHotSnapshot(首个订阅平台) 同步取最佳快�
 
 ```powershell
 cd D:\project\person\itab-link
-npm run build    # 2026-12-24 实测通过（vite 5.4.21，3108 modules）；无 lint/test 可跑
+npm run build    # 2026-12-25 实测通过（vite 5.4.21；主 chunk 592.07kB / gzip 204.44kB，react-vendor 142.43kB / gzip 45.67kB）；无 lint/test 可跑
 npm run dev      # 本地启动后确认 http://127.0.0.1:5179/ 可访问
 node scripts/pack-extension.mjs --skip-build   # 扩展校验 + 打包（会改写 release/ 下 zip，必要时还原）
 ```
 
-- 项目无 ESLint / Prettier / 单元测试 / CI / git hooks；**构建通过 ≠ 无回归**。手动回归至少覆盖：深浅色 / 跟随系统 / 主题色（顶栏、设置外观卡片、弹窗内 ThemeSwitch）、分组栏显隐与增删改 / 滚轮切组、5 种尺寸切换与 FLIP 拖拽换位、旧配置尺寸迁移、收藏/面板图标与「添加图标」三页、备忘录自动保存与窗口编辑、自定义搜索引擎增删改与切换、导入导出/同步码、断网天气降级、日历详情弹窗、设置抽屉 5 个标签页、组件级 CSS 按需加载（检查打包后样式无缺失）。
+- 项目无 ESLint / Prettier / 单元测试 / CI / git hooks；**构建通过 ≠ 无回归**。手动回归至少覆盖：深浅色 / 跟随系统 / 主题色（顶栏、设置外观卡片、弹窗内 ThemeSwitch）、分组栏显隐与增删改 / 滚轮切组、5 种尺寸切换与 FLIP 拖拽换位、旧配置尺寸迁移、收藏/面板图标与「添加图标」三页、备忘录自动保存与窗口编辑、自定义搜索引擎增删改与切换、导入导出/同步码、断网天气降级、日历详情弹窗、设置抽屉 8 个标签页（重点回归「图标」「搜索栏」两个新标签页）、组件级 CSS 按需加载（检查打包后样式无缺失）。
 
-**提交与分支约定**：当前分支 `main`；历史提交使用 Conventional Commits 前缀与 scope：`feat(widget-board): …`、`refactor(styles): …`、`refactor(board): …`、`fix(widgets): …`、`feat(weather) / feat(groups) / feat(memo) / feat(extension) / feat(theme) / feat(hotlist) / feat(wallpaper) / feat(topbar) / chore(config)`、`docs(memory): …`（截至 HEAD `50d3c55`）；架构记忆更新以 `docs(memory):` 提交。无 commit hook 强制，属团队约定。
+**提交与分支约定**：当前分支 `main`；历史提交使用 Conventional Commits 前缀与 scope：`feat(widget-board): …`、`refactor(settings): …`、`feat(search-bar): …`、`feat(settings): …`、`perf(app): …`、`refactor(styles): …`、`refactor(board): …`、`fix(widgets): …`、`feat(weather) / feat(groups) / feat(memo) / feat(extension) / feat(theme) / feat(hotlist) / feat(wallpaper) / feat(topbar) / chore(config)`、`docs(memory): …`（截至 HEAD `6190cd1`）；架构记忆更新以 `docs(memory):` 提交。无 commit hook 强制，属团队约定。
 
 ---
 
@@ -929,17 +993,17 @@ node scripts/pack-extension.mjs --skip-build   # 扩展校验 + 打包（会改�
 
 | 文件 | 风险 | 改动注意事项 |
 | --- | --- | --- |
-| `src/components/WidgetBoard.jsx`（1245 行，全仓最大 JSX） | 56px 网格瀑布流、FLIP 拖拽换位、5 尺寸右键菜单、滚轮切组、滑动动画、boardIcons（含文件夹）与弹窗全部集中 | 改 `cells` 要兼容 `kind: 'icon'` 分支；`previewOrder` 只改 `order` 不改 DOM 顺序；`findInsertBeforeKey` 必须用 `offsetLeft/offsetTop`；保留 `is-entered` / `ResizeObserver` / `prefers-reduced-motion` / `board.contains(event.target)`（`:464` 附近）/ `SWAP_MIN_*` 防抖；行跨度 `ROW_SPAN_UNIT=43` 与 `BOOKMARK_ICON_SIZE=56`、`ROW_GAP=30` 强耦合；空面板分支同样要挂 `modals`（`:869` 起） |
-| `src/store/ConfigContext.jsx`（232 行，核心链路） | 全部用户状态经它持久化；`prepareConfig`（`:161-172`）8 段迁移改坏会静默丢用户配置或重复换算尺寸；每次 config 变化全量 `JSON.stringify`（`:195`） | 新字段必须从 `createDefaultConfig` 给默认值；新增迁移配 `meta.<flag>` 且放在 `mergeConfig` 之前；`migrateIconGridUnit(upgradeWeatherDefaultSize(raw))` 顺序不能调换；不要把 `localStorage` 访问扩散到组件 |
-| `src/components/SettingsDrawer.jsx`（1097 行） | 5 个标签页集中：外观（含跟随系统/主题色/壁纸/收藏图标形状，**图标大小滑杆已移除**）/ 时间 / 搜索（含自定义引擎管理）/ 小组件（当前分组开关）/ 同步（导入导出/同步码/WebDAV） | 改表单字段先对照 `createDefaultConfig` 字段名；上传文件回调务必保留 `event.target.value = ''` 复位；改 `rootClassName`（`:1052` 附近）会破坏抽屉明暗样式；小组件开关写的是**当前分组** `widgets[key]`，不要改成顶层 |
+| `src/store/ConfigContext.jsx`（249 行，核心链路） | 全部用户状态经它持久化；`prepareConfig`（`:163-179`）9 段迁移改坏会静默丢用户配置或重复换算尺寸；每次 config 变化全量 `JSON.stringify`（`:195`） | 新字段必须从 `createDefaultConfig` 给默认值；新增迁移配 `meta.<flag>` 且放在 `mergeConfig` 之前；`migrateClockSizePx(migrateIconGridUnit(upgradeWeatherDefaultSize(raw)))` 顺序不能调换；不要把 `localStorage` 访问扩散到组件 |
+| `src/components/SettingsDrawer.jsx`（1427 行，全仓最大 JSX） | 8 个标签页集中（自定义侧边导航 `.sd-shell`）：外观 / 图标（11 项外观 + 重置布局）/ 时间 / 搜索栏（外观 + 引擎 + 历史）/ 小组件 / 侧边栏 / 同步 / 关于；已 `React.lazy` 懒加载不进首屏 | 改表单字段先对照 `createDefaultConfig` 字段名；外观配置一律走 `resolveXxx`（7.24）；上传文件回调务必保留 `event.target.value = ''` 复位；改 `rootClassName`（`:1375` 附近）会破坏抽屉明暗样式；小组件开关写的是**当前分组** `widgets[key]`，不要改成顶层；新增标签页 = `tabs` 数组追加一项 + 对应 section 常量 |
 | `src/components/AddIconDialog.jsx`（796 行） | 「添加图标」三页弹窗 + 自定义图标页（内嵌表单/列表/编辑），直接写目标分组 `boardIcons` 与 `widgets` | 三个标签页共用同一套表单与 `IconColorsRow`；写入必须带 `targetGroupId` 走 `patchGroup`（`:157`、`:166`、`:282`、`:297`）；改动图标数据结构需同步 `BookmarkIcon`、`WidgetBoard` 与编辑回填 |
-| `src/components/widgets/CountdownWidget.jsx`（694 行）+ `src/styles/CountdownWidget.css`（1580 行，最大 CSS） | 配置弹窗/预览/工作日算法/背景与字体/深浅色样式混在单文件；含 1s 定时器与多处 patchConfig | 改 `countdownPlan`（`:85`）或 `computeModel` 影响 5 种尺寸的展示；改主题相关样式需同时检查 `CountdownWidget.css` 的 `body[data-theme='dark'] .cd-config ...` 段与 1180/860/760 断点 |
+| `src/components/widgets/CountdownWidget.jsx`（63 行）+ `countdownShared.jsx`（268 行）+ `CountdownSettingsModal.jsx`（415 行）+ `CountdownWidget.css`（1580 行，最大 CSS） | 渲染壳极薄：倒计时计算/常量/预览在 `countdownShared`（`readSettings`/`computeModel`/`buildCardStyle`/`CountdownContent`），配置弹窗独立懒加载 | 改 `computeModel`/`buildCardStyle` 影响 5 种尺寸展示与配置预览（弹窗内 `PREVIEW_PLAN` 固定大号形态）；`readSettings` 是配置读取契约（旧字段兜底集中在此）；改主题样式需同时检查 `CountdownWidget.css` 的 `body[data-theme='dark'] .cd-config ...` 段与断点 |
+| `src/components/WidgetBoard.jsx`（1228 行，全仓最大 JSX 之一） | 56px 网格瀑布流、FLIP 拖拽换位、5 尺寸右键菜单、滚轮切组、滑动动画、`iconStyle` 外观变量注入、boardIcons（含文件夹）与弹窗（3 个懒加载）全部集中 | 改 `cells` 要兼容 `kind: 'icon'` 分支；`previewOrder` 只改 `order` 不改 DOM 顺序；`findInsertBeforeKey` 必须用 `offsetLeft/offsetTop`；保留 `is-entered` / `ResizeObserver` / `prefers-reduced-motion` / `board.contains(event.target)`（`:475` 附近）/ `SWAP_MIN_*` 防抖；行跨度单位 `rowUnit = (iconSize + rowGap) / 2` 与 `iconStyle` 强耦合（`gapSync` 关闭时纵向沿用 `ROW_GAP=30`），`BOOKMARK_ICON_SIZE=56` 为默认；空面板分支同样要挂 `modals`（`:1102` 起） |
 | `src/components/WeatherDetailModal.jsx`（660 行）+ `src/styles/WeatherDetailModal.css`（971 行） | 天气详情弹窗：城市列表增删切换、逐小时与七日详情、摘要卡片、定位/刷新/搜索 | 城市列表写回统一走 `persistCities` 回调（`WeatherWidget.jsx:255`）；摘要缺失自动补拉（`WeatherWidget.jsx:235`）；弹窗内滚动不得冒泡到看板（`WidgetBoard.jsx:390`）；触屏端有 `@media (hover: none)`（CSS `:510`） |
 | `src/components/widgets/WeatherWidget.jsx`（463 行） | 多城市列表规整/去重、当前城市卡片、详情弹窗宿主、自动定位、按 `visual` 档位裁剪；refs 镜像 state 供异步回调读取 | normalizeCities / persistCities / addCity 三处是城市数据契约（`{ id, city, region, latitude, longitude, located }`）；切换城市先清旧数据防串显；不要在 effect 外直接读 `cities` state（用 `citiesRef`） |
 | `src/components/widgets/MemoWidget.jsx`（490 行）+ `MemoWidget.css`（940 行） | tile/bar/list/split 四种视图 + 窗口 Modal + 编辑/预览双窗格 + 600ms 防抖自动保存 | memoPlan（`:21`）视图分支与编辑草稿/防抖保存（`:123`）是最易回归点；窗口 Modal 复用同一 `MemoEditor`；写入是顶层 `config.memos`（非分组数据） |
-| `src/components/GroupBar.jsx`（336 行） | 右侧悬浮分组栏：右边缘 24px 显隐 + 标签页 + 分组右键菜单 + 新增/编辑/删除确认 + 底部齿轮打开分组侧边栏配置弹框 | 显隐由右边缘 `pointermove` 驱动（`:63-80`），不要改成常驻；新增/编辑走同一个 Modal（`editing` 区分，`:115-142`），新增默认复制当前分组（`clonePlain`）；删除需 `modal.confirm` 并至少保留 1 个分组（`:144-169`）；切换只写 `activeGroupId`（`:171-173`） |
+| `src/components/GroupBar.jsx`（298 行） | 右侧悬浮分组栏：右边缘 24px 显隐 + 标签页 + 分组右键菜单 + 新增/编辑/删除确认（表单 UI 已拆至懒加载 `GroupFormModal`）+ 底部齿轮打开分组侧边栏配置弹框（懒加载） | 显隐由右边缘 `pointermove` 驱动（`:63-80`），不要改成常驻；新增/编辑走 `GroupFormModal`（`editing` 区分），新增默认复制当前分组（`clonePlain`）；删除需 `modal.confirm` 并至少保留 1 个分组（`:144-169`）；切换只写 `activeGroupId`（`:171-173`） |
 | `src/config/widgets.js`（97 行）+ `src/utils/widgetSize.js`（50 行）+ `src/utils/groups.js`（137 行） | 56px 网格几何、5 种尺寸与 `visual` 映射、旧尺寸别名/换算、分组规整的唯一来源；被 store、WidgetBoard 与全部 10 个组件消费 | 配置字段只增不删；重命名 WIDGETS key 会使各分组 `layout.order/sizes/widgets` 失效；改 `WIDGET_SIZES` key 同步 `SIZE_TIERS`、`LEGACY_SIZE_ALIASES`、`LEGACY_TO_ICON_SIZE`、`normalizeLayoutSizes` 与 `WidgetBoard.css` 5 格菜单；**禁止**让 `groups.js` import `defaults.js`（会成环） |
-| `src/styles/widgets.css`（465 行）+ `src/styles/global.css`（1428 行）+ 19 个组件级 CSS | 公共卡片/网格/动画与设计变量在全局，组件私有样式按需注入 | 公共规则与组件私有规则边界见 7.18；改 `widgets.css` 的 `.widget-slot` / `.widget-caption` / `.is-mini` / `.is-bar` / `.is-column` 会影响全部 10 个组件；`--accent*` 只读不重定义；响应式断点 560/760/860/900/1080/1180 分散在多份 CSS |
+| `src/styles/widgets.css`（465 行）+ `src/styles/global.css`（1917 行）+ 23 个组件级 CSS | 公共卡片/网格/动画与设计变量在全局，组件私有样式按需注入 | 公共规则与组件私有规则边界见 7.18；改 `widgets.css` 的 `.widget-slot` / `.widget-caption` / `.is-mini` / `.is-bar` / `.is-column` 会影响全部 10 个组件；`--accent*` 只读不重定义；响应式断点 560/760/860/900/1080/1180 分散在多份 CSS |
 | `src/utils/sync.js`（214 行） | 导入导出/同步码/WebDAV 共用一个校验与导出载荷；含硬编码存储键（`:207`）与 CORS 提示文案 | 改导出剥离字段会同时影响 JSON 导出、同步码、WebDAV 三种通道；WebDAV 端点/目录名 `itab/itab-config.json` 是外部契约；旧格式导入自动迁移靠 `ConfigContext.replaceConfig` |
 | `scripts/pack-extension.mjs`（175 行）+ `public/manifest.json`（30 行）+ `vite.config.js`（15 行） | 扩展打包与发布校验（manifest 版本、引用文件、PNG 尺寸、无 eval、相对路径）与 `@` 别名解析 | 新增校验失败即中断打包；改 zip 结构需同步 `manifest.json` 路径；`base: './'` 与 `resolve.alias['@']` 必须保持；`package.json.version` 与 `manifest.json.version` 必须一致 |
 
@@ -957,8 +1021,8 @@ node scripts/pack-extension.mjs --skip-build   # 扩展校验 + 打包（会改�
 | 重复分支 | 10 个组件的 `xxxPlan` | 每个 plan 都手写 `mini / bar / column / 1x1 / 2x1` 分支，靠注释与约定保持语义一致而非共享函数 | 属可接受复用；调整 `visual` 语义需同步 10 处 plan，改动前先 grep `size?.visual` |
 | 历史迁移代码 | `src/store/ConfigContext.jsx:31-60`、`:62-126` | `dropLegacyMemoSample` 硬编码旧示例备忘录正文；`upgradeWeatherDefaultSize` / `migrateIconGridUnit` / `dropLegacyBookmarkIconSize` 为 v2/v3 一次性迁移 | 保留至确认无旧缓存用户后再删；新增迁移须沿用 `meta.*` 标记模式 |
 | 二进制产物入库 | `release/itab-newtab-chrome-v1.0.0.zip`（约 391.6KB，已 git 跟踪） | 每次 `npm run build:ext` 都会产生二进制 diff；`.gitignore` 未忽略 `release/` | 如不希望 diff 噪声，可改为发布页产物或加入 `.gitignore`（属团队决策，未改动） |
-| 文档漂移 | `README.md:124`、`memory/PROJECT_ARCHITECTURE_2026-12-22.md` | README 项目结构段仍写 `styles/ # global.css、widgets.css`（未反映 22 个组件级 CSS）；README:97 端口说明仍写 5178（实际 5179）；归档的 2026-12-22 版架构记忆部分行号/行数已过期 | 以本文件为准；旧文件仅作历史记录；README 待补更新 |
-| ⚠️ 推断 | 19 个组件级 CSS 文件中的细节样式/断点与拆分前等价性 | 本轮按提交 `91e9bad`（9005 行新增 / 8876 行删除）与抽样文件确认拆分映射，未逐行比对全部 19 份 CSS | 验证方法：对任一组件 CSS 与 `git show 91e9bad^:src/styles/widgets.css` 的分节做 diff 抽查 |
+| 文档漂移 | `README.md:124`、`memory/PROJECT_ARCHITECTURE_2026-12-22.md` | README 项目结构段仍写 `styles/ # global.css、widgets.css`（未反映 23 个组件级 CSS）；README:97 端口说明仍写 5178（实际 5179）；归档的 2026-12-22 版架构记忆部分行号/行数已过期 | 以本文件为准；旧文件仅作历史记录；README 待补更新 |
+| ⚠️ 推断 | 23 个组件级 CSS 文件中的细节样式/断点与拆分前等价性 | 本轮按提交 `91e9bad`（9005 行新增 / 8876 行删除）与抽样文件确认拆分映射，未逐行比对全部 23 份 CSS | 验证方法：对任一组件 CSS 与 `git show 91e9bad^:src/styles/widgets.css` 的分节做 diff 抽查 |
 
 ### 9.3 待补齐项
 
@@ -967,10 +1031,10 @@ node scripts/pack-extension.mjs --skip-build   # 扩展校验 + 打包（会改�
 | 单元测试 | 无测试文件、无测试框架（`package.json` 无 test 脚本） | 先对纯函数下手（`services/almanac.js`、`config/widgets.js` 的 `normalizeWidgetSizeKey`、`utils/widgetSize.js`、`utils/groups.js`、`utils/theme.js`、`utils/searchEngines.js`、`utils/format.js`、`ConfigContext.jsx` 迁移链）引入 vitest；再补组件关键路径（plan 分支、sync 校验、分组迁移、FLIP 插入锚点） |
 | Lint / 格式化 | 无 ESLint / Prettier / EditorConfig | 可加 ESLint flat config + Prettier 固化第 6 章约定（2 空格、单引号、无分号、LF）；先只检查新改文件避免全仓格式化噪音 |
 | CI | 无 CI/CD 配置 | 平台无关的最小流水线：`npm ci && npm run build && node scripts/pack-extension.mjs --skip-build`；有测试后加 `npm test` |
-| 构建分包 | JS 1,280.59kB（gzip 415.59kB），CSS 194.83kB（gzip 33.59kB），Vite 有 >500kB 警告 | 在 `vite.config.js` 加 `build.rollupOptions.output.manualChunks`（如 antd/icons 独立 chunk）；或评估动态 import 弹窗，但不要破坏现有单入口与扩展相对路径 |
+| 构建分包 | react-vendor 已拆出（142.43kB / gzip 45.67kB），主 chunk 592.07kB（gzip 204.44kB）仍 >500kB（antd 全量进主包） | 剩余主包以 antd 为主：评估 `manualChunks` 继续拆 antd/icons，或评估 `vite-plugin-style-import` 等按需引入；不要破坏现有单入口与扩展相对路径 |
 | 类型系统 | 无 TypeScript / JSDoc 类型检查 | 可先给 `config/defaults.js` 的 `createDefaultConfig` 与 `utils/sync.js`、`utils/groups.js`、`ConfigContext.jsx` 公共函数补 JSDoc `@param/@returns` |
 | 扩展形态 | 已实现 Chrome MV3 扩展打包（`npm run build:ext` → `release/`）；未做 Firefox / Edge 商店发布与上架文案 | 继续沿用 `STORAGE_KEY` 不改存储键；新增 `manifest` 权限需评估商店审核 |
-| 文档同步 | `README.md` 项目结构段未同步组件级 CSS 拆分 | 将 `styles/` 说明更新为「global.css、widgets.css + 19 个组件级 CSS」 |
+| 文档同步 | `README.md` 项目结构段未同步组件级 CSS 拆分 | 将 `styles/` 说明更新为「global.css、widgets.css + 23 个组件级 CSS」 |
 | 性能 | 单 JS 1.21MB + 全量序列化持久化 | 评估 `manualChunks` 与持久化分层（见 9.5） |
 
 ### 9.4 平台 / 版本特异性代码
@@ -990,7 +1054,7 @@ node scripts/pack-extension.mjs --skip-build   # 扩展校验 + 打包（会改�
 | `src/components/GroupBar.jsx:63-80` | `window` 级 `pointermove` + 右边缘 24px 触发 + `HIDE_DELAY=260ms` | 触屏/指针事件缺失环境不显示分组栏；不要把显隐改成 hover CSS |
 | `src/components/widgets/BookmarksWidget.jsx:96-110` | 右键菜单外部点击判定 `.closest('.ant-popover')` + 捕获阶段 scroll 监听 | 防止点击 Popconfirm 气泡被误判为外部点击 |
 | `src/styles/global.css:1358`、`:1364`、`:1421`；各组件级 CSS 的 `@media` | 响应式断点 1180 / 760 / 900 / 560 / 860 / 1080 等；`prefers-reduced-motion`（`global.css:1421`）关闭动画；`WeatherDetailModal.css:510` 的 `@media (hover: none)` | 面板最大宽 1350px（`widgets.css:29`）；移动端列距收窄为 16px（`widgets.css:352-361`）；新增组件样式沿用所在 CSS 的断点约定 |
-| `src/App.jsx:33-35`、`:38-40` | `document.body.dataset.theme` + `documentElement.style` 内联 `--accent*` | antd Portal（Modal/Drawer）在 body 下，需 body 上同步主题属性才能读 CSS 变量；Drawer 另用 `rootClassName` `sd-dark/sd-light`（`SettingsDrawer.jsx:1052`） |
+| `src/App.jsx:80`、`:85` | `document.body.dataset.theme` + `documentElement.style` 内联 `--accent*` | antd Portal（Modal/Drawer）在 body 下，需 body 上同步主题属性才能读 CSS 变量；Drawer 另用 `rootClassName` `sd-dark/sd-light`（`SettingsDrawer.jsx:1375`） |
 | `src/App.jsx:14-15` | antd `zh_CN` locale + dayjs `zh-cn` | 新时间格式必须与中文 locale 一致 |
 | `public/manifest.json`、`public/background.js`、`vite.config.js:6-13` | Chrome MV3：`chrome_url_overrides.newtab`、`action.onClicked` 打开新标签页、`host_permissions` http/https、单扩展 CSP 禁 eval/inline script、`@` 别名 | 扩展环境无 `window.open` 限制时直接 `chrome.tabs.create`；`base: './'` 与 `@` 别名必须保持 |
 
@@ -1003,7 +1067,7 @@ node scripts/pack-extension.mjs --skip-build   # 扩展校验 + 打包（会改�
 | `src/components/Hero.jsx:7-14`、`src/components/widgets/WorldClockWidget.jsx:46-48`、`CountdownWidget.jsx:307-310`（1s）；`AlmanacWidget.jsx:18-21`（30s） | 1s 定时器每秒触发对应组件重渲染；Countdown 每秒重算 `computeModel` + 工作日缓存 | 保持 `useMemo` 依赖最小化；不要把全局面板 state 提到这些组件；重计算放 `useMemo`/services 缓存 |
 | `src/components/WidgetBoard.jsx:224-241`、`:360-427`、`:738-817` | 拖拽/切组过程中 `dragKey`/`overKey`/`previewOrder`/`slideDir` state 变化重渲染整个面板；滚轮事件高频触发 | 不要在 `cells` 里做重计算；滚轮 handler 已有 600ms 冷却与可滚子容器判断，不要移除防抖逻辑；拖拽 handler 不要加多余 setState |
 | `src/services/weather.js:91-101` + `:302-359` | 每次切换城市/刷新发起 2 个请求（forecast + air 并行），各 6s 超时；详情弹窗打开时对每个非当前城市补拉摘要（单请求） | 不要在 render 里调 `loadWeather`；摘要补拉已有「缺失才拉」判断（`WeatherWidget.jsx:235`），避免无谓刷新；切换城市 effect 先清旧数据防串显 |
-| `npm run build` 产物（2026-12-24） | 单 JS 1,280.59kB（gzip 415.59kB），CSS 194.83kB（gzip 33.59kB），3108 modules；Vite 警告 chunk >500kB | 新增重依赖先评估；可用 `manualChunks` 把 antd/icons 拆出但不改变首屏加载与扩展相对路径 |
+| `npm run build` 产物（2026-12-25） | 主 chunk 592.07kB（gzip 204.44kB）+ react-vendor 142.43kB（gzip 45.67kB）；SettingsDrawer 63.51kB、CountdownSettingsModal 80.83kB、WallpaperLibrary 17.19kB、AddIconDialog 25.99kB 等懒加载块；Vite 仍警告主 chunk >500kB | 新增重依赖先评估；antd 若继续膨胀可再拆 vendor chunk，但注意懒加载弹窗首次打开的下载延迟 |
 | `src/components/widgets/BookmarksWidget.jsx:45-50`、`DockWidget.jsx:38-46` | 书签数量增长时分类/分组 `useMemo` 全量遍历；Dock 文件夹取前 4 个**缩略图** | 控制书签数量上限或分页（未做）；新增的书签视图避免 O(n²) 过滤 |
 | `src/components/WidgetBoard.jsx:456-476`、`BookmarksWidget.jsx:96-110` | 右键菜单打开时在 `window` 挂 4 个监听（pointerdown/keydown/resize/scroll capture）并带 cleanup | 复用时务必保持 effect 依赖 `[menu]` 与全部 removeEventListener 成对 |
 | `src/App.jsx:38-40`、`src/utils/theme.js:89-96` | 主题色/深浅色变化时重算 4 个 CSS 变量并写内联样式 | 只在 `themeColor`/`isDark` 变化时执行（依赖数组已限定）；不要把颜色计算放进 render 或每秒定时器路径 |
@@ -1022,5 +1086,6 @@ node scripts/pack-extension.mjs --skip-build   # 扩展校验 + 打包（会改�
 | 2026-12-24（同上轮） | 口径修正：useConfig 消费方 16→17 个文件（+GroupSidebarSettings）；`App.useApp()` 11 个文件 | 增量 |
 | 2026-12-24 18:10（增量校验） | 基线刷新 `91e9bad` → `50d3c55`（10 个提交）：① 热搜数据源硬编码升级为实时接口（`services/hotList.js` + `config/hotCatalog.js` + `HotListModal.jsx` + `HotPlatformIcon.jsx`，双缓存降级与后台预取）；② 面板图标文件夹（`utils/folders.js` + `FolderPanel.jsx`，拖拽合并/重命名/解散）；③ 壁纸库与动态壁纸（`services/wallpapers.js` + `config/wallpapers.js` + `WallpaperLibrary.jsx`，必应/Wallhaven/Deepin/纯 CSS 动画）；④ 顶栏重构为右上角悬浮操作栏 + 自动隐藏（TopBar 61→72 行，emit open-wallpaper-library）；⑤ 开发端口迁移至 `vite.config.js`（5179 + strictPort）；⑥ 修复弹窗拖拽事件冒泡导致看板卡片误拖；⑦ 修复 StrictMode 下必应壁纸请求被取消（App `bingAttemptRef`）。行数变化：`WidgetBoard` 912→1245、`ConfigContext` 196→232（8 段迁移）、`defaults.js` 308→224、`App.jsx` 94→134、`SettingsDrawer` 1069→1097、`WeatherWidget` 463→504；CSS 19→22 个组件级文件（+WallpaperLibrary/HotListModal/FolderPanel.css）；复用模式 18→21 条（新增 7.20/7.21/7.22，重写 7.8）；第 4 章链路 5 重写 + 新增链路 11/12；`npm run build` 2026-12-24 实测通过（3108 modules，CSS 194.83kB / gzip 33.59kB，JS 1,280.59kB / gzip 415.59kB） | 增量 |
 | 2026-12-24 16:20（长期记忆位置迁移） | 按用户要求把权威长期记忆由 `.workbuddy/memory/` 迁至 `memory/`：主文档与索引落地 `memory/PROJECT_ARCHITECTURE.md`、`memory/MEMORY.md`；2026-12-22 历史版归档为 `memory/PROJECT_ARCHITECTURE_2026-12-22.md`；`.workbuddy/memory/` 仅保留指针文件与工作日志以保证自动加载链路；扫描快照同步至 `memory/scan/` | 增量 |
+| 2026-12-25 18:05（增量校验） | 基线刷新 `50d3c55` → `6190cd1`（5 个提交）：① 设置抽屉重构为自定义侧边导航（`.sd-shell`/`.sd-nav`，antd `Tabs` 移除，8 标签页 + 关于页）；② 新增面板图标外观配置（`iconStyle` 11 项 + `resolveIconStyle`，WidgetBoard CSS 变量注入）与「重置图标布局」；③ 搜索栏外观自定义（`showBar/barHeight/barRadius/barOpacity` + `resolveSearchBar`）与搜索历史开关（`showHistory`）；④ 时钟设置重构（`clock.show` 总开关、`CLOCK_SIZE` 60–160px、`CLOCK_COLORS` 换色、`migrateClockSizePx` 一次性迁移）；⑤ CountdownWidget 694→63 行拆分（`countdownShared.jsx` 纯函数 + `CountdownSettingsModal.jsx` 懒加载）；⑥ GroupBar 表单拆出 `GroupFormModal`（懒加载）；⑦ 首屏代码分割（`React.lazy` + `useLazyMounted` + `manualChunks` react-vendor + `#app-boot` 占位），首屏主 chunk 1,280.59kB → 592.07kB（gzip 415.59kB → 204.44kB）。行数变化：`App.jsx` 134→151、`SettingsDrawer` 1097→1427、`WidgetBoard` 1245→1228、`defaults.js` 224→339、`ConfigContext` 232→249、`GroupBar` 336→298、`Hero` 59→64、`SearchBar` 174→184、`global.css` 1428→1917；CSS 22→23 个组件级文件（+AboutSection.css）；复用模式 21→24 条（新增 7.23 首屏代码分割 / 7.24 外观配置 resolveXxx）；第 4 章新增链路 13；`npm run build` 2026-12-25 实测通过 | 增量 |
 
-**增量触发提示（改哪些文件要回来更新本文）**：`package.json` / `vite.config.js` / `public/manifest.json` / `scripts/*.mjs` → 第 2/7.17/8 章；`config/widgets.js` 注册表/5 尺寸/`visual`/旧尺寸映射 → 第 3/4 链路 3/5/7.2/7.4/7.19 章；`defaults.js` 配置字段 → 第 3/4 链路 1/7.3/7.12 章；`store/ConfigContext.jsx` 迁移链 → 第 3/4 链路 1/5/7.3/9.1 章；`utils/groups.js` 或 `GroupBar.jsx` → 第 3/4 链路 9/5/7.14 章；`utils/theme.js` 或 `App.jsx` 主题接线 → 第 4 链路 2/5/7.15/9.4 章；`utils/searchEngines.js` 或 `SearchBar.jsx` → 第 4/7.16 章；`WidgetBoard.jsx` 网格/拖拽/右键/切组逻辑 → 第 3/4 链路 3/4/9/5/7.19/9.1 章；`src/styles/` 任意 CSS 拆分或断点调整 → 第 1/3/6/7.18/9.1/9.4 章；`MemoWidget.jsx` → 第 3/4 链路 10/7.4 章；`services/weather.js` / `WeatherWidget.jsx` / `WeatherDetailModal.jsx` → 第 3/4 链路 6/7.9/9.1 章；新外部 API → 第 2/4/7.9 章；新 utils/sync 能力 → 第 3/7.12 章；大文件行数变化 → 第 3/9.1 章与本文头部日期。
+**增量触发提示（改哪些文件要回来更新本文）**：`package.json` / `vite.config.js` / `public/manifest.json` / `scripts/*.mjs` / `index.html` → 第 2/7.17/7.23/8 章；`config/widgets.js` 注册表/5 尺寸/`visual`/旧尺寸映射 → 第 3/4 链路 3/5/7.2/7.4/7.19 章；`defaults.js` 配置字段（含新增 resolveXxx 外观配置）→ 第 3/4 链路 1/13/7.3/7.12/7.24 章；`store/ConfigContext.jsx` 迁移链 → 第 3/4 链路 1/5/7.3/9.1 章；`utils/groups.js` 或 `GroupBar.jsx` / `GroupFormModal.jsx` → 第 3/4 链路 9/5/7.14 章；`utils/lazy.js` 或任何 `React.lazy` 宿主 → 第 5/7.23 章；`utils/theme.js` 或 `App.jsx` 主题接线 → 第 4 链路 2/5/7.15/9.4 章；`utils/searchEngines.js` 或 `SearchBar.jsx` → 第 4/7.16 章；`WidgetBoard.jsx` 网格/拖拽/右键/切组/`iconStyle` 逻辑 → 第 3/4 链路 3/4/9/5/7.19/9.1 章；`src/styles/` 任意 CSS 拆分或断点调整 → 第 1/3/6/7.18/9.1/9.4 章；`widgets/countdownShared.jsx` / `CountdownSettingsModal.jsx` → 第 3/7.4 章；`MemoWidget.jsx` → 第 3/4 链路 10/7.4 章；`services/weather.js` / `WeatherWidget.jsx` / `WeatherDetailModal.jsx` → 第 3/4 链路 6/7.9/9.1 章；新外部 API → 第 2/4/7.9 章；新 utils/sync 能力 → 第 3/7.12 章；大文件行数变化 → 第 3/9.1 章与本文头部日期。
