@@ -15,6 +15,7 @@ import {
   DeleteOutlined,
   DownloadOutlined,
   EditOutlined,
+  InfoCircleOutlined,
   LayoutOutlined,
   PictureOutlined,
   PlusOutlined,
@@ -22,6 +23,7 @@ import {
   SearchOutlined,
   UploadOutlined,
 } from '@ant-design/icons'
+import pkg from '../../package.json'
 import {
   BOOKMARK_SHAPES,
   CLOCK_COLORS,
@@ -55,6 +57,7 @@ import {
   storageUsage,
 } from '../utils/sync'
 import { readImageAsDataUrl, resolveWallpaperImageUrl } from '../utils/image'
+import AboutSection from './AboutSection'
 import GroupSidebarSettings from './GroupSidebarSettings'
 import { normalizeThemeColor, resolveIsDark, useSystemDark } from '../utils/theme'
 import { getActiveGroup, patchGroup } from '../utils/groups'
@@ -1358,6 +1361,7 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose, onOpen
     { key: 'widgets', label: '小组件', desc: '当前分组的组件显隐与工作时段', icon: <AppstoreOutlined />, children: widgetsSection },
     { key: 'sidebar', label: '侧边栏', desc: '分组侧边栏的位置、显隐与外观', icon: <LayoutOutlined />, children: sidebarSection },
     { key: 'data', label: '同步', desc: '导入导出、同步码与 WebDAV 备份', icon: <CloudSyncOutlined />, children: dataSection },
+    { key: 'about', label: '关于', desc: `版本: ${pkg.version}`, icon: <InfoCircleOutlined />, children: <AboutSection /> },
   ]
   const activeTab = tabs.find((item) => item.key === tab) || tabs[0]
 
