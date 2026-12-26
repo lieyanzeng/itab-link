@@ -20,19 +20,27 @@
   gap: 9px;
   padding: 9px 10px;
   border-radius: 13px;
-  border: 1px solid transparent;
-  background: var(--chip-bg);
+  /* 内嵌薄片：竖向渐变 + 顶缘高光，悬停亮起并上浮 */
+  border: 1px solid var(--tile-line);
+  background: linear-gradient(180deg, var(--tile-a), var(--tile-b));
+  box-shadow: inset 0 1px 0 var(--tile-hi), var(--tile-shadow);
   color: var(--text-1);
   font-family: inherit;
   text-align: left;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.3s var(--ease-out);
 }
 
 .quick-btn:hover {
-  background: rgba(var(--accent-rgb), 0.16);
+  background: linear-gradient(180deg, var(--tile-hover-a), var(--tile-hover-b));
   border-color: rgba(var(--accent-rgb), 0.32);
+  box-shadow: inset 0 1px 0 var(--tile-hi), 0 8px 18px -12px rgba(var(--accent-rgb), 0.7);
   transform: translateY(-1px);
+}
+
+.quick-btn:active {
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.18);
+  transform: translateY(0) scale(0.98);
 }
 
 .quick-icon {
@@ -42,14 +50,16 @@
   width: 28px;
   height: 28px;
   border-radius: 9px;
-  background: rgba(var(--accent-rgb), 0.18);
+  background: linear-gradient(180deg, rgba(var(--accent-rgb), 0.34), rgba(var(--accent-rgb), 0.14));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 0 0 1px rgba(var(--accent-rgb), 0.2);
   color: var(--accent-soft);
   font-size: 13px;
 }
 
 [data-theme='light'] .quick-icon {
   color: var(--accent-strong);
-  background: rgba(var(--accent-rgb), 0.12);
+  background: linear-gradient(180deg, rgba(var(--accent-rgb), 0.22), rgba(var(--accent-rgb), 0.1));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 0 0 1px rgba(var(--accent-rgb), 0.14);
 }
 
 .quick-text {
@@ -225,6 +235,21 @@
 .quick-widget.is-2x1 .quick-btn {
   justify-content: center;
   padding: 6px 10px;
+}
+
+/* 迷你卡 / 横条卡 / 竖条卡里按钮只留图标：去掉薄片边框与投影，直接贴在卡片上 */
+.quick-widget.is-mini .quick-btn,
+.quick-widget.is-bar .quick-btn,
+.quick-widget.is-column .quick-btn {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.quick-widget.is-mini .quick-btn:hover,
+.quick-widget.is-bar .quick-btn:hover,
+.quick-widget.is-column .quick-btn:hover {
+  border-color: var(--tile-line);
+  box-shadow: inset 0 1px 0 var(--tile-hi);
 }
 
 /* 快捷操作：只留第一个操作图标 */

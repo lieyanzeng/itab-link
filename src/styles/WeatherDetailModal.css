@@ -6,6 +6,7 @@
   padding-bottom: 0;
 }
 
+/* 固定的蓝色实底面板：背景不透明，关掉 global.css 给弹窗的背景模糊，只补一道顶缘镜面高光 */
 .weather-detail-modal .ant-modal-content {
   padding: 0;
   overflow: hidden;
@@ -16,7 +17,10 @@
     radial-gradient(90% 70% at 10% 0%, rgba(84, 163, 242, 0.55), transparent 55%),
     linear-gradient(165deg, #2d7cc2 0%, #2066ad 48%, #154a84 100%);
   color: #fff;
-  box-shadow: 0 44px 110px -42px rgba(6, 24, 48, 0.85);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 -1px 0 rgba(0, 0, 0, 0.12),
+    0 44px 110px -42px rgba(6, 24, 48, 0.85);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 /* 弹窗固定蓝白配色，不随页面深浅主题变化（参考天气 App 视觉） */

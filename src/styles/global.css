@@ -304,19 +304,29 @@ body[data-theme='light'] {
   height: 38px;
   padding: 0;
   border: none;
-  border-radius: 10px;
-  background: transparent;
+  border-radius: 50%;
+  /* 悬浮在壁纸上的玻璃圆钮 */
+  background: linear-gradient(180deg, var(--tile-a), var(--tile-b));
+  box-shadow: inset 0 1px 0 var(--glass-hi), inset 0 0 0 1px var(--tile-line), var(--tile-shadow);
   color: var(--text-2);
   font-size: 18px;
   line-height: 1;
   cursor: pointer;
-  transition: background 0.22s ease, color 0.22s ease, transform 0.22s ease;
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  transition: background 0.22s ease, color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, transform 0.3s var(--ease-spring);
 }
 
 .icon-btn:hover {
-  background: var(--chip-bg);
+  background: linear-gradient(180deg, var(--tile-hover-a), var(--tile-hover-b));
+  box-shadow: inset 0 1px 0 var(--glass-hi), inset 0 0 0 1px var(--tile-line),
+    0 8px 18px -12px rgba(0, 0, 0, 0.6);
   color: var(--text-1);
-  transform: translateY(-1px);
+  transform: translateY(-1px) scale(1.05);
+}
+
+.icon-btn:active {
+  transform: scale(0.94);
 }
 
 .icon-btn:focus-visible {
@@ -326,7 +336,9 @@ body[data-theme='light'] {
 
 .icon-btn.is-active {
   color: var(--accent);
-  background: rgba(var(--accent-rgb), 0.16);
+  background: linear-gradient(180deg, rgba(var(--accent-rgb), 0.28), rgba(var(--accent-rgb), 0.12));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 0 0 1px rgba(var(--accent-rgb), 0.28),
+    0 6px 14px -10px rgba(var(--accent-rgb), 0.8);
 }
 
 /* ============ 主视觉 ============ */
@@ -417,16 +429,18 @@ body[data-theme='light'] {
   border-radius: var(--sb-radius, 25px);
   border: 1px solid var(--card-border);
   background: rgba(var(--search-bg-rgb, 16, 20, 28), var(--sb-opacity, 0.7));
-  box-shadow: var(--card-shadow);
-  backdrop-filter: blur(26px) saturate(1.4);
-  -webkit-backdrop-filter: blur(26px) saturate(1.4);
+  /* 顶缘镜面高光 + 底缘反光：与看板卡片同一套浮层玻璃受光 */
+  box-shadow: inset 0 1px 0 var(--glass-hi), inset 0 -1px 0 var(--glass-lo), var(--card-shadow);
+  backdrop-filter: blur(26px) saturate(1.6);
+  -webkit-backdrop-filter: blur(26px) saturate(1.6);
   transition: border-color 0.24s ease, box-shadow 0.24s ease, background 0.24s ease;
 }
 
 .search-box.is-focused {
   border-color: rgba(var(--accent-rgb), 0.7);
   background: rgba(var(--search-bg-rgb, 16, 20, 28), calc(var(--sb-opacity, 0.7) + 0.14));
-  box-shadow: 0 0 0 4px rgba(var(--accent-rgb), 0.16), var(--card-shadow);
+  box-shadow: 0 0 0 4px rgba(var(--accent-rgb), 0.16), inset 0 1px 0 var(--glass-hi),
+    inset 0 -1px 0 var(--glass-lo), var(--card-shadow);
 }
 
 .engine-trigger {
@@ -458,7 +472,9 @@ body[data-theme='light'] {
   font-size: 12px;
   font-weight: 650;
   letter-spacing: -0.02em;
-  box-shadow: 0 6px 14px -8px rgba(0, 0, 0, 0.9);
+  /* 徽标底色的来源是 JS 写入的内联 background（线性渐变），这里只补顶缘高光与投影 */
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 -1px 0 rgba(0, 0, 0, 0.12),
+    0 6px 14px -8px rgba(0, 0, 0, 0.9);
 }
 
 .search-box .engine-badge {
@@ -513,17 +529,26 @@ body[data-theme='light'] {
   height: clamp(24px, calc(var(--sb-height, 46px) - 16px), 44px);
   border: none;
   border-radius: 999px;
-  background: linear-gradient(140deg, var(--accent-soft), var(--accent-strong));
+  /* 主操作同全局实色按钮：竖向渐变 + 顶缘釉面高光 + 主题色辉光 */
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 58%),
+    linear-gradient(180deg, var(--accent), var(--accent-strong));
   color: #fff;
   font-size: clamp(13px, calc(var(--sb-height, 46px) * 0.28), 17px);
   cursor: pointer;
-  box-shadow: 0 12px 24px -12px rgba(var(--accent-rgb), 0.95);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 -1px 0 rgba(0, 0, 0, 0.14),
+    0 10px 22px -12px rgba(var(--accent-rgb), 0.95);
+  transition: transform 0.25s var(--ease-out), box-shadow 0.2s ease;
 }
 
 .search-submit:hover {
-  transform: translateY(-1px) scale(1.03);
-  box-shadow: 0 16px 28px -12px rgba(var(--accent-rgb), 1);
+  transform: translateY(-1px) scale(1.04);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36), inset 0 -1px 0 rgba(0, 0, 0, 0.12),
+    0 14px 28px -12px rgba(var(--accent-rgb), 1);
+}
+
+.search-submit:active {
+  transform: scale(0.96);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.28);
 }
 
 .search-panel {
@@ -535,11 +560,11 @@ body[data-theme='light'] {
   padding: 8px;
   border-radius: 18px;
   border: 1px solid var(--card-border);
-  background: var(--panel-bg);
-  box-shadow: 0 30px 70px -30px rgba(0, 0, 0, 0.9);
-  backdrop-filter: blur(28px) saturate(1.4);
-  -webkit-backdrop-filter: blur(28px) saturate(1.4);
-  animation: panelIn 0.18s ease both;
+  background: var(--glass-bg);
+  box-shadow: inset 0 1px 0 var(--glass-hi), inset 0 -1px 0 var(--glass-lo), var(--glass-shadow);
+  backdrop-filter: blur(28px) saturate(1.5);
+  -webkit-backdrop-filter: blur(28px) saturate(1.5);
+  animation: panelIn 0.2s var(--ease-out) both;
 }
 
 .suggest-item {
