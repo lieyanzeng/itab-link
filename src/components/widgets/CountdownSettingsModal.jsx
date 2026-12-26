@@ -54,6 +54,11 @@ export default function CountdownSettingsModal({ open, onClose }) {
   const settings = useMemo(() => readSettings(config), [config])
   const model = useMemo(() => computeModel(now, settings), [now, settings])
   const cardStyle = useMemo(() => buildCardStyle(settings), [settings])
+  /** 必须保持引用稳定：now 每秒刷新会重渲染弹窗，新数组会让 RangePicker 重置内部选中值 */
+  const timeRange = useMemo(
+    () => [timeToDayjs(settings.startTime), timeToDayjs(settings.offTime)],
+    [settings.startTime, settings.offTime],
+  )
 
   const changeWorkdays = (values) => {
     if (!values.length) {
@@ -107,8 +112,21 @@ export default function CountdownSettingsModal({ open, onClose }) {
     }
   }
 
+  const changeIncomeMode = (mode) => {
+    patchConfig({ countdown: { incomeMode: mode } })
+  }
+
+  const changeMonthlyIncome = (next) => {
+    patchConfig({
+      work: { monthlySalary: Math.max(0, Math.round(next)) },
+      countdown: { incomeMode: 'monthly' },
+    })
+  }
+
   const changeDailyIncome = (next) => {
-    patchConfig({ countdown: { dailyIncome: Math.max(0, Math.round(next)) } })
+    patchConfig({
+      countdown: { dailyIncome: Math.max(0, Math.round(next)), incomeMode: 'daily' },
+    })
   }
 
   const applyPreset = (preset) => {
@@ -208,7 +226,7 @@ export default function CountdownSettingsModal({ open, onClose }) {
               <ClockCircleOutlined />
               <TimePicker.RangePicker
                 className="cd-time-range"
-                value={[timeToDayjs(settings.startTime), timeToDayjs(settings.offTime)]}
+                value={timeRange}
                 format="HH:mm"
                 allowClear={false}
                 needConfirm={false}
@@ -304,8 +322,10 @@ export default function CountdownSettingsModal({ open, onClose }) {
             )}
           </div>
 
-          <div className="cd-config-row">
-            <span className="cd-config-label">字体颜色</span>
+          <div className="cd-config-block">
+            <div className="cd-config-block-head">
+              <span className="cd-config-label">字体颜色</span>
+            </div>
             <div className="cd-swatches">
               {TEXT_COLORS.map((color) => (
                 <button
@@ -374,8 +394,51 @@ export default function CountdownSettingsModal({ open, onClose }) {
             </div>
           </div>
 
-          <div className="cd-config-row">
-            <span className="cd-config-label">每天的收入</span>
+          <div className={`cd-config-row cd-income-row ${settings.incomeMode === 'monthly' ? 'is-active' : ''}`}>
+            <label className="cd-income-pick">
+              <Radio
+                checked={settings.incomeMode === 'monthly'}
+                onChange={() => changeIncomeMode('monthly')}
+              />
+              <span className="cd-config-label">每月的收入</span>
+            </label>
+            <div className="cd-stepper">
+              <Button
+                className="cd-step-btn"
+                shape="circle"
+                size="small"
+                icon={<MinusOutlined />}
+                onClick={() => changeMonthlyIncome(settings.monthlySalary - 1)}
+                aria-label="减少每月收入"
+              />
+              <InputNumber
+                className="cd-income-input"
+                min={0}
+                precision={0}
+                controls={false}
+                value={settings.monthlySalary}
+                onChange={(value) => changeMonthlyIncome(Number(value) || 0)}
+                aria-label="每月的收入"
+              />
+              <Button
+                className="cd-step-btn"
+                shape="circle"
+                size="small"
+                icon={<PlusOutlined />}
+                onClick={() => changeMonthlyIncome(settings.monthlySalary + 1)}
+                aria-label="增加每月收入"
+              />
+            </div>
+          </div>
+
+          <div className={`cd-config-row cd-income-row ${settings.incomeMode === 'daily' ? 'is-active' : ''}`}>
+            <label className="cd-income-pick">
+              <Radio
+                checked={settings.incomeMode === 'daily'}
+                onChange={() => changeIncomeMode('daily')}
+              />
+              <span className="cd-config-label">每天的收入</span>
+            </label>
             <div className="cd-stepper">
               <Button
                 className="cd-step-btn"

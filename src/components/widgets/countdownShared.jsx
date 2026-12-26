@@ -85,7 +85,7 @@ export function splitTime(text) {
 /** 把 HH:mm 字符串转成 TimePicker 需要的 dayjs 对象 */
 export function timeToDayjs(text) {
   const { hour, minute } = splitTime(text)
-  return dayjs().hour(hour).minute(minute).second(0)
+  return dayjs().hour(hour).minute(minute).second(0).millisecond(0)
 }
 
 /** 某月的工作日天数，按用户选中的工作日计算 */
@@ -106,17 +106,23 @@ function workdaysIn(month, workdays) {
 export function readSettings(config) {
   const cd = config.countdown || {}
   const work = config.work || {}
+  const dailyIncome = Math.max(0, Number(cd.dailyIncome) || 0)
+  const monthlySalary = Math.max(0, Number(work.monthlySalary) || 0)
+  const incomeMode = cd.incomeMode === 'monthly' || cd.incomeMode === 'daily'
+    ? cd.incomeMode
+    : !dailyIncome && monthlySalary > 0 ? 'monthly' : 'daily'
   return {
     workdays: Array.isArray(cd.workdays) && cd.workdays.length ? cd.workdays.map(Number) : DEFAULT_WORKDAYS,
     background: { type: 'color', color: '', image: '', ...(cd.background || {}) },
     textColor: cd.textColor || '',
     font: cd.font || 'system',
     show: { payday: true, friday: true, solarTerm: true, income: true, ...(cd.show || {}) },
-    dailyIncome: Math.max(0, Number(cd.dailyIncome) || 0),
+    incomeMode,
+    dailyIncome,
     startTime: work.startTime || '09:00',
     offTime: work.offTime || '18:00',
     payday: Math.min(31, Math.max(1, Math.round(Number(work.payday) || 10))),
-    monthlySalary: Math.max(0, Number(work.monthlySalary) || 0),
+    monthlySalary,
   }
 }
 
@@ -130,7 +136,7 @@ function nextWorkday(from, workdays) {
 }
 
 export function computeModel(now, settings) {
-  const { workdays, startTime, offTime, payday, dailyIncome, monthlySalary } = settings
+  const { workdays, startTime, offTime, payday, incomeMode, dailyIncome, monthlySalary } = settings
   const startClock = splitTime(startTime)
   const offClock = splitTime(offTime)
   const todayStart = now.startOf('day').hour(startClock.hour).minute(startClock.minute).second(0)
@@ -162,13 +168,16 @@ export function computeModel(now, settings) {
   /** 距离周五：今天就是周五则为 0 天 */
   const fridayDays = (5 - now.day() + 7) % 7
 
-  /** 今日收入：优先用「每天的收入」，否则按月薪折算 */
+  /** 今日收入：按选中的收入方式计算（每日直接按比例，每月按工作日数折算到每天） */
   let income = null
-  if (dailyIncome > 0 || monthlySalary > 0) {
+  const hasIncome = incomeMode === 'monthly' ? monthlySalary > 0 : dailyIncome > 0
+  if (hasIncome) {
     const dailyMs = Math.max(1, todayOff.valueOf() - todayStart.valueOf())
     const workedMs = isWorkday ? Math.min(Math.max(0, now.valueOf() - todayStart.valueOf()), dailyMs) : 0
     const fraction = workedMs / dailyMs
-    income = dailyIncome > 0 ? dailyIncome * fraction : (monthlySalary / Math.max(1, workdaysIn(now, workdays))) * fraction
+    income = incomeMode === 'monthly'
+      ? (monthlySalary / Math.max(1, workdaysIn(now, workdays))) * fraction
+      : dailyIncome * fraction
   }
 
   return {

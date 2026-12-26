@@ -15,7 +15,7 @@ const MONTH_WEEKDAYS = ['一', '二', '三', '四', '五', '六', '日']
  * 布局 → 视图（1x1 = 56×56 图标大小迷你卡，2x1 = 142×56 横条卡，1x2 = 56×142 竖条卡，
  * 2x2 = 142×142 方卡，4x2 = 314×142 宽卡）：
  * 1x1 仅显示日期数字，2x1 横排日期与年月/星期，1x2 竖排日期/年月/星期/农历，
- * 2x2 展示今日日期、年月、星期与农历，4x2 左侧今日信息 + 右侧整月月历。
+ * 2x2 红幅年月 + 大日期 + 周次 + 农历，4x2 左侧今日信息 + 右侧整月月历。
  */
 function calendarPlan(size) {
   const key = size?.visual || size?.key || ''
@@ -23,7 +23,7 @@ function calendarPlan(size) {
   if (key === 'bar') return { view: 'today', title: false, meta: true, sub: false, bar: true }
   if (key === 'column') return { view: 'today', title: false, meta: true, sub: true, column: true }
   if (key === '2x1') return { view: 'month' }
-  if (key === '1x1') return { view: 'today', title: false, meta: true, sub: true }
+  if (key === '1x1') return { view: 'square' }
   return { view: 'week', orient: 'strip', title: false, sub: true }
 }
 
@@ -83,6 +83,22 @@ export default function CalendarWidget({ delay, size }) {
         ) : null
       }
     >
+      {plan.view === 'square' && (
+        <button type="button" className="cal-square" onClick={() => openDetail(today)}>
+          <span className="cal-square-band">{today.format('YYYY年M月')}</span>
+          <span className="cal-square-body">
+            <span className="cal-square-day">{today.format('D')}</span>
+            <span className="cal-square-count">
+              第{todayInfo.dayOfYear}天 第{todayInfo.week}周
+            </span>
+            <span className="cal-square-lunar">
+              {todayInfo.lunar ? `${todayInfo.lunar} ` : ''}
+              {WEEK_SHORT[today.day()]}
+            </span>
+          </span>
+        </button>
+      )}
+
       {plan.view === 'month' && (
         <div className="cal-month">
           <div className="cal-month-side">

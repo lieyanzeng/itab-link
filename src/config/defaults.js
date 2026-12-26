@@ -300,6 +300,7 @@ export function createDefaultConfig() {
       textColor: '',
       font: 'system',
       show: { payday: true, friday: true, solarTerm: true, income: true },
+      incomeMode: 'daily',
       dailyIncome: 0,
     },
     clock: {
