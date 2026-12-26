@@ -188,13 +188,15 @@
   gap: 4px;
   padding: 6px 2px;
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.1);
+  /* 内嵌薄片：竖向渐变 + 顶缘高光 */
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.05));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
   border: 1px solid transparent;
   transition: background 0.2s ease;
 }
 
 .weather-day:hover {
-  background: rgba(255, 255, 255, 0.18);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.09));
 }
 
 .day-label {

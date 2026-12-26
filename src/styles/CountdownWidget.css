@@ -69,8 +69,10 @@
   min-width: 0;
   padding: 9px 6px;
   border-radius: 12px;
-  border: 1px solid transparent;
-  background: var(--chip-bg);
+  /* 内嵌薄片：竖向渐变 + 顶缘高光 */
+  border: 1px solid var(--tile-line);
+  background: linear-gradient(180deg, var(--tile-a), var(--tile-b));
+  box-shadow: inset 0 1px 0 var(--tile-hi);
   color: var(--cd-text, var(--text-1));
   font-family: inherit;
 }
@@ -421,8 +423,10 @@ body[data-theme='dark'] .cd-config-close {
   height: 36px;
   padding: 0 12px;
   border-radius: 999px;
-  background: #f3f4f6;
-  color: #4b5563;
+  /* 内凹托盘 */
+  background: var(--field-bg);
+  box-shadow: inset 0 1px 2px var(--field-inset), inset 0 0 0 1px var(--field-border);
+  color: var(--text-2);
   font-size: 12.5px;
 }
 
@@ -662,7 +666,9 @@ body[data-theme='dark'] .cd-config-close {
   margin-left: auto;
   padding: 4px;
   border-radius: 999px;
-  background: #f3f4f6;
+  /* 内凹托盘 */
+  background: var(--field-bg);
+  box-shadow: inset 0 1px 2px var(--field-inset), inset 0 0 0 1px var(--field-border);
 }
 
 .cd-stepper button {
@@ -671,17 +677,23 @@ body[data-theme='dark'] .cd-config-close {
   width: 26px;
   height: 26px;
   padding: 0;
-  border: none;
+  border: 1px solid var(--tile-line);
   border-radius: 50%;
-  background: #e5e7eb;
-  color: #4b5563;
+  background: linear-gradient(180deg, var(--tile-a), var(--tile-b));
+  box-shadow: inset 0 1px 0 var(--tile-hi);
+  color: var(--text-2);
   font-size: 10px;
   cursor: pointer;
-  transition: background 0.15s ease;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
 }
 
 .cd-stepper button:hover {
-  background: #d1d5db;
+  background: linear-gradient(180deg, var(--tile-hover-a), var(--tile-hover-b));
+  color: var(--text-1);
+}
+
+.cd-stepper button:active {
+  transform: scale(0.92);
 }
 
 .cd-stepper input {
@@ -690,7 +702,7 @@ body[data-theme='dark'] .cd-config-close {
   padding: 0;
   border: none;
   background: transparent;
-  color: #1f2329;
+  color: var(--text-1);
   font-family: inherit;
   font-size: 13px;
   font-weight: 500;
@@ -717,10 +729,14 @@ body[data-theme='dark'] .cd-config-close {
   color: #6b7280;
 }
 
+/* 选中的收入方式整行亮起主题色（深浅主题由 token 成值） */
 .cd-config-row.cd-income-row.is-active {
-  box-shadow: inset 0 0 0 1px #1f2329;
+  background: linear-gradient(180deg, rgba(var(--accent-rgb), 0.22), rgba(var(--accent-rgb), 0.08));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 0 0 1px rgba(var(--accent-rgb), 0.6),
+    0 6px 16px -10px rgba(var(--accent-rgb), 0.9);
 }
 
+/* 完成按钮是 antd 主按钮，釉面渐变与辉光取 global.css 的实色按钮材质，这里只定尺寸 */
 .cd-done-btn {
   flex: none;
   width: 100%;
@@ -728,17 +744,11 @@ body[data-theme='dark'] .cd-config-close {
   margin-top: 6px;
   border: none;
   border-radius: 999px;
-  background: #1677ff;
   color: #fff;
   font-family: inherit;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.2s ease;
-}
-
-.cd-done-btn:hover {
-  background: #0f62e6;
 }
 
 @media (max-width: 860px) {
@@ -776,35 +786,38 @@ body[data-theme='dark'] .cd-config-close {
 }
 
 /* ============ 配置弹窗内的 ant-design 控件适配 ============ */
+/* 周几 / 开关标签：内嵌薄片，选中态亮起主题色（深浅主题由 token 成值） */
 .cd-config .cd-chips .ant-tag.cd-chip,
 .cd-config .cd-toggles .ant-tag.cd-toggle {
   margin: 0;
   height: 30px;
   padding: 0 9px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--tile-line);
   border-radius: 8px;
-  background: #fff;
-  color: #6b7280;
+  background: linear-gradient(180deg, var(--tile-a), var(--tile-b));
+  box-shadow: inset 0 1px 0 var(--tile-hi);
+  color: var(--text-2);
   font-family: inherit;
   font-size: 12px;
   line-height: 28px;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .cd-config .cd-chips .ant-tag.cd-chip:not(.ant-tag-checkable-checked):hover,
 .cd-config .cd-toggles .ant-tag.cd-toggle:not(.ant-tag-checkable-checked):hover {
-  border-color: #cbd5e1;
-  color: #374151;
+  border-color: var(--tile-line);
+  background: linear-gradient(180deg, var(--tile-hover-a), var(--tile-hover-b));
+  color: var(--text-1);
 }
 
 .cd-config .cd-chips .ant-tag.cd-chip.ant-tag-checkable-checked,
 .cd-config .cd-toggles .ant-tag.cd-toggle.ant-tag-checkable-checked {
-  border-color: #1f2329;
-  background: #f3f4f6;
-  color: #111827;
+  border-color: rgba(var(--accent-rgb), 0.55);
+  background: linear-gradient(180deg, rgba(var(--accent-rgb), 0.28), rgba(var(--accent-rgb), 0.12));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 4px 10px -6px rgba(var(--accent-rgb), 0.8);
+  color: var(--accent);
   font-weight: 600;
-  box-shadow: inset 0 0 0 1px #1f2329;
 }
 
 .cd-config .cd-bg-tabs {
@@ -834,10 +847,10 @@ body[data-theme='dark'] .cd-config-close {
 }
 
 .cd-config .cd-bg-tabs .ant-radio-button-wrapper-checked:not(.ant-radio-button-wrapper-disabled) {
-  background: #f3f4f6;
-  color: #111827;
+  background: linear-gradient(180deg, var(--tile-hover-a), var(--tile-hover-b));
+  box-shadow: inset 0 1px 0 var(--tile-hi), inset 0 0 0 1px var(--tile-line);
+  color: var(--text-1);
   font-weight: 600;
-  box-shadow: none;
 }
 
 .cd-config .cd-bg-tabs .ant-radio-button-wrapper:first-child,
@@ -856,20 +869,26 @@ body[data-theme='dark'] .cd-config-close {
   align-items: center;
   height: 36px !important;
   padding: 0 12px !important;
-  border-color: #e5e7eb !important;
+  /* 内凹输入面取 global.css 的材质 token（深浅主题各自成值）；antd 选择器权重更高，需 !important */
+  border-color: var(--field-border) !important;
   border-radius: 999px !important;
-  background: #fff !important;
-  box-shadow: none !important;
+  background: var(--field-bg) !important;
+  box-shadow: inset 0 1px 2px var(--field-inset) !important;
+}
+
+.cd-config .cd-ant-select.ant-select-focused .ant-select-selector {
+  border-color: var(--accent) !important;
+  box-shadow: inset 0 1px 2px var(--field-inset), 0 0 0 3px rgba(var(--accent-rgb), 0.18) !important;
 }
 
 .cd-config .cd-ant-select .ant-select-selection-item {
-  color: #1f2329;
+  color: var(--text-1);
   font-size: 12.5px;
   line-height: 34px !important;
 }
 
 .cd-config .cd-ant-select .ant-select-arrow {
-  color: #6b7280;
+  color: var(--text-2);
 }
 
 .cd-config .cd-ant-select-sm {
@@ -890,32 +909,25 @@ body[data-theme='dark'] .cd-config-close {
 .cd-config .cd-image-row .ant-input.cd-text-input {
   height: 34px;
   padding: 0 12px;
-  border-color: #e5e7eb;
+  border-color: var(--field-border);
   border-radius: 10px;
-  color: #1f2329;
+  background: var(--field-bg);
+  box-shadow: inset 0 1px 2px var(--field-inset);
+  color: var(--text-1);
   font-size: 12.5px;
-  box-shadow: none;
 }
 
 .cd-config .cd-image-row .ant-input.cd-text-input:focus {
-  border-color: #1f2329;
-  box-shadow: none;
+  border-color: var(--accent);
+  box-shadow: inset 0 1px 2px var(--field-inset), 0 0 0 3px rgba(var(--accent-rgb), 0.18);
 }
 
+/* 小按钮 / 步进钮：只定尺寸，薄片材质由 global.css 的描边按钮规则统一给 */
 .cd-config .ant-btn.cd-small-btn {
   height: 34px;
   padding: 0 12px;
-  border-color: #e5e7eb;
   border-radius: 10px;
-  color: #374151;
   font-size: 12px;
-  box-shadow: none;
-}
-
-.cd-config .ant-btn.cd-small-btn:hover {
-  border-color: #e5e7eb;
-  background: #f3f4f6;
-  color: #374151;
 }
 
 .cd-config .ant-btn.cd-link-btn {
@@ -931,7 +943,6 @@ body[data-theme='dark'] .cd-config-close {
   border-radius: 999px;
   font-size: 14px;
   font-weight: 600;
-  box-shadow: none;
 }
 
 .cd-config .cd-stepper .ant-btn.cd-step-btn {
@@ -939,17 +950,8 @@ body[data-theme='dark'] .cd-config-close {
   min-width: 26px;
   height: 26px;
   padding: 0;
-  border: none;
   border-radius: 50%;
-  background: #e5e7eb;
-  color: #4b5563;
   font-size: 10px;
-  box-shadow: none;
-}
-
-.cd-config .cd-stepper .ant-btn.cd-step-btn:hover {
-  background: #d1d5db;
-  color: #4b5563;
 }
 
 .cd-config .cd-stepper .ant-input-number.cd-income-input {
@@ -963,7 +965,7 @@ body[data-theme='dark'] .cd-config-close {
 .cd-config .cd-stepper .cd-income-input .ant-input-number-input {
   height: 26px;
   padding: 0;
-  color: #1f2329;
+  color: var(--text-1);
   font-size: 13px;
   font-weight: 500;
   text-align: center;
@@ -1022,7 +1024,7 @@ body[data-theme='dark'] .cd-config-close {
   background: #1677ff;
 }
 
-/* 多选框组：工作日 / 显示更多 */
+/* 多选框组：工作日 / 显示更多（内嵌薄片，选中态亮起主题色，深浅主题由 token 成值） */
 .cd-config .cd-chip-group {
   display: flex;
   flex-wrap: wrap;
@@ -1036,18 +1038,20 @@ body[data-theme='dark'] .cd-config-close {
   height: 30px;
   margin: 0;
   padding: 0 9px;
-  border: 1px solid #e2e2e2;
+  border: 1px solid var(--tile-line);
   border-radius: 8px;
-  background: #fff;
-  color: #b5b5b5;
+  background: linear-gradient(180deg, var(--tile-a), var(--tile-b));
+  box-shadow: inset 0 1px 0 var(--tile-hi);
+  color: var(--text-3);
   font-size: 12px;
   line-height: 28px;
-  transition: all 0.15s ease;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .cd-config .cd-chip-group .ant-checkbox-wrapper:hover {
-  border-color: #c4c4c4;
-  color: #8c8c8c;
+  border-color: var(--tile-line);
+  background: linear-gradient(180deg, var(--tile-hover-a), var(--tile-hover-b));
+  color: var(--text-2);
 }
 
 .cd-config .cd-chip-group .ant-checkbox-wrapper .ant-checkbox {
@@ -1059,35 +1063,36 @@ body[data-theme='dark'] .cd-config-close {
 }
 
 .cd-config .cd-chip-group .ant-checkbox-wrapper-checked {
-  border-color: #8c8c8c;
-  background: #fff;
-  color: #666;
+  border-color: rgba(var(--accent-rgb), 0.55);
+  background: linear-gradient(180deg, rgba(var(--accent-rgb), 0.28), rgba(var(--accent-rgb), 0.12));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 4px 10px -6px rgba(var(--accent-rgb), 0.8);
+  color: var(--accent);
   font-weight: 500;
-  box-shadow: none;
 }
 
 .cd-config .ant-btn.cd-preset-chip {
   height: 30px;
   padding: 0 9px;
-  border: 1px solid #e2e2e2;
+  border: 1px solid var(--tile-line);
   border-radius: 8px;
-  background: #fff;
-  color: #b5b5b5;
+  background: linear-gradient(180deg, var(--tile-a), var(--tile-b));
+  box-shadow: inset 0 1px 0 var(--tile-hi);
+  color: var(--text-3);
   font-size: 12px;
-  box-shadow: none;
 }
 
 .cd-config .ant-btn.cd-preset-chip:hover {
-  border-color: #c4c4c4;
-  color: #8c8c8c;
+  border-color: var(--tile-line);
+  background: linear-gradient(180deg, var(--tile-hover-a), var(--tile-hover-b));
+  color: var(--text-2);
 }
 
 .cd-config .ant-btn.cd-preset-chip.is-active {
-  border-color: #8c8c8c;
-  background: #fff;
-  color: #666;
+  border-color: rgba(var(--accent-rgb), 0.55);
+  background: linear-gradient(180deg, rgba(var(--accent-rgb), 0.28), rgba(var(--accent-rgb), 0.12));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 4px 10px -6px rgba(var(--accent-rgb), 0.8);
+  color: var(--accent);
   font-weight: 500;
-  box-shadow: none;
 }
 
 /* 工作时间范围选择框 */
@@ -1159,11 +1164,6 @@ body[data-theme='dark'] .cd-income-row:not(.is-active) .cd-income-pick .cd-confi
   color: rgba(232, 236, 243, 0.55);
 }
 
-body[data-theme='dark'] .cd-config-row.cd-income-row.is-active {
-  background: rgba(var(--accent-rgb), 0.12);
-  box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.7);
-}
-
 body[data-theme='dark'] .cd-help-icon {
   color: rgba(232, 236, 243, 0.36);
 }
@@ -1191,21 +1191,7 @@ body[data-theme='dark'] .cd-toggle.is-active {
 
 body[data-theme='dark'] .cd-time-box,
 body[data-theme='dark'] .cd-stepper {
-  background: rgba(255, 255, 255, 0.07);
   color: rgba(232, 236, 243, 0.72);
-}
-
-body[data-theme='dark'] .cd-stepper button {
-  background: rgba(255, 255, 255, 0.12);
-  color: rgba(232, 236, 243, 0.8);
-}
-
-body[data-theme='dark'] .cd-stepper button:hover {
-  background: rgba(255, 255, 255, 0.22);
-}
-
-body[data-theme='dark'] .cd-stepper input {
-  color: #e8ecf3;
 }
 
 body[data-theme='dark'] .cd-bg-tabs button {
@@ -1226,49 +1212,11 @@ body[data-theme='dark'] .cd-swatch.is-active {
   box-shadow: 0 0 0 2px #1c212b, 0 0 0 4px rgba(var(--accent-rgb), 0.95);
 }
 
-body[data-theme='dark'] .cd-text-input,
-body[data-theme='dark'] .cd-small-btn,
-body[data-theme='dark'] .cd-select {
-  border-color: rgba(255, 255, 255, 0.14);
-  background: rgba(255, 255, 255, 0.06);
-  color: #e8ecf3;
-}
-
-body[data-theme='dark'] .cd-text-input:focus,
-body[data-theme='dark'] .cd-select:focus {
-  border-color: rgba(var(--accent-rgb), 0.7);
-}
-
-body[data-theme='dark'] .cd-small-btn:hover {
-  background: rgba(255, 255, 255, 0.12);
-}
-
 body[data-theme='dark'] .cd-inline {
   color: rgba(232, 236, 243, 0.72);
 }
 
-/* antd 控件（标签式多选、分段按钮、选择器、输入框）在深色下的配色 */
-body[data-theme='dark'] .cd-config .cd-chips .ant-tag.cd-chip,
-body[data-theme='dark'] .cd-config .cd-toggles .ant-tag.cd-toggle {
-  border-color: rgba(255, 255, 255, 0.14);
-  background: rgba(255, 255, 255, 0.06);
-  color: rgba(232, 236, 243, 0.62);
-}
-
-body[data-theme='dark'] .cd-config .cd-chips .ant-tag.cd-chip:not(.ant-tag-checkable-checked):hover,
-body[data-theme='dark'] .cd-config .cd-toggles .ant-tag.cd-toggle:not(.ant-tag-checkable-checked):hover {
-  border-color: rgba(255, 255, 255, 0.3);
-  color: #e8ecf3;
-}
-
-body[data-theme='dark'] .cd-config .cd-chips .ant-tag.cd-chip.ant-tag-checkable-checked,
-body[data-theme='dark'] .cd-config .cd-toggles .ant-tag.cd-toggle.ant-tag-checkable-checked {
-  border-color: rgba(var(--accent-rgb), 0.7);
-  background: rgba(var(--accent-rgb), 0.18);
-  color: #fff;
-  box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.45);
-}
-
+/* antd 控件（分段按钮、选择器、输入框）在深色下的配色；标签式多选已由上面的材质 token 同时覆盖深浅色 */
 body[data-theme='dark'] .cd-config .cd-bg-tabs .ant-radio-button-wrapper {
   color: rgba(232, 236, 243, 0.5);
 }
@@ -1279,87 +1227,6 @@ body[data-theme='dark'] .cd-config .cd-bg-tabs .ant-radio-button-wrapper:hover {
 
 body[data-theme='dark'] .cd-config .cd-bg-tabs .ant-radio-button-wrapper-checked:not(.ant-radio-button-wrapper-disabled) {
   background: rgba(255, 255, 255, 0.12);
-  color: #fff;
-}
-
-body[data-theme='dark'] .cd-config .cd-ant-select .ant-select-selector {
-  border-color: rgba(255, 255, 255, 0.14) !important;
-  background: rgba(255, 255, 255, 0.06) !important;
-}
-
-body[data-theme='dark'] .cd-config .cd-ant-select .ant-select-selection-item {
-  color: #e8ecf3;
-}
-
-body[data-theme='dark'] .cd-config .cd-ant-select .ant-select-arrow {
-  color: rgba(232, 236, 243, 0.5);
-}
-
-body[data-theme='dark'] .cd-config .cd-image-row .ant-input.cd-text-input {
-  border-color: rgba(255, 255, 255, 0.14);
-  color: #e8ecf3;
-}
-
-body[data-theme='dark'] .cd-config .cd-image-row .ant-input.cd-text-input:focus {
-  border-color: rgba(var(--accent-rgb), 0.7);
-}
-
-body[data-theme='dark'] .cd-config .ant-btn.cd-small-btn {
-  border-color: rgba(255, 255, 255, 0.14);
-  color: rgba(232, 236, 243, 0.78);
-}
-
-body[data-theme='dark'] .cd-config .ant-btn.cd-small-btn:hover {
-  border-color: rgba(255, 255, 255, 0.28);
-  background: rgba(255, 255, 255, 0.12);
-  color: #fff;
-}
-
-body[data-theme='dark'] .cd-config .cd-stepper .ant-btn.cd-step-btn {
-  background: rgba(255, 255, 255, 0.12);
-  color: rgba(232, 236, 243, 0.8);
-}
-
-body[data-theme='dark'] .cd-config .cd-stepper .ant-btn.cd-step-btn:hover {
-  background: rgba(255, 255, 255, 0.22);
-  color: #fff;
-}
-
-body[data-theme='dark'] .cd-config .cd-stepper .cd-income-input .ant-input-number-input {
-  color: #e8ecf3;
-}
-
-body[data-theme='dark'] .cd-config .cd-chip-group .ant-checkbox-wrapper {
-  border-color: rgba(255, 255, 255, 0.14);
-  background: rgba(255, 255, 255, 0.06);
-  color: rgba(232, 236, 243, 0.55);
-}
-
-body[data-theme='dark'] .cd-config .cd-chip-group .ant-checkbox-wrapper:hover {
-  border-color: rgba(255, 255, 255, 0.28);
-  color: rgba(232, 236, 243, 0.82);
-}
-
-body[data-theme='dark'] .cd-config .cd-chip-group .ant-checkbox-wrapper-checked {
-  border-color: rgba(var(--accent-rgb), 0.7);
-  background: rgba(var(--accent-rgb), 0.18);
-  color: #fff;
-}
-
-body[data-theme='dark'] .cd-config .ant-btn.cd-preset-chip {
-  border-color: rgba(255, 255, 255, 0.14);
-  background: rgba(255, 255, 255, 0.06);
-  color: rgba(232, 236, 243, 0.55);
-}
-
-body[data-theme='dark'] .cd-config .ant-btn.cd-preset-chip:hover {
-  border-color: rgba(255, 255, 255, 0.28);
-  color: rgba(232, 236, 243, 0.82);
-}
-
-body[data-theme='dark'] .cd-config .ant-btn.cd-preset-chip.is-active {
-  border-color: rgba(var(--accent-rgb), 0.7);
-  background: rgba(var(--accent-rgb), 0.18);
   color: #fff;
 }
 

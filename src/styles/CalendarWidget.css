@@ -273,23 +273,26 @@
   justify-content: center;
   gap: 3px;
   padding: 8px 2px;
-  border: 1px solid transparent;
+  /* 内嵌薄片：竖向渐变 + 顶缘高光 */
+  border: 1px solid var(--tile-line);
   border-radius: 12px;
-  background: var(--chip-bg);
+  background: linear-gradient(180deg, var(--tile-a), var(--tile-b));
+  box-shadow: inset 0 1px 0 var(--tile-hi);
   color: var(--text-1);
   font-family: inherit;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .cal-week-cell:hover {
-  background: var(--chip-bg-strong);
-  border-color: var(--divider);
+  background: linear-gradient(180deg, var(--tile-hover-a), var(--tile-hover-b));
+  border-color: var(--tile-line);
 }
 
 .cal-week-cell.is-today {
-  border-color: rgba(var(--accent-rgb), 0.45);
-  background: rgba(var(--accent-rgb), 0.2);
+  border-color: rgba(var(--accent-rgb), 0.55);
+  background: linear-gradient(180deg, rgba(var(--accent-rgb), 0.34), rgba(var(--accent-rgb), 0.14));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 10px -6px rgba(var(--accent-rgb), 0.8);
 }
 
 .cal-week-cell .cal-week-name {

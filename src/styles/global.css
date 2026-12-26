@@ -724,7 +724,6 @@ body[data-theme='light'] {
   /* 选中环向外扩一圈时，用薄片的近似实色留出间隙 */
   --drawer-surface: #1c212b;
   --preview-border: var(--field-border);
-  --sd-bg: transparent;
   --sd-side: linear-gradient(180deg, rgba(0, 0, 0, 0.17), rgba(0, 0, 0, 0.04));
   --sd-card: linear-gradient(180deg, var(--tile-a), var(--tile-b));
   --sd-card-border: var(--tile-line);
@@ -744,7 +743,6 @@ body[data-theme='light'] {
   --divider: rgba(17, 24, 39, 0.1);
   --drawer-surface: #fbfcfe;
   --preview-border: var(--field-border);
-  --sd-bg: transparent;
   --sd-side: linear-gradient(180deg, rgba(28, 40, 68, 0.05), rgba(28, 40, 68, 0.015));
   --sd-card: linear-gradient(180deg, var(--tile-a), var(--tile-b));
   --sd-card-border: var(--tile-line);
