@@ -6,11 +6,32 @@
   place-items: center;
   width: var(--bm-size, 56px);
   height: var(--bm-size, 56px);
+  /* corner-shape 让圆角呈连续曲率（类系统 App 图标），不支持的浏览器自动退回普通圆角 */
   border-radius: var(--bm-radius, 10px);
-  background: rgba(255, 255, 255, 0.92);
-  box-shadow: 0 8px 18px -12px rgba(0, 0, 0, 0.9);
+  corner-shape: squircle;
+  /* 瓷白磁贴：上下渐变打底，顶缘高光 / 底缘收边 / 内描边走内阴影，投影分接触与悬空两层 */
+  background: linear-gradient(180deg, var(--icon-tile-a), var(--icon-tile-b));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 rgba(15, 23, 42, 0.06),
+    inset 0 0 0 1px var(--icon-tile-edge),
+    var(--icon-tile-shadow);
   overflow: hidden;
   transition: width 0.2s ease, height 0.2s ease, border-radius 0.2s ease;
+}
+
+/* 釉面高光：一个比磁贴更宽的椭圆只露出下弧，压出上半部的弧形反光 */
+.bm-icon::after {
+  content: '';
+  position: absolute;
+  top: -62%;
+  left: -18%;
+  right: -18%;
+  height: 96%;
+  border-radius: 50%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.04));
+  opacity: 0.6;
+  pointer-events: none;
 }
 
 .bm-icon img {

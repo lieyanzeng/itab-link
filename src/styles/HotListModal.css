@@ -1,16 +1,15 @@
 /* 热搜榜弹窗：跟随页面深浅主题（body[data-theme='dark' | 'light']），默认浅色为参考图样式 */
 
 /* ============ 主题变量（浅色默认） ============ */
+/* 弹窗本体是浮层玻璃（global.css 统一承担）；面板 / 卡片 / 悬停底取材质 token，深浅主题各自成值，无需再逐项覆盖 */
 .hot-list-modal {
-  --hl-bg: #f3f4f6;
-  --hl-surface: #ffffff;
-  --hl-surface-2: #fbfcfd;
-  --hl-surface-hover: #f5f7fa;
-  --hl-active: #f0f1f3;
+  --hl-surface: linear-gradient(180deg, var(--tile-a), var(--tile-b));
+  --hl-surface-2: var(--field-bg);
+  --hl-surface-hover: linear-gradient(180deg, var(--tile-hover-a), var(--tile-hover-b));
+  --hl-active: rgba(var(--accent-rgb), 0.14);
   --hl-line: #eef0f3;
   --hl-border: #e7e9ed;
   --hl-border-soft: #eef0f3;
-  --hl-modal-border: transparent;
   --hl-text: #1f2329;
   --hl-text-strong: #16181d;
   --hl-text-2: #5b616b;
@@ -24,15 +23,15 @@
   --hl-rank1: #ff3b3b;
   --hl-rank2: #ff8a1f;
   --hl-rank3: #ffb020;
-  --hl-win-bg: #cfd2d7;
-  --hl-win-hover: #b6bac1;
+  --hl-win-bg: linear-gradient(180deg, var(--tile-a), var(--tile-b));
+  --hl-win-hover: linear-gradient(180deg, var(--tile-hover-a), var(--tile-hover-b));
   --hl-win-close-hover: #f05252;
   --hl-grip: #a3a8b0;
   --hl-check-border: #d5d9df;
-  --hl-manage-bg: #ffffff;
+  --hl-manage-bg: var(--glass-bg);
   --hl-manage-border: #e9ebef;
-  --hl-shadow: 0 36px 90px -36px rgba(15, 23, 42, 0.55);
-  --hl-toolbar-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+  --hl-shadow: var(--glass-shadow);
+  --hl-toolbar-shadow: inset 0 1px 0 var(--tile-hi), inset 0 0 0 1px var(--tile-line), var(--tile-shadow);
   --hl-search-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
   --hl-search-hover-shadow: 0 2px 10px rgba(59, 130, 246, 0.22);
   --hl-input-border: #8ab4f8;
@@ -51,17 +50,11 @@
   --hl-skeleton-hi: #f6f7f9;
 }
 
-/* 深色主题：深灰蓝面板 + 亮字，品牌色与排名徽章保持高饱和 */
+/* 深色主题：亮字，品牌色与排名徽章保持高饱和 */
 body[data-theme='dark'] .hot-list-modal {
-  --hl-bg: #141821;
-  --hl-surface: #1c212c;
-  --hl-surface-2: #202632;
-  --hl-surface-hover: #252c39;
-  --hl-active: #272e3c;
   --hl-line: rgba(255, 255, 255, 0.07);
   --hl-border: rgba(255, 255, 255, 0.09);
   --hl-border-soft: rgba(255, 255, 255, 0.06);
-  --hl-modal-border: rgba(255, 255, 255, 0.08);
   --hl-text: #e8ecf3;
   --hl-text-strong: #f5f7fb;
   --hl-text-2: #a7b0bf;
@@ -75,15 +68,10 @@ body[data-theme='dark'] .hot-list-modal {
   --hl-rank1: #ff4545;
   --hl-rank2: #ff8f2b;
   --hl-rank3: #f5b21e;
-  --hl-win-bg: #2f3644;
-  --hl-win-hover: #3c4555;
   --hl-win-close-hover: #e5484d;
   --hl-grip: #6c7584;
   --hl-check-border: #3b4352;
-  --hl-manage-bg: #1e2430;
   --hl-manage-border: rgba(255, 255, 255, 0.09);
-  --hl-shadow: 0 40px 100px -36px rgba(0, 0, 0, 0.85);
-  --hl-toolbar-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
   --hl-search-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
   --hl-search-hover-shadow: 0 2px 12px rgba(91, 155, 255, 0.3);
   --hl-input-border: #4b8df8;
@@ -103,6 +91,7 @@ body[data-theme='dark'] .hot-list-modal {
 }
 
 /* ============ 弹窗外壳 ============ */
+/* 弹窗底色 / 描边 / 背景模糊由 global.css 的浮层玻璃规则统一承担，这里只收外形 */
 .hot-list-modal .ant-modal {
   max-width: calc(100vw - 24px);
   padding-bottom: 0;
@@ -111,12 +100,8 @@ body[data-theme='dark'] .hot-list-modal {
 .hot-list-modal .ant-modal-content {
   padding: 0;
   overflow: hidden;
-  border: 1px solid var(--hl-modal-border);
   border-radius: 22px;
-  background: var(--hl-bg);
   color: var(--hl-text);
-  box-shadow: var(--hl-shadow);
-  transition: background 0.25s ease, border-color 0.25s ease;
 }
 
 .hot-list-modal .ant-modal-body {
@@ -302,19 +287,21 @@ body[data-theme='dark'] .hot-list-modal {
   background: var(--hl-divider);
 }
 
+/* 窗口按钮：内嵌薄片方钮 */
 .hl-win-btn {
   display: grid;
   place-items: center;
   width: 34px;
   height: 34px;
   padding: 0;
-  border: 0;
+  border: 1px solid var(--tile-line);
   border-radius: 10px;
   background: var(--hl-win-bg);
-  color: #fff;
+  box-shadow: inset 0 1px 0 var(--tile-hi), var(--tile-shadow);
+  color: var(--hl-text-2);
   font-size: 14px;
   cursor: pointer;
-  transition: background 0.18s ease;
+  transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease;
 }
 
 .hl-win-btn .anticon {
@@ -323,10 +310,18 @@ body[data-theme='dark'] .hot-list-modal {
 
 .hl-win-btn:hover {
   background: var(--hl-win-hover);
+  color: var(--hl-text);
+}
+
+.hl-win-btn:active {
+  transform: scale(0.94);
 }
 
 .hl-win-btn.is-close:hover {
+  border-color: transparent;
   background: var(--hl-win-close-hover);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 6px 14px -8px rgba(229, 72, 77, 0.9);
+  color: #fff;
 }
 
 /* ============ 标签栏 ============ */

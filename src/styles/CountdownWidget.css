@@ -130,12 +130,11 @@
   padding-bottom: 0;
 }
 
+/* 弹窗底色 / 描边 / 背景模糊由 global.css 的浮层玻璃规则统一承担，这里只收外形 */
 .cd-config-modal .ant-modal-content {
   padding: 0 !important;
   border-radius: 20px;
   overflow: hidden;
-  background: #fff;
-  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.5);
 }
 
 .cd-config-modal .ant-modal-body {
@@ -149,14 +148,14 @@
   --text-3: rgba(247, 249, 252, 0.44);
   --card-bg: rgba(16, 20, 28, 0.44);
   --card-border: rgba(255, 255, 255, 0.14);
-  --card-shadow: 0 26px 60px -32px rgba(0, 0, 0, 0.85);
+  --card-shadow: 0 2px 4px -2px rgba(0, 0, 0, 0.4), 0 14px 30px -14px rgba(0, 0, 0, 0.55),
+    0 36px 72px -34px rgba(0, 0, 0, 0.8);
   --chip-bg: rgba(255, 255, 255, 0.08);
   --chip-bg-strong: rgba(255, 255, 255, 0.14);
   --divider: rgba(255, 255, 255, 0.1);
   position: relative;
   display: flex;
   min-height: 560px;
-  background: #fff;
   color: #1f2329;
 }
 
@@ -166,12 +165,14 @@ body[data-theme='light'] .cd-config {
   --text-3: rgba(17, 24, 39, 0.46);
   --card-bg: rgba(255, 255, 255, 0.62);
   --card-border: rgba(255, 255, 255, 0.85);
-  --card-shadow: 0 26px 60px -34px rgba(28, 40, 68, 0.5);
+  --card-shadow: 0 1px 2px rgba(28, 40, 68, 0.08), 0 12px 28px -14px rgba(28, 40, 68, 0.24),
+    0 32px 64px -34px rgba(28, 40, 68, 0.34);
   --chip-bg: rgba(255, 255, 255, 0.55);
   --chip-bg-strong: rgba(255, 255, 255, 0.82);
   --divider: rgba(17, 24, 39, 0.1);
 }
 
+/* 弹窗头部的关闭 / 翻页圆钮：内嵌薄片 */
 .cd-config-close {
   position: absolute;
   top: 14px;
@@ -182,17 +183,26 @@ body[data-theme='light'] .cd-config {
   width: 28px;
   height: 28px;
   padding: 0;
-  border: none;
+  border: 1px solid var(--tile-line);
   border-radius: 50%;
-  background: #e5e7eb;
+  background: linear-gradient(180deg, var(--tile-a), var(--tile-b));
+  box-shadow: inset 0 1px 0 var(--tile-hi), var(--tile-shadow);
   color: #4b5563;
   font-size: 12px;
   cursor: pointer;
-  transition: background 0.2s ease;
+  transition: background 0.2s ease, transform 0.2s ease;
 }
 
 .cd-config-close:hover {
-  background: #d1d5db;
+  background: linear-gradient(180deg, var(--tile-hover-a), var(--tile-hover-b));
+}
+
+.cd-config-close:active {
+  transform: scale(0.94);
+}
+
+body[data-theme='dark'] .cd-config-close {
+  color: rgba(232, 236, 243, 0.78);
 }
 
 /* 弹窗头部的深浅色切换（日期弹窗 / 倒计时弹窗共用） */
@@ -209,7 +219,9 @@ body[data-theme='light'] .cd-config {
   flex-direction: column;
   align-items: center;
   padding: 48px 20px 28px;
-  background: #fafbfc;
+  /* 左侧预览区做成内凹托盘，与右侧配置区的薄片行拉开层次 */
+  background: var(--field-bg);
+  box-shadow: inset 0 1px 0 var(--tile-hi), inset -1px 0 0 var(--tile-line);
 }
 
 .cd-preview-title {
@@ -246,18 +258,23 @@ body[data-theme='light'] .cd-config {
   width: 26px;
   height: 26px;
   padding: 0;
-  border: none;
+  border: 1px solid var(--tile-line);
   border-radius: 50%;
-  background: #e5e7eb;
+  background: linear-gradient(180deg, var(--tile-a), var(--tile-b));
+  box-shadow: inset 0 1px 0 var(--tile-hi), var(--tile-shadow);
   color: #6b7280;
   font-size: 16px;
   line-height: 1;
   cursor: pointer;
-  transition: background 0.2s ease;
+  transition: background 0.2s ease, transform 0.2s ease;
 }
 
 .cd-preview-arrow:hover {
-  background: #d1d5db;
+  background: linear-gradient(180deg, var(--tile-hover-a), var(--tile-hover-b));
+}
+
+.cd-preview-arrow:active {
+  transform: scale(0.94);
 }
 
 .cd-preview-card {
@@ -328,7 +345,6 @@ body[data-theme='light'] .cd-config {
   gap: 10px;
   max-height: 78vh;
   padding: 44px 26px 24px;
-  background: #f4f6f8;
   overflow-y: auto;
 }
 
@@ -340,8 +356,8 @@ body[data-theme='light'] .cd-config {
   min-height: 52px;
   padding: 10px 16px;
   border-radius: 14px;
-  background: #fff;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  background: linear-gradient(180deg, var(--tile-a), var(--tile-b));
+  box-shadow: inset 0 1px 0 var(--tile-hi), inset 0 0 0 1px var(--tile-line), var(--tile-shadow);
 }
 
 .cd-config-row-wrap {
@@ -432,8 +448,8 @@ body[data-theme='light'] .cd-config {
   gap: 12px;
   padding: 12px 16px 14px;
   border-radius: 14px;
-  background: #fff;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  background: linear-gradient(180deg, var(--tile-a), var(--tile-b));
+  box-shadow: inset 0 1px 0 var(--tile-hi), inset 0 0 0 1px var(--tile-line), var(--tile-shadow);
 }
 
 .cd-config-block-head {
@@ -478,19 +494,20 @@ body[data-theme='light'] .cd-config {
   width: 24px;
   height: 24px;
   padding: 0;
-  border: 2px solid #fff;
+  /* 白边与选中环间隙取薄片的近似实色，视觉上像是从所在卡片里「长出来」 */
+  border: 2px solid #fbfcfe;
   border-radius: 50%;
   box-shadow: 0 0 0 1px #e5e7eb;
   cursor: pointer;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  transition: transform 0.2s var(--ease-spring), box-shadow 0.15s ease;
 }
 
 .cd-swatch:hover {
-  transform: scale(1.08);
+  transform: scale(1.12);
 }
 
 .cd-swatch.is-active {
-  box-shadow: 0 0 0 2px #fff, 0 0 0 4px #1f2329;
+  box-shadow: 0 0 0 2px #fbfcfe, 0 0 0 4px #1f2329;
 }
 
 .cd-swatch-custom {
@@ -1110,28 +1127,8 @@ body[data-theme='dark'] .cd-config-modal {
   color-scheme: dark;
 }
 
-body[data-theme='dark'] .cd-config-modal .ant-modal-content {
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: #12161e;
-  box-shadow: 0 40px 100px -30px rgba(0, 0, 0, 0.85);
-}
-
 body[data-theme='dark'] .cd-config {
-  background: #12161e;
   color: #e8ecf3;
-}
-
-body[data-theme='dark'] .cd-config-close {
-  background: rgba(255, 255, 255, 0.1);
-  color: rgba(232, 236, 243, 0.78);
-}
-
-body[data-theme='dark'] .cd-config-close:hover {
-  background: rgba(255, 255, 255, 0.2);
-}
-
-body[data-theme='dark'] .cd-config-preview {
-  background: #0e1218;
 }
 
 body[data-theme='dark'] .cd-preview-title {
@@ -1143,12 +1140,7 @@ body[data-theme='dark'] .cd-preview-title::after {
 }
 
 body[data-theme='dark'] .cd-preview-arrow {
-  background: rgba(255, 255, 255, 0.1);
   color: rgba(232, 236, 243, 0.7);
-}
-
-body[data-theme='dark'] .cd-preview-arrow:hover {
-  background: rgba(255, 255, 255, 0.2);
 }
 
 body[data-theme='dark'] .cd-preview-dot {
@@ -1157,16 +1149,6 @@ body[data-theme='dark'] .cd-preview-dot {
 
 body[data-theme='dark'] .cd-preview-dot.is-active {
   background: rgba(232, 236, 243, 0.85);
-}
-
-body[data-theme='dark'] .cd-config-panel {
-  background: #0b0f15;
-}
-
-body[data-theme='dark'] .cd-config-row,
-body[data-theme='dark'] .cd-config-block {
-  background: rgba(255, 255, 255, 0.05);
-  box-shadow: none;
 }
 
 body[data-theme='dark'] .cd-config-label {
@@ -1236,12 +1218,12 @@ body[data-theme='dark'] .cd-bg-tabs button.is-active {
 }
 
 body[data-theme='dark'] .cd-swatch {
-  border-color: #12161e;
+  border-color: #1c212b;
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18);
 }
 
 body[data-theme='dark'] .cd-swatch.is-active {
-  box-shadow: 0 0 0 2px #12161e, 0 0 0 4px rgba(var(--accent-rgb), 0.95);
+  box-shadow: 0 0 0 2px #1c212b, 0 0 0 4px rgba(var(--accent-rgb), 0.95);
 }
 
 body[data-theme='dark'] .cd-text-input,

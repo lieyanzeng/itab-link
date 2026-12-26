@@ -6,21 +6,12 @@
   padding-bottom: 0;
 }
 
+/* 弹窗底色 / 描边 / 背景模糊由 global.css 的浮层玻璃规则统一承担，这里只收外形 */
 .date-detail-modal .ant-modal-content {
   padding: 0;
   overflow: hidden;
-  border: 1px solid var(--card-border);
   border-radius: 24px;
-  background: #0f131a;
   color: var(--text-1);
-  box-shadow: 0 44px 110px -46px rgba(0, 0, 0, 0.9);
-}
-
-/* 弹窗经 Portal 挂在 body 下，浅色背景显式声明，避免使用半透明面板 */
-body[data-theme='light'] .date-detail-modal .ant-modal-content {
-  border-color: rgba(17, 24, 39, 0.08);
-  background: #ffffff;
-  box-shadow: 0 40px 100px -44px rgba(28, 40, 68, 0.45);
 }
 
 .dp {

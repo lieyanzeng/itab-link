@@ -5,23 +5,23 @@
   padding-bottom: 0;
 }
 
+/* 弹窗底色 / 描边 / 背景模糊由 global.css 的浮层玻璃规则统一承担，这里只收外形 */
 .days-modal .ant-modal-content {
   padding: 0;
   overflow: hidden;
   border-radius: 22px;
-  background: #fff;
-  box-shadow: 0 40px 100px -36px rgba(15, 23, 42, 0.55);
 }
 
 .days-modal .ant-modal-body {
   padding: 0;
 }
 
+/* 内部卡片 / 软底直接取 global.css 的内嵌薄片 token，与弹窗玻璃外壳配套 */
 .dm {
-  --dm-bg: #ffffff;
-  --dm-card: #ffffff;
-  --dm-soft: #f4f6f9;
-  --dm-hover: #e9edf3;
+  --dm-bg: transparent;
+  --dm-card: linear-gradient(180deg, var(--tile-a), var(--tile-b));
+  --dm-soft: var(--field-bg);
+  --dm-hover: rgba(17, 24, 39, 0.08);
   --dm-text: #1f2329;
   --dm-text-2: #5f6a7a;
   --dm-text-3: #98a2b3;
@@ -37,16 +37,7 @@
   color: var(--dm-text);
 }
 
-body[data-theme='dark'] .days-modal .ant-modal-content {
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: #12161e;
-  box-shadow: 0 40px 100px -30px rgba(0, 0, 0, 0.85);
-}
-
 body[data-theme='dark'] .dm {
-  --dm-bg: #12161e;
-  --dm-card: #1c2330;
-  --dm-soft: #171d28;
   --dm-hover: rgba(255, 255, 255, 0.1);
   --dm-text: #edf1f8;
   --dm-text-2: rgba(237, 241, 248, 0.72);

@@ -9,7 +9,8 @@
   --card-bg-hover: rgba(23, 28, 39, 0.58);
   --card-border: rgba(255, 255, 255, 0.14);
   --card-border-hover: rgba(255, 255, 255, 0.26);
-  --card-shadow: 0 26px 60px -32px rgba(0, 0, 0, 0.85);
+  --card-shadow: 0 2px 4px -2px rgba(0, 0, 0, 0.4), 0 14px 30px -14px rgba(0, 0, 0, 0.55),
+    0 36px 72px -34px rgba(0, 0, 0, 0.8);
   --chip-bg: rgba(255, 255, 255, 0.08);
   --chip-bg-strong: rgba(255, 255, 255, 0.14);
   --divider: rgba(255, 255, 255, 0.1);
@@ -20,6 +21,40 @@
   --accent-soft: #7db8ff;
   --accent-rgb: 22, 129, 255;
   --radius-card: 22px;
+  /* 材质系统（深色）：玻璃高光 / 渐变描边 / 浮层底 / 内嵌薄片 / 内凹输入面。
+     做法参考 Liquid Glass 与 Aceternity、Magic UI 的玻璃卡片：顶缘镜面高光 + 底缘反光 + 多层投影 + 细噪点 */
+  --glass-hi: rgba(255, 255, 255, 0.14);
+  --glass-lo: rgba(255, 255, 255, 0.045);
+  --glass-sheen: rgba(255, 255, 255, 0.06);
+  --glass-edge-a: rgba(255, 255, 255, 0.32);
+  --glass-edge-b: rgba(255, 255, 255, 0.07);
+  --glass-edge-c: rgba(255, 255, 255, 0.15);
+  --glass-bg: rgba(18, 22, 31, 0.76);
+  --glass-bg-solid: #141923;
+  --glass-shadow: 0 2px 4px -2px rgba(0, 0, 0, 0.4), 0 16px 36px -14px rgba(0, 0, 0, 0.62),
+    0 48px 96px -36px rgba(0, 0, 0, 0.8);
+  --tile-a: rgba(255, 255, 255, 0.075);
+  --tile-b: rgba(255, 255, 255, 0.025);
+  --tile-hi: rgba(255, 255, 255, 0.1);
+  --tile-line: rgba(255, 255, 255, 0.08);
+  --tile-hover-a: rgba(255, 255, 255, 0.13);
+  --tile-hover-b: rgba(255, 255, 255, 0.055);
+  --tile-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+  /* 站点图标磁贴：瓷白渐变 + 顶缘高光 + 底缘收边（类系统 App 图标） */
+  --icon-tile-a: #ffffff;
+  --icon-tile-b: #eef1f6;
+  --icon-tile-edge: rgba(255, 255, 255, 0.55);
+  --icon-tile-shadow: 0 1px 2px rgba(0, 0, 0, 0.22), 0 8px 18px -12px rgba(0, 0, 0, 0.8);
+  --field-bg: rgba(0, 0, 0, 0.22);
+  --field-border: rgba(255, 255, 255, 0.1);
+  --field-inset: rgba(0, 0, 0, 0.32);
+  --spot-alpha: 0.5;
+  --noise-opacity: 0.07;
+  /* 细噪点：feTurbulence 随机纹理平铺，压住大面积渐变的「塑料感」与色带 */
+  --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* 标准缓动：出场用 ease-out，按压 / 悬停回弹用 spring（linear() 逼近弹簧曲线） */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: linear(0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.723 12.9%, 0.938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991, 0.977 51%, 0.974 53.8%, 0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1.004 83.8%, 1);
 }
 
 [data-theme='light'] {
@@ -30,12 +65,38 @@
   --card-bg-hover: rgba(255, 255, 255, 0.78);
   --card-border: rgba(255, 255, 255, 0.85);
   --card-border-hover: rgba(255, 255, 255, 1);
-  --card-shadow: 0 26px 60px -34px rgba(28, 40, 68, 0.5);
+  --card-shadow: 0 1px 2px rgba(28, 40, 68, 0.08), 0 12px 28px -14px rgba(28, 40, 68, 0.24),
+    0 32px 64px -34px rgba(28, 40, 68, 0.34);
   --chip-bg: rgba(255, 255, 255, 0.55);
   --chip-bg-strong: rgba(255, 255, 255, 0.82);
   --divider: rgba(17, 24, 39, 0.1);
   --panel-bg: rgba(255, 255, 255, 0.96);
   --search-bg-rgb: 255, 255, 255;
+  /* 材质系统（浅色）：顶缘纯白高光，底缘转为灰细边，投影带一点冷色 */
+  --glass-hi: rgba(255, 255, 255, 0.95);
+  --glass-lo: rgba(255, 255, 255, 0.55);
+  --glass-sheen: rgba(255, 255, 255, 0.6);
+  --glass-edge-a: rgba(255, 255, 255, 0.95);
+  --glass-edge-b: rgba(17, 24, 39, 0.08);
+  --glass-edge-c: rgba(17, 24, 39, 0.1);
+  --glass-bg: rgba(255, 255, 255, 0.76);
+  --glass-bg-solid: #ffffff;
+  --glass-shadow: 0 1px 2px rgba(28, 40, 68, 0.08), 0 14px 34px -14px rgba(28, 40, 68, 0.24),
+    0 48px 96px -36px rgba(28, 40, 68, 0.36);
+  --tile-a: rgba(255, 255, 255, 0.82);
+  --tile-b: rgba(255, 255, 255, 0.5);
+  --tile-hi: rgba(255, 255, 255, 0.95);
+  --tile-line: rgba(17, 24, 39, 0.06);
+  --tile-hover-a: rgba(255, 255, 255, 0.96);
+  --tile-hover-b: rgba(255, 255, 255, 0.68);
+  --tile-shadow: 0 1px 2px rgba(28, 40, 68, 0.06);
+  --icon-tile-edge: rgba(17, 24, 39, 0.07);
+  --icon-tile-shadow: 0 1px 2px rgba(28, 40, 68, 0.1), 0 6px 14px -10px rgba(28, 40, 68, 0.4);
+  --field-bg: rgba(28, 40, 68, 0.045);
+  --field-border: rgba(17, 24, 39, 0.1);
+  --field-inset: rgba(28, 40, 68, 0.08);
+  --spot-alpha: 0;
+  --noise-opacity: 0.05;
 }
 
 *,
@@ -171,7 +232,8 @@ body[data-theme='light'] {
   --card-bg-hover: rgba(23, 28, 39, 0.58);
   --card-border: rgba(255, 255, 255, 0.14);
   --card-border-hover: rgba(255, 255, 255, 0.26);
-  --card-shadow: 0 26px 60px -32px rgba(0, 0, 0, 0.85);
+  --card-shadow: 0 2px 4px -2px rgba(0, 0, 0, 0.4), 0 14px 30px -14px rgba(0, 0, 0, 0.55),
+    0 36px 72px -34px rgba(0, 0, 0, 0.8);
   --chip-bg: rgba(255, 255, 255, 0.08);
   --chip-bg-strong: rgba(255, 255, 255, 0.14);
   --divider: rgba(255, 255, 255, 0.1);
@@ -187,7 +249,8 @@ body[data-theme='light'] {
   --card-bg-hover: rgba(255, 255, 255, 0.78);
   --card-border: rgba(255, 255, 255, 0.85);
   --card-border-hover: rgba(255, 255, 255, 1);
-  --card-shadow: 0 26px 60px -34px rgba(28, 40, 68, 0.5);
+  --card-shadow: 0 1px 2px rgba(28, 40, 68, 0.08), 0 12px 28px -14px rgba(28, 40, 68, 0.24),
+    0 32px 64px -34px rgba(28, 40, 68, 0.34);
   --chip-bg: rgba(255, 255, 255, 0.55);
   --chip-bg-strong: rgba(255, 255, 255, 0.82);
   --divider: rgba(17, 24, 39, 0.1);
@@ -623,7 +686,8 @@ body[data-theme='light'] {
 }
 
 /* ============ 设置抽屉 ============ */
-/* 抽屉通过 Portal 挂载到 body，需显式声明主题变量 */
+/* 抽屉通过 Portal 挂载到 body，需显式声明主题变量。
+   面板本体是浮层玻璃（--glass-*），内部卡片 / 输入面是内嵌薄片（--tile-* / --field-*），材质 token 见文件顶部 */
 .settings-drawer.sd-dark {
   --text-1: #f7f9fc;
   --text-2: rgba(247, 249, 252, 0.7);
@@ -632,13 +696,14 @@ body[data-theme='light'] {
   --chip-bg: rgba(255, 255, 255, 0.08);
   --chip-bg-strong: rgba(255, 255, 255, 0.16);
   --divider: rgba(255, 255, 255, 0.1);
-  --drawer-surface: #171c26;
-  --preview-border: rgba(255, 255, 255, 0.12);
-  --sd-bg: #0f131a;
-  --sd-side: #12161e;
-  --sd-card: #171c26;
-  --sd-card-border: rgba(255, 255, 255, 0.08);
-  --sd-card-shadow: 0 10px 26px -20px rgba(0, 0, 0, 0.9);
+  /* 选中环向外扩一圈时，用薄片的近似实色留出间隙 */
+  --drawer-surface: #1c212b;
+  --preview-border: var(--field-border);
+  --sd-bg: transparent;
+  --sd-side: linear-gradient(180deg, rgba(0, 0, 0, 0.17), rgba(0, 0, 0, 0.04));
+  --sd-card: linear-gradient(180deg, var(--tile-a), var(--tile-b));
+  --sd-card-border: var(--tile-line);
+  --sd-card-shadow: inset 0 1px 0 var(--tile-hi), inset 0 -1px 0 rgba(0, 0, 0, 0.16), var(--tile-shadow);
   --sd-nav-hover: rgba(255, 255, 255, 0.06);
   --sd-nav-active: rgba(var(--accent-rgb), 0.16);
   --sd-scrollbar: rgba(255, 255, 255, 0.18);
@@ -652,20 +717,24 @@ body[data-theme='light'] {
   --chip-bg: rgba(17, 24, 39, 0.05);
   --chip-bg-strong: rgba(17, 24, 39, 0.1);
   --divider: rgba(17, 24, 39, 0.1);
-  --drawer-surface: #ffffff;
-  --preview-border: #dadada;
-  --sd-bg: #f2f3f6;
-  --sd-side: #ffffff;
-  --sd-card: #ffffff;
-  --sd-card-border: rgba(17, 24, 39, 0.06);
-  --sd-card-shadow: 0 10px 28px -24px rgba(28, 40, 68, 0.5);
+  --drawer-surface: #fbfcfe;
+  --preview-border: var(--field-border);
+  --sd-bg: transparent;
+  --sd-side: linear-gradient(180deg, rgba(28, 40, 68, 0.05), rgba(28, 40, 68, 0.015));
+  --sd-card: linear-gradient(180deg, var(--tile-a), var(--tile-b));
+  --sd-card-border: var(--tile-line);
+  --sd-card-shadow: inset 0 1px 0 var(--tile-hi), inset 0 -1px 0 rgba(17, 24, 39, 0.03), var(--tile-shadow);
   --sd-nav-hover: rgba(17, 24, 39, 0.04);
   --sd-nav-active: rgba(var(--accent-rgb), 0.1);
   --sd-scrollbar: rgba(17, 24, 39, 0.18);
 }
 
+/* 抽屉面板：浮层玻璃。右贴边抽屉的受光边是上缘与左缘 */
 .settings-drawer .ant-drawer-content {
-  background: var(--sd-bg);
+  background: var(--glass-bg);
+  box-shadow: inset 0 1px 0 var(--glass-hi), inset 1px 0 0 var(--glass-edge-b), var(--glass-shadow);
+  backdrop-filter: blur(36px) saturate(1.6);
+  -webkit-backdrop-filter: blur(36px) saturate(1.6);
 }
 
 .settings-drawer .ant-drawer-body {
@@ -690,7 +759,7 @@ body[data-theme='light'] {
   width: 142px;
   padding: 18px 12px 16px;
   background: var(--sd-side);
-  border-right: 1px solid var(--divider);
+  border-right: 1px solid var(--glass-edge-b);
 }
 
 .sd-brand {
@@ -711,8 +780,11 @@ body[data-theme='light'] {
   height: 34px;
   padding: 7px;
   border-radius: 11px;
-  background: linear-gradient(135deg, var(--accent), var(--accent-strong));
-  box-shadow: 0 8px 18px -10px rgba(var(--accent-rgb), 0.8);
+  background: linear-gradient(180deg, var(--accent-soft), var(--accent-strong));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.14),
+    0 8px 18px -10px rgba(var(--accent-rgb), 0.8);
 }
 
 .sd-brand-logo i {
@@ -773,7 +845,7 @@ body[data-theme='light'] {
   font-size: 13px;
   text-align: left;
   cursor: pointer;
-  transition: background 0.18s ease, color 0.18s ease;
+  transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
 }
 
 .sd-nav-item:hover {
@@ -781,21 +853,16 @@ body[data-theme='light'] {
   color: var(--text-1);
 }
 
+/* 选中项做成凸起的玻璃胶囊：顶缘高光 + 主题色细边，替代原来的左侧竖条 */
 .sd-nav-item.is-active {
   background: var(--sd-nav-active);
+  box-shadow: inset 0 1px 0 var(--tile-hi), inset 0 0 0 1px rgba(var(--accent-rgb), 0.2);
   color: var(--accent);
   font-weight: 500;
 }
 
-.sd-nav-item.is-active::before {
-  content: '';
-  position: absolute;
-  top: 10px;
-  bottom: 10px;
-  left: 0;
-  width: 3px;
-  border-radius: 999px;
-  background: var(--accent);
+.sd-nav-item:active {
+  transform: scale(0.98);
 }
 
 .sd-nav-icon {
@@ -883,17 +950,22 @@ body[data-theme='light'] {
   border: 1px solid var(--sd-card-border);
   border-radius: 50%;
   background: var(--sd-card);
+  box-shadow: var(--sd-card-shadow);
   color: var(--text-2);
   font-size: 12px;
   cursor: pointer;
-  transition: transform 0.2s ease, color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+  transition: transform 0.3s var(--ease-spring), color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
 }
 
 .sd-close:hover {
   color: var(--accent);
   border-color: rgba(var(--accent-rgb), 0.45);
-  background: var(--sd-nav-active);
+  background: linear-gradient(180deg, var(--tile-hover-a), var(--tile-hover-b));
   transform: rotate(90deg);
+}
+
+.sd-close:active {
+  transform: rotate(90deg) scale(0.94);
 }
 
 .sd-content {
@@ -992,27 +1064,29 @@ body[data-theme='light'] {
   border-radius: 16px;
   border: 2px solid var(--preview-border);
   overflow: hidden;
-  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), var(--tile-shadow);
+  transition: border-color 0.2s ease, transform 0.3s var(--ease-out), box-shadow 0.2s ease;
 }
 
 .appearance-preview.is-light {
   --preview-clock: #1c1c1e;
   --preview-soft: #d1d1d6;
-  background: #f2f2f7;
+  background: linear-gradient(180deg, #f8f8fb, #e9e9ef);
 }
 
 .appearance-preview.is-dark {
   --preview-clock: #f2f2f7;
   --preview-soft: #4b4b4e;
-  background: #2c2c2e;
+  background: linear-gradient(180deg, #323236, #232326);
 }
 
 .appearance-option:hover .appearance-preview {
-  transform: translateY(-1px);
+  transform: translateY(-2px);
 }
 
 .appearance-option.is-active .appearance-preview {
   border-color: var(--accent-strong);
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.55), var(--tile-shadow);
 }
 
 .appearance-clock {
@@ -1057,15 +1131,20 @@ body[data-theme='light'] {
   color: var(--text-2);
   font-size: 13px;
   line-height: 1;
-  transition: background 0.2s ease, color 0.2s ease;
+  transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .appearance-option:hover .appearance-label {
   color: var(--text-1);
 }
 
+/* 选中标签：实色胶囊带釉面高光与主题色辉光 */
 .appearance-option.is-active .appearance-label {
-  background: var(--accent-strong);
+  background: linear-gradient(180deg, var(--accent), var(--accent-strong));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.14),
+    0 6px 14px -8px rgba(var(--accent-rgb), 0.85);
   color: #fff;
   font-weight: 500;
 }
@@ -1107,23 +1186,26 @@ body[data-theme='light'] {
   border-radius: 16px;
   border: 2px solid var(--preview-border);
   background: var(--sd-card);
-  transition: border-color 0.2s ease, transform 0.2s ease;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), var(--tile-shadow);
+  transition: border-color 0.2s ease, transform 0.3s var(--ease-out), box-shadow 0.2s ease;
 }
 
 .icon-shape-option:hover .icon-shape-tile {
-  transform: translateY(-1px);
+  transform: translateY(-2px);
 }
 
 .icon-shape-option.is-active .icon-shape-tile {
   border-color: var(--accent-strong);
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.55), var(--tile-shadow);
 }
 
 .icon-shape-tile i {
   display: block;
   width: 34px;
   height: 34px;
-  background: linear-gradient(150deg, #3a4252, #1d222c);
-  box-shadow: 0 6px 14px -8px rgba(0, 0, 0, 0.7);
+  background: linear-gradient(180deg, #454e60, #1d222c);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 0 0 1px rgba(255, 255, 255, 0.06),
+    0 6px 14px -8px rgba(0, 0, 0, 0.7);
 }
 
 .icon-shape-tile.is-default i {
@@ -1178,18 +1260,20 @@ body[data-theme='light'] {
   border-radius: 50%;
   background: var(--dot-color);
   cursor: pointer;
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  /* 色点做出珠面：顶缘一点高光、底缘一点收边 */
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 -1px 0 rgba(0, 0, 0, 0.14), 0 1px 2px rgba(0, 0, 0, 0.22);
+  transition: transform 0.25s var(--ease-spring), box-shadow 0.18s ease;
 }
 
 .theme-color-dot:hover,
 .theme-color-custom:hover {
-  transform: scale(1.08);
+  transform: scale(1.12);
 }
 
-/* 选中态：向外扩出一圈自身颜色，中间留出抽屉底色形成间隙 */
+/* 选中态：向外扩出一圈自身颜色，中间留出所在卡片的近似实色形成间隙 */
 .theme-color-dot.is-active,
 .theme-color-custom.is-active {
-  box-shadow: 0 0 0 2px var(--drawer-surface), 0 0 0 4px var(--dot-color);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 0 0 2px var(--drawer-surface), 0 0 0 4px var(--dot-color);
 }
 
 .theme-color-custom {
@@ -1247,7 +1331,7 @@ body[data-theme='light'] {
   border: 1px solid var(--divider);
   background-size: cover;
   background-position: center;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 0 0 1px rgba(255, 255, 255, 0.06), var(--tile-shadow);
 }
 
 .wallpaper-change-btn {
@@ -1270,11 +1354,12 @@ body[data-theme='light'] {
   background-position: center;
   cursor: pointer;
   overflow: hidden;
-  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), var(--tile-shadow);
+  transition: transform 0.3s var(--ease-out), border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .wallpaper-thumb:hover {
-  transform: translateY(-2px);
+  transform: translateY(-2px) scale(1.02);
 }
 
 .wallpaper-thumb.is-active {
@@ -1307,13 +1392,13 @@ body[data-theme='light'] {
   padding: 0;
   border-radius: 50%;
   border: 2px solid transparent;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 -1px 0 rgba(0, 0, 0, 0.14), 0 1px 2px rgba(0, 0, 0, 0.22);
   cursor: pointer;
-  transition: transform 0.18s ease, border-color 0.18s ease;
+  transition: transform 0.25s var(--ease-spring), border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
 .color-dot:hover {
-  transform: scale(1.08);
+  transform: scale(1.12);
 }
 
 .color-dot.is-active {
@@ -1372,17 +1457,20 @@ body[data-theme='light'] {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
-  padding: 12px;
+  padding: 10px;
   border-radius: 12px;
-  background: var(--chip-bg);
+  /* 内凹托盘：三个切换钮嵌在里面 */
+  background: var(--field-bg);
+  box-shadow: inset 0 1px 2px var(--field-inset), inset 0 0 0 1px var(--field-border);
 }
 
 .clock-toggle {
   height: 42px;
   padding: 0 8px;
   border-radius: 11px;
-  border: 1px solid var(--divider);
-  background: var(--sd-card);
+  border: 1px solid var(--tile-line);
+  background: linear-gradient(180deg, var(--tile-a), var(--tile-b));
+  box-shadow: var(--sd-card-shadow);
   color: var(--text-2);
   font-family: inherit;
   font-size: 13px;
@@ -1397,8 +1485,9 @@ body[data-theme='light'] {
 }
 
 .clock-toggle.is-active {
-  border-color: var(--accent);
-  background: rgba(var(--accent-rgb), 0.1);
+  border-color: rgba(var(--accent-rgb), 0.55);
+  background: linear-gradient(180deg, var(--tile-hover-a), var(--tile-hover-b));
+  box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.16), inset 0 1px 0 var(--tile-hi), 0 4px 12px -6px rgba(var(--accent-rgb), 0.7);
   color: var(--accent);
 }
 
@@ -1488,7 +1577,7 @@ body[data-theme='light'] {
 
 .clock-color-dot.is-active,
 .clock-color-custom.is-active {
-  box-shadow: 0 0 0 2px var(--sd-card), 0 0 0 4px var(--accent);
+  box-shadow: 0 0 0 2px var(--drawer-surface), 0 0 0 4px var(--accent);
 }
 
 .sd-dark .clock-color-default {
@@ -1597,12 +1686,20 @@ body[data-theme='light'] {
   height: 34px;
   padding: 0 10px;
   border-radius: 10px;
-  border: 1px solid var(--divider);
-  background: var(--chip-bg);
+  border: 1px solid var(--field-border);
+  background: var(--field-bg);
+  box-shadow: inset 0 1px 2px var(--field-inset);
   color: var(--text-1);
   font-family: inherit;
   font-size: 12.5px;
   outline: none;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.time-row input[type='time']:focus,
+.time-row input[type='number']:focus {
+  border-color: var(--accent);
+  box-shadow: inset 0 1px 2px var(--field-inset), 0 0 0 3px rgba(var(--accent-rgb), 0.18);
 }
 
 .history-tags {
@@ -1682,8 +1779,9 @@ body[data-theme='light'] {
   gap: 10px;
   padding: 12px;
   border-radius: 14px;
-  border: 1px solid var(--divider);
-  background: var(--chip-bg);
+  border: 1px solid var(--tile-line);
+  background: linear-gradient(180deg, var(--tile-a), var(--tile-b));
+  box-shadow: var(--sd-card-shadow);
 }
 
 .engine-form-title {
@@ -1754,6 +1852,218 @@ body[data-theme='light'] {
   font-size: 11.5px;
   line-height: 1.7;
   color: var(--text-3);
+}
+
+/* ============ antd 浮层与控件材质 ============ */
+/* 统一去掉 antd 的「后台管理」味：浮层玻璃化、按钮带釉面高光、输入面内凹、分段器 / 开关 / 滑杆做出起伏。
+   antd 自带选择器形如 :where(.css-hash).ant-xxx（权重 0,1,0），这里的规则与它同权重、靠加载顺序在后生效；
+   少数规则照抄 antd 的复合选择器（如 .ant-select-outlined:not(...)）是为了压过对方，勿降权。 */
+
+/* ---- 遮罩：磨砂聚焦，弹窗 / 抽屉后面整页模糊压暗 ---- */
+.ant-modal-mask,
+.ant-drawer-mask {
+  background: rgba(6, 9, 16, 0.52);
+  backdrop-filter: blur(14px) saturate(1.1);
+  -webkit-backdrop-filter: blur(14px) saturate(1.1);
+}
+
+[data-theme='light'] .ant-modal-mask,
+[data-theme='light'] .ant-drawer-mask {
+  background: rgba(236, 240, 247, 0.56);
+}
+
+/* ---- 浮层：弹窗 / 下拉 / 气泡 / 轻提示统一为浮层玻璃 ---- */
+.ant-modal .ant-modal-content,
+.ant-tooltip .ant-tooltip-inner,
+.ant-popover .ant-popover-inner,
+.ant-dropdown .ant-dropdown-menu,
+.ant-select-dropdown,
+.ant-picker-dropdown .ant-picker-panel-container,
+.ant-message .ant-message-notice-content {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-edge-b);
+  box-shadow: inset 0 1px 0 var(--glass-hi), inset 0 -1px 0 var(--glass-lo), var(--glass-shadow);
+  backdrop-filter: blur(32px) saturate(1.6);
+  -webkit-backdrop-filter: blur(32px) saturate(1.6);
+}
+
+/* 气泡 / 下拉的小箭头跟随浮层底色 */
+.ant-tooltip .ant-tooltip-arrow::before,
+.ant-popover .ant-popover-arrow::before,
+.ant-dropdown .ant-dropdown-arrow::before {
+  background: var(--glass-bg);
+}
+
+.ant-modal .ant-modal-content {
+  padding: 22px 24px;
+  border-color: var(--card-border);
+}
+
+.ant-modal .ant-modal-close {
+  border-radius: 50%;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.25s var(--ease-spring);
+}
+
+.ant-modal .ant-modal-close:hover {
+  background: var(--chip-bg-strong);
+}
+
+.ant-modal .ant-modal-close:active {
+  transform: scale(0.92);
+}
+
+.ant-dropdown .ant-dropdown-menu-item:hover,
+.ant-select-dropdown .ant-select-item-option-active:not(.ant-select-item-option-disabled) {
+  background: var(--chip-bg-strong);
+}
+
+.ant-select-dropdown .ant-select-item-option-selected:not(.ant-select-item-option-disabled) {
+  background: rgba(var(--accent-rgb), 0.16);
+}
+
+/* ---- 按钮 ---- */
+/* 描边按钮：玻璃薄片 */
+.ant-btn.ant-btn-default {
+  border-color: var(--tile-line);
+  background: linear-gradient(180deg, var(--tile-a), var(--tile-b));
+  box-shadow: inset 0 1px 0 var(--tile-hi), 0 1px 2px rgba(0, 0, 0, 0.16);
+}
+
+.ant-btn.ant-btn-default:not(:disabled):not(.ant-btn-disabled):hover {
+  border-color: rgba(var(--accent-rgb), 0.55);
+  background: linear-gradient(180deg, var(--tile-hover-a), var(--tile-hover-b));
+}
+
+.ant-btn.ant-btn-default:not(:disabled):not(.ant-btn-disabled):active {
+  background: linear-gradient(180deg, var(--tile-b), var(--tile-a));
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.22), inset 0 1px 0 var(--tile-hi);
+  transform: scale(0.98);
+}
+
+/* 实色按钮（主操作 / 危险操作）：竖向渐变 + 顶缘釉面高光 + 底缘收边 */
+.ant-btn.ant-btn-variant-solid {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 58%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 -1px 0 rgba(0, 0, 0, 0.16), 0 1px 2px rgba(0, 0, 0, 0.18);
+  transition: transform 0.25s var(--ease-out), box-shadow 0.25s ease, background-color 0.2s ease;
+}
+
+.ant-btn.ant-btn-color-primary.ant-btn-variant-solid {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 58%),
+    linear-gradient(180deg, var(--accent), var(--accent-strong));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 -1px 0 rgba(0, 0, 0, 0.16),
+    0 8px 20px -10px rgba(var(--accent-rgb), 0.9);
+}
+
+.ant-btn.ant-btn-color-primary.ant-btn-variant-solid:not(:disabled):not(.ant-btn-disabled):hover {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36), inset 0 -1px 0 rgba(0, 0, 0, 0.14),
+    0 12px 26px -10px rgba(var(--accent-rgb), 1);
+  transform: translateY(-1px);
+}
+
+.ant-btn.ant-btn-variant-solid:not(:disabled):not(.ant-btn-disabled):active {
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.28), 0 2px 6px -4px rgba(0, 0, 0, 0.5);
+  transform: translateY(0) scale(0.98);
+}
+
+/* ---- 输入类（输入框 / 选择器 / 日期选择 / 数字输入）：内凹面，聚焦时亮起主题色光环 ---- */
+.ant-input.ant-input-outlined,
+.ant-input-affix-wrapper.ant-input-outlined,
+.ant-select-outlined:not(.ant-select-customize-input) .ant-select-selector,
+.ant-picker.ant-picker-outlined,
+.ant-input-number.ant-input-number-outlined {
+  background: var(--field-bg);
+  border-color: var(--field-border);
+  box-shadow: inset 0 1px 2px var(--field-inset);
+}
+
+.ant-input.ant-input-outlined:hover,
+.ant-input-affix-wrapper.ant-input-outlined:hover,
+.ant-select-outlined:not(.ant-select-customize-input):hover .ant-select-selector,
+.ant-picker.ant-picker-outlined:hover,
+.ant-input-number.ant-input-number-outlined:hover {
+  border-color: rgba(var(--accent-rgb), 0.55);
+}
+
+.ant-input.ant-input-outlined:focus,
+.ant-input.ant-input-outlined-focused,
+.ant-input-affix-wrapper.ant-input-outlined:focus,
+.ant-input-affix-wrapper.ant-input-outlined-focused,
+.ant-select-outlined:not(.ant-select-customize-input).ant-select-focused:not(.ant-select-disabled) .ant-select-selector,
+.ant-picker.ant-picker-outlined-focused,
+.ant-picker.ant-picker-outlined:focus,
+.ant-input-number.ant-input-number-outlined-focused,
+.ant-input-number-affix-wrapper-focused {
+  border-color: var(--accent);
+  box-shadow: inset 0 1px 2px var(--field-inset), 0 0 0 3px rgba(var(--accent-rgb), 0.18);
+}
+
+/* 输入框填充 / 下拉面板内的输入框继续透明，底色由浮层承担 */
+.ant-input-affix-wrapper.ant-input-outlined > input.ant-input,
+.ant-select .ant-select-selection-search-input,
+.ant-picker .ant-picker-input > input,
+.ant-input-number .ant-input-number-input {
+  background: transparent;
+  box-shadow: none;
+}
+
+/* ---- 分段器：轨道内凹成托盘，选中块是凸起的玻璃滑块 ---- */
+.ant-segmented .ant-segmented-group {
+  background: var(--field-bg);
+  box-shadow: inset 0 1px 2px var(--field-inset), inset 0 0 0 1px var(--field-border);
+}
+
+.ant-segmented .ant-segmented-thumb,
+.ant-segmented .ant-segmented-item-selected {
+  background: linear-gradient(180deg, var(--tile-hover-a), var(--tile-hover-b));
+  box-shadow: inset 0 1px 0 var(--glass-hi), inset 0 0 0 1px var(--tile-line), 0 2px 6px rgba(0, 0, 0, 0.28);
+}
+
+.ant-segmented .ant-segmented-item:hover:not(.ant-segmented-item-selected) {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+/* ---- 开关：轨道内凹 + 辉光，旋钮为珠面 ---- */
+.ant-switch {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(0, 0, 0, 0.08));
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.24), inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+
+.ant-switch.ant-switch-checked {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 60%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), inset 0 -1px 0 rgba(0, 0, 0, 0.12), 0 2px 8px -2px rgba(var(--accent-rgb), 0.75);
+}
+
+.ant-switch .ant-switch-handle::before {
+  background: linear-gradient(180deg, #ffffff, #eef1f6);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), inset 0 -1px 0 rgba(15, 23, 42, 0.08);
+}
+
+/* ---- 滑杆：轨道是内凹细槽，走过段为主题色渐变带辉光，把手是白色珠面 ---- */
+.ant-slider .ant-slider-rail {
+  background: var(--field-bg);
+  box-shadow: inset 0 1px 2px var(--field-inset), inset 0 0 0 1px var(--field-border);
+}
+
+.ant-slider .ant-slider-track {
+  background: linear-gradient(90deg, rgba(var(--accent-rgb), 0.5), var(--accent));
+  box-shadow: 0 0 8px -2px rgba(var(--accent-rgb), 0.7);
+}
+
+.ant-slider .ant-slider-handle::after {
+  background: linear-gradient(180deg, #ffffff, #eef1f6);
+  box-shadow: 0 0 0 2px var(--accent), 0 2px 6px rgba(0, 0, 0, 0.35), inset 0 -1px 0 rgba(15, 23, 42, 0.08);
+}
+
+.ant-slider .ant-slider-handle:hover::after,
+.ant-slider .ant-slider-handle:focus-visible::after {
+  box-shadow: 0 0 0 2px var(--accent), 0 0 0 6px rgba(var(--accent-rgb), 0.18), 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+/* ---- 勾选框 / 单选：选中面带釉面高光 ---- */
+.ant-checkbox-checked .ant-checkbox-inner,
+.ant-radio-checked .ant-radio-inner {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 60%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), inset 0 -1px 0 rgba(0, 0, 0, 0.12);
 }
 
 /* ============ 动画 ============ */

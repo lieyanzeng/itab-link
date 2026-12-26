@@ -68,21 +68,32 @@
 }
 
 .dock-icon {
-  background: rgba(255, 255, 255, 0.92);
-  box-shadow: 0 10px 22px -14px rgba(0, 0, 0, 0.9);
+  background: linear-gradient(180deg, var(--icon-tile-a), var(--icon-tile-b));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 rgba(15, 23, 42, 0.06),
+    inset 0 0 0 1px var(--icon-tile-edge),
+    var(--icon-tile-shadow);
   font-size: 22px;
 }
 
 .dock-icon.is-star {
   color: #ffc53d;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
 }
 
 .dock-icon.is-cloud {
   color: #3b82f6;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
 }
 
 .dock-icon.is-add {
-  background: linear-gradient(140deg, #6ea2ff, #2f6bf0);
+  background: linear-gradient(180deg, var(--accent-soft), var(--accent-strong));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.14),
+    0 1px 2px rgba(0, 0, 0, 0.2),
+    0 10px 22px -12px rgba(var(--accent-rgb), 0.9);
   color: #fff;
   font-size: 20px;
 }
@@ -91,7 +102,8 @@
   grid-template-columns: 1fr 1fr;
   gap: 4px;
   padding: 10px;
-  background: rgba(255, 255, 255, 0.22);
+  background: linear-gradient(180deg, var(--tile-a), var(--tile-b));
+  box-shadow: inset 0 1px 0 var(--tile-hi), inset 0 0 0 1px var(--tile-line), var(--tile-shadow);
   --bm-size: 15px;
   --bm-radius: 5px;
 }
@@ -102,16 +114,12 @@
 }
 
 .dock-mini .bm-icon {
-  box-shadow: none;
+  box-shadow: inset 0 0 0 1px rgba(17, 24, 39, 0.06);
 }
 
 .dock-site {
   --bm-size: 54px;
   --bm-radius: 50%;
-}
-
-.dock-site .bm-icon {
-  box-shadow: 0 10px 22px -14px rgba(0, 0, 0, 0.9);
 }
 
 .dock-folder-list {

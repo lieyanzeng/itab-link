@@ -422,7 +422,7 @@ body[data-theme='light'] .board-folder-tile {
 }
 
 .board-folder-tile .bm-icon {
-  box-shadow: none;
+  box-shadow: inset 0 0 0 1px rgba(17, 24, 39, 0.06);
 }
 
 .board-folder-card:hover .board-folder-tile {

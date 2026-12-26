@@ -6,29 +6,26 @@
   padding-bottom: 0;
 }
 
-/* 弹窗内容完全由 .ad-dialog 的毛玻璃面板承担，antd 外层保持透明 */
+/* 弹窗内容完全由 .ad-dialog 的毛玻璃面板承担，antd 外层保持透明（也不用 global.css 给 .ant-modal-content 的描边与背景模糊） */
 .add-dialog-modal .ant-modal-content {
   padding: 0;
   overflow: visible;
+  border: 0;
   border-radius: 22px;
   background: transparent;
   box-shadow: none;
-}
-
-.add-dialog-modal .ant-modal-mask {
-  background: rgba(10, 14, 22, 0.34);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 .ad-dialog {
-  /* 浅色毛玻璃（默认；深色覆盖在 body[data-theme='dark'] 分支） */
+  /* 浅色毛玻璃（默认；深色覆盖在 body[data-theme='dark'] 分支）；强调色跟随主题色 */
   --ad-text: #1f2329;
   --ad-text-2: #5f6a7a;
   --ad-text-3: #8b95a5;
-  --ad-blue: #2f7bff;
-  --ad-blue-strong: #1f6bff;
-  --ad-blue-ink: #2568f0;
+  --ad-blue: var(--accent);
+  --ad-blue-strong: var(--accent-strong);
+  --ad-blue-ink: var(--accent-strong);
   --ad-line: rgba(17, 24, 39, 0.08);
   --ad-fill: rgba(255, 255, 255, 0.5);
   --ad-fill-strong: rgba(255, 255, 255, 0.82);
@@ -44,18 +41,17 @@
   --ad-check-ring: #f3f6fb;
   --ad-tile-a: 94%;
   --ad-tile-b: 85%;
-  --ad-shadow: 0 40px 90px -36px rgba(15, 23, 42, 0.55);
+  --ad-shadow: var(--glass-shadow);
   /* 复用 global.css 的图标配色行 / setting-btn 变量 */
   --text-1: var(--ad-text);
   --text-2: var(--ad-text-2);
   --text-3: var(--ad-text-3);
-  --accent: #5b93ff;
-  --accent-strong: var(--ad-blue);
   --chip-bg: rgba(255, 255, 255, 0.45);
   --chip-bg-strong: rgba(255, 255, 255, 0.72);
   --card-border: rgba(17, 24, 39, 0.14);
   --divider: var(--ad-line);
   position: relative;
+  isolation: isolate;
   display: flex;
   width: 100%;
   height: min(648px, calc(100vh - 72px));
@@ -67,17 +63,31 @@
     radial-gradient(120% 90% at 100% 0%, rgba(196, 214, 255, 0.55), transparent 55%),
     radial-gradient(110% 90% at 0% 100%, rgba(214, 226, 255, 0.5), transparent 55%),
     linear-gradient(155deg, rgba(244, 247, 252, 0.88), rgba(226, 232, 243, 0.74));
-  box-shadow: var(--ad-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  /* 顶缘镜面高光 + 底缘反光：与其余浮层玻璃同一套受光 */
+  box-shadow: var(--ad-shadow), inset 0 1px 0 var(--glass-hi), inset 0 -1px 0 var(--glass-lo);
   color: var(--ad-text);
   backdrop-filter: blur(30px) saturate(1.5);
   -webkit-backdrop-filter: blur(30px) saturate(1.5);
+}
+
+/* 细噪点压在面板底色之上、内容之下 */
+.ad-dialog::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: var(--noise);
+  background-size: 180px 180px;
+  opacity: var(--noise-opacity);
+  mix-blend-mode: soft-light;
+  pointer-events: none;
 }
 
 body[data-theme='dark'] .ad-dialog {
   --ad-text: #edf1f8;
   --ad-text-2: rgba(237, 241, 248, 0.72);
   --ad-text-3: rgba(237, 241, 248, 0.46);
-  --ad-blue-ink: #7aa8ff;
+  --ad-blue-ink: var(--accent-soft);
   --ad-line: rgba(255, 255, 255, 0.1);
   --ad-fill: rgba(255, 255, 255, 0.07);
   --ad-fill-strong: rgba(255, 255, 255, 0.15);
@@ -93,7 +103,7 @@ body[data-theme='dark'] .ad-dialog {
   --ad-check-ring: #1c2230;
   --ad-tile-a: 32%;
   --ad-tile-b: 24%;
-  --ad-shadow: 0 44px 100px -36px rgba(0, 0, 0, 0.9);
+  --ad-shadow: var(--glass-shadow);
   --chip-bg: rgba(255, 255, 255, 0.08);
   --chip-bg-strong: rgba(255, 255, 255, 0.14);
   --card-border: rgba(255, 255, 255, 0.16);
@@ -101,7 +111,6 @@ body[data-theme='dark'] .ad-dialog {
     radial-gradient(120% 90% at 100% 0%, rgba(84, 112, 190, 0.34), transparent 55%),
     radial-gradient(110% 90% at 0% 100%, rgba(52, 66, 110, 0.4), transparent 55%),
     linear-gradient(155deg, rgba(28, 33, 45, 0.92), rgba(15, 19, 27, 0.88));
-  box-shadow: var(--ad-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
 
 .ad-dialog ::-webkit-scrollbar {
@@ -151,7 +160,7 @@ body[data-theme='dark'] .ad-dialog ::-webkit-scrollbar-thumb {
   font-weight: 500;
   text-align: left;
   cursor: pointer;
-  transition: background 0.2s ease, color 0.2s ease;
+  transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.18s ease;
 }
 
 .ad-nav .anticon {
@@ -165,21 +174,13 @@ body[data-theme='dark'] .ad-dialog ::-webkit-scrollbar-thumb {
 
 .ad-nav.is-active {
   background: var(--ad-nav-active);
+  box-shadow: inset 0 1px 0 var(--tile-hi), inset 0 0 0 1px rgba(var(--accent-rgb), 0.2), 0 2px 6px rgba(0, 0, 0, 0.14);
   color: var(--ad-text);
   font-weight: 650;
-  box-shadow: 0 6px 16px -12px rgba(15, 23, 42, 0.45);
 }
 
-.ad-nav.is-active::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 50%;
-  width: 3px;
-  height: 20px;
-  border-radius: 2px;
-  background: var(--ad-blue);
-  transform: translateY(-50%);
+.ad-nav:active {
+  transform: scale(0.985);
 }
 
 .ad-submit {
@@ -441,26 +442,37 @@ body[data-theme='dark'] .ad-dialog ::-webkit-scrollbar-thumb {
   padding: 0 16px;
   border: none;
   border-radius: 999px;
-  background: var(--ad-blue);
+  /* 与全局实色按钮同一套：竖向渐变 + 顶缘釉面高光 + 主题色辉光 */
+  background: linear-gradient(180deg, var(--accent), var(--accent-strong));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 -1px 0 rgba(0, 0, 0, 0.14),
+    0 6px 14px -8px rgba(var(--accent-rgb), 0.85);
   color: #fff;
   font-family: inherit;
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 10px 18px -10px rgba(47, 123, 255, 0.95);
-  transition: background 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
 }
 
 .ad-add-btn:hover:not(:disabled) {
-  background: var(--ad-blue-strong);
+  filter: brightness(1.06);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36), inset 0 -1px 0 rgba(0, 0, 0, 0.12),
+    0 10px 20px -10px rgba(var(--accent-rgb), 1);
   transform: translateY(-1px);
 }
 
+.ad-add-btn:active:not(:disabled) {
+  filter: brightness(0.96);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.28);
+  transform: translateY(0) scale(0.97);
+}
+
+/* 已添加：退成内嵌薄片 */
 .ad-add-btn.is-added,
 .ad-add-btn:disabled {
   background: var(--ad-fill-strong);
+  box-shadow: inset 0 1px 0 var(--tile-hi), inset 0 0 0 1px var(--ad-line);
   color: var(--ad-text-3);
-  box-shadow: none;
   cursor: default;
   transform: none;
   opacity: 1;

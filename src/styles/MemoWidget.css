@@ -531,20 +531,12 @@
   padding-bottom: 0;
 }
 
+/* 弹窗底色 / 描边 / 背景模糊由 global.css 的浮层玻璃规则统一承担，这里只收外形 */
 .memo-modal .ant-modal-content {
   padding: 0;
   overflow: hidden;
-  border: 1px solid var(--card-border);
   border-radius: 20px;
-  /* 弹窗挂在 body 下，--panel-bg 带透明度会透出底页，这里用实色背景 */
-  background: #171b24;
-  box-shadow: 0 34px 80px -28px rgba(0, 0, 0, 0.55);
   color: var(--text-1);
-}
-
-body[data-theme='light'] .memo-modal .ant-modal-content {
-  background: #ffffff;
-  border-color: rgba(17, 24, 39, 0.08);
 }
 
 .memo-modal .ant-modal-header {

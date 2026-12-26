@@ -26,6 +26,7 @@ import {
 } from '../utils/folders'
 import BookmarkIcon, { iconSignature } from './BookmarkIcon'
 import { useLazyMounted } from '../utils/lazy'
+import { useSpotlight } from '../utils/spotlight'
 import BookmarksWidget from './widgets/BookmarksWidget'
 import HotListWidget from './widgets/HotListWidget'
 import CalendarWidget from './widgets/CalendarWidget'
@@ -380,6 +381,9 @@ export default function WidgetBoard({ onOpenSettings }) {
     media.addEventListener('change', onChange)
     return () => media.removeEventListener('change', onChange)
   }, [])
+
+  /** 指针追光：悬停卡片的描边高光跟随指针，只写槽位 CSS 变量（触屏与减少动画环境自动跳过） */
+  useSpotlight(boardRef, '.widget-slot')
 
   const markEntered = (keys) => {
     if (!keys.length) return

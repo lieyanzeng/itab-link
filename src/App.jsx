@@ -88,17 +88,22 @@ export default function App() {
   return (
     <AntConfigProvider
       locale={zhCN}
+      // 两字中文按钮不再自动插空格（「取 消」→「取消」），去掉 antd 的标志性排印
+      button={{ autoInsertSpace: false }}
       theme={{
         algorithm: isDark ? theme.darkAlgorithm : theme.defaultAlgorithm,
         token: {
           colorPrimary: themeColor,
           borderRadius: 12,
+          // 弹窗 / 抽屉等大面板的圆角
+          borderRadiusLG: 18,
           fontFamily:
             '-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif',
         },
         components: {
-          Modal: { contentBg: isDark ? '#171b24' : '#ffffff', headerBg: 'transparent' },
-          Drawer: { colorBgElevated: isDark ? '#12151c' : '#ffffff' },
+          // 面板底色取 global.css 的浮层玻璃 token（描边 / 高光 / 背景模糊在 global.css 里补）
+          Modal: { contentBg: 'var(--glass-bg)', headerBg: 'transparent' },
+          Drawer: { colorBgElevated: 'var(--glass-bg)' },
         },
       }}
     >

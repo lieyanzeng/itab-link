@@ -89,6 +89,7 @@
   width: auto;
   max-width: 100%;
   height: var(--w-height, auto);
+  transition: --spot 0.45s ease;
 }
 
 /* 布局切换：槽位宽高由 WAAPI 形变过渡，期间抬高层级避免被相邻滑入的卡片压住 */
@@ -150,8 +151,16 @@
 }
 
 /* ============ 卡片基础 ============ */
+/* --spot 注册为数值型自定义属性后，槽位上 0→1 的切换才能平滑过渡给卡片描边 */
+@property --spot {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
 .widget {
   position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -159,24 +168,51 @@
   padding: 18px 20px;
   border-radius: var(--radius-card);
   border: 1px solid var(--card-border);
-  background: var(--card-bg);
-  box-shadow: var(--card-shadow);
+  /* 顶部一层柔光 + 半透明底；顶缘镜面高光与底缘反光走内阴影，材质 token 见 global.css */
+  background: linear-gradient(180deg, var(--glass-sheen), transparent 42%), var(--card-bg);
+  box-shadow: inset 0 1px 0 var(--glass-hi), inset 0 -1px 0 var(--glass-lo), var(--card-shadow);
   color: var(--text-1);
   overflow: hidden;
-  backdrop-filter: blur(28px) saturate(1.45);
-  -webkit-backdrop-filter: blur(28px) saturate(1.45);
+  backdrop-filter: blur(28px) saturate(1.6);
+  -webkit-backdrop-filter: blur(28px) saturate(1.6);
   animation: widgetIn 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   transition: border-color 0.28s ease, opacity 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
 
+/* 渐变描边 + 指针追光：mask 只镂出 1px 边，亮部自左上起、底缘留一丝反光；
+   第一层径向高光由 utils/spotlight.js 写入的 --spot-x / --spot-y / --spot 驱动 */
 .widget::before {
   content: '';
   position: absolute;
   inset: 0;
+  padding: 1px;
   border-radius: inherit;
-  background: linear-gradient(158deg, rgba(255, 255, 255, 0.16), transparent 42%);
+  background:
+    radial-gradient(
+      220px circle at var(--spot-x, 50%) var(--spot-y, 0%),
+      rgba(255, 255, 255, calc(var(--spot-alpha) * var(--spot))),
+      transparent 70%
+    ),
+    linear-gradient(160deg, var(--glass-edge-a), var(--glass-edge-b) 40%, var(--glass-edge-b) 62%, var(--glass-edge-c));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
   pointer-events: none;
-  opacity: 0.75;
+}
+
+/* 细噪点压在内容之下：z-index:-1 落在卡片自身背景之上、内容之下 */
+.widget::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background-image: var(--noise);
+  background-size: 180px 180px;
+  opacity: var(--noise-opacity);
+  mix-blend-mode: soft-light;
+  pointer-events: none;
 }
 
 .widget:hover {

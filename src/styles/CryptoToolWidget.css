@@ -1,4 +1,4 @@
-/* 加密工具卡片：白底圆角大图标（对齐参考「加密工具」图标） */
+/* 加密工具卡片：瓷白圆角大图标磁贴（与站点图标同款材质，对齐参考「加密工具」图标） */
 
 /* ============ 加密工具 ============ */
 .crypto-widget,
@@ -6,19 +6,33 @@
   padding: 0;
   gap: 0;
   border-color: transparent;
-  background: #fff;
-  box-shadow: 0 14px 28px -16px rgba(0, 0, 0, 0.6);
+  background: linear-gradient(180deg, var(--icon-tile-a), var(--icon-tile-b));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 rgba(15, 23, 42, 0.06),
+    inset 0 0 0 1px var(--icon-tile-edge),
+    var(--icon-tile-shadow);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
 
-body[data-theme='light'] .crypto-widget,
-body[data-theme='light'] .crypto-widget:hover {
-  border-color: rgba(17, 24, 39, 0.06);
-}
-
+/* 覆盖卡片默认的渐变描边层 */
 .crypto-widget::before {
   display: none;
+}
+
+/* 把卡片默认的噪点层换成磁贴的弧形釉面高光；z-index:-1 让高光只打在磁贴表面、不盖住图标 */
+.crypto-widget::after {
+  top: -62%;
+  right: -18%;
+  bottom: auto;
+  left: -18%;
+  z-index: -1;
+  height: 96%;
+  border-radius: 50%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.04));
+  opacity: 0.6;
+  mix-blend-mode: normal;
 }
 
 .crypto-widget .widget-body {
@@ -45,11 +59,13 @@ body[data-theme='light'] .crypto-widget:hover {
   display: block;
   width: 64%;
   height: 64%;
-  transition: transform 0.2s ease;
+  filter: drop-shadow(0 5px 7px rgba(29, 35, 68, 0.28));
+  transition: transform 0.25s var(--ease-out), filter 0.25s ease;
 }
 
 .crypto-launch:hover .crypto-lock {
   transform: scale(1.06);
+  filter: drop-shadow(0 9px 12px rgba(29, 35, 68, 0.32));
 }
 
 /* ---- 1x1 迷你卡（56×56，与图标等大） ---- */
