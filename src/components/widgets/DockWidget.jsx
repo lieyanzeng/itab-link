@@ -1,6 +1,6 @@
 import { lazy, Suspense, useMemo, useState } from 'react'
 import { App, Popover } from 'antd'
-import { CloudFilled, PlusOutlined, StarFilled } from '@ant-design/icons'
+import { Cloud, Plus, Star } from 'lucide-react'
 import Widget from '../Widget'
 import BookmarkIcon from '../BookmarkIcon'
 import { useConfig } from '../../store/ConfigContext'
@@ -68,7 +68,7 @@ export default function DockWidget({ delay, size }) {
   const addButton = (
     <button type="button" className="dock-item" onClick={handleAdd}>
       <span className="dock-icon is-add">
-        <PlusOutlined />
+        <Plus />
       </span>
       {plan.names && <span className="dock-name">添加图标</span>}
     </button>
@@ -82,7 +82,7 @@ export default function DockWidget({ delay, size }) {
         {plan.manage && (
           <button type="button" className="dock-item" onClick={() => setManageOpen(true)}>
             <span className="dock-icon is-star">
-              <StarFilled />
+              <Star fill="currentColor" />
             </span>
             {plan.names && <span className="dock-name">书签管理</span>}
           </button>
@@ -121,7 +121,7 @@ export default function DockWidget({ delay, size }) {
         {plan.cloud && (
           <button type="button" className="dock-item" onClick={() => onOpenSettings?.('data')}>
             <span className="dock-icon is-cloud">
-              <CloudFilled />
+              <Cloud fill="currentColor" />
             </span>
             {plan.names && <span className="dock-name">云端</span>}
           </button>

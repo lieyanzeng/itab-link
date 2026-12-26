@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
+import { Flame } from 'lucide-react'
 import Widget from '../Widget'
 import { useLazyMounted } from '../../utils/lazy'
 import { HOT_BRAND_STYLES, HOT_DEFAULT_SUBSCRIPTIONS } from '../../config/hotCatalog'
@@ -87,7 +88,7 @@ export default function HotListWidget({ delay, size }) {
       >
         {plan.mini ? (
           <div className="hot-mini" aria-hidden="true">
-            🔥
+            <Flame />
           </div>
         ) : (
           <>

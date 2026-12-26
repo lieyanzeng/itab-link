@@ -163,7 +163,7 @@ body[data-theme='dark'] .ad-dialog ::-webkit-scrollbar-thumb {
   transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.18s ease;
 }
 
-.ad-nav .anticon {
+.ad-nav .lucide {
   font-size: 15px;
 }
 
@@ -309,7 +309,7 @@ body[data-theme='dark'] .ad-dialog ::-webkit-scrollbar-thumb {
   opacity: 0.75;
 }
 
-.ad-target-value .anticon {
+.ad-target-value .lucide {
   color: var(--ad-text-3);
   font-size: 9px;
 }
@@ -590,10 +590,12 @@ body[data-theme='dark'] .ad-dialog ::-webkit-scrollbar-thumb {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 16px 26px -18px hsl(var(--tile-hue, 220) 55% 35% / 0.55);
 }
 
-.ad-w-emoji {
-  font-size: 34px;
-  line-height: 1;
-  filter: drop-shadow(0 6px 8px rgba(15, 23, 42, 0.18));
+/* 卡片预览里的身份图标是 global.css 的 .glyph-tile（同色相饱和渐变 + 白色字形），这里只加一点浮起的投影 */
+.ad-w-preview-tile .glyph-tile {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.16),
+    0 10px 18px -10px hsl(var(--tile-hue, 220) 80% 36% / 0.75);
 }
 
 .ad-w-preview-line {
@@ -794,7 +796,7 @@ body[data-theme='dark'] .ad-w-preview-line {
   padding-right: 5px;
 }
 
-.ad-input > .anticon {
+.ad-input > .lucide {
   flex: none;
   color: var(--ad-text-3);
   font-size: 13px;
@@ -919,7 +921,7 @@ body[data-theme='dark'] .ad-w-preview-line {
   font-weight: 650;
 }
 
-.ad-tile-auto .anticon {
+.ad-tile-auto .lucide {
   font-size: 20px;
 }
 

@@ -1,4 +1,5 @@
 import { Input, Modal, Switch } from 'antd'
+import { X } from 'lucide-react'
 import { GROUP_ICON_PRESETS } from '../utils/groups'
 
 /** 分组新增 / 编辑弹窗：按需加载，避免 antd 表单控件进入首屏主包 */
@@ -20,6 +21,7 @@ export default function GroupFormModal({
       onOk={onSubmit}
       okText={dialog?.mode === 'edit' ? '保存' : '添加'}
       cancelText="取消"
+      closeIcon={<X />}
       width={400}
       centered
       destroyOnHidden

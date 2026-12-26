@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { App, Dropdown, Popover } from 'antd'
-import { DeleteOutlined, EditOutlined, PlusOutlined, SettingOutlined } from '@ant-design/icons'
+import { Trash2, SquarePen, Plus, Settings } from 'lucide-react'
 import { useConfig } from '../store/ConfigContext'
 import { resolveGroupSidebar } from '../config/defaults'
 import { useLazyMounted } from '../utils/lazy'
@@ -211,10 +211,10 @@ export default function GroupBar() {
               onOpenChange={setMenuOpen}
               menu={{
                 items: [
-                  { key: 'edit', icon: <EditOutlined />, label: '编辑分组' },
+                  { key: 'edit', icon: <SquarePen />, label: '编辑分组' },
                   {
                     key: 'delete',
-                    icon: <DeleteOutlined />,
+                    icon: <Trash2 />,
                     label: '删除分组',
                     danger: true,
                     disabled: groups.length <= 1,
@@ -249,7 +249,7 @@ export default function GroupBar() {
           title="添加分组"
           onClick={openAdd}
         >
-          <PlusOutlined />
+          <Plus />
         </button>
         <Popover
           open={settingsOpen}
@@ -275,7 +275,7 @@ export default function GroupBar() {
             aria-label="分组侧边栏设置"
             title="分组侧边栏设置"
           >
-            <SettingOutlined />
+            <Settings />
           </button>
         </Popover>
       </div>

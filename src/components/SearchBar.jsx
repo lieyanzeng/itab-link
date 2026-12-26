@@ -1,6 +1,6 @@
 import { memo, useMemo, useRef, useState } from 'react'
 import { Dropdown } from 'antd'
-import { ClockCircleOutlined, FireOutlined, PlusOutlined, SearchOutlined } from '@ant-design/icons'
+import { Clock, Flame, Plus, Search } from 'lucide-react'
 import { HOT_WORDS, resolveSearchBar } from '../config/defaults'
 import { useConfig } from '../store/ConfigContext'
 import { looksLikeUrl, normalizeUrl } from '../utils/format'
@@ -89,7 +89,7 @@ function SearchBar({ onOpenSettings }) {
       key: ENGINE_MANAGE_KEY,
       label: (
         <span className="engine-manage">
-          <PlusOutlined />
+          <Plus />
           添加 / 管理搜索引擎
         </span>
       ),
@@ -151,7 +151,7 @@ function SearchBar({ onOpenSettings }) {
         ) : null}
 
         <button type="button" className="search-submit" onClick={() => submit()} aria-label="搜索">
-          <SearchOutlined />
+          <Search />
         </button>
       </div>
 
@@ -169,7 +169,7 @@ function SearchBar({ onOpenSettings }) {
               onMouseEnter={() => setActiveIndex(index)}
             >
               <span className="suggest-icon">
-                {item.type === 'history' ? <ClockCircleOutlined /> : <FireOutlined />}
+                {item.type === 'history' ? <Clock /> : <Flame />}
               </span>
               <span className="suggest-text">{item.text}</span>
               <span className="suggest-tag">{item.type === 'history' ? '历史' : '热词'}</span>

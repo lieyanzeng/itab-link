@@ -1,8 +1,18 @@
 import { App } from 'antd'
+import { Coffee, FileText, Heart, House, Mail, ShieldCheck, Users } from 'lucide-react'
 import '@/styles/AboutSection.css'
 
 const REPO_URL = 'https://gitee.com/lwz0319/itab-link'
 const ISSUES_URL = 'https://gitee.com/lwz0319/itab-link/issues'
+
+/** 列表行的小图标磁贴：按条目配色的渐变底 + 白色字形（底色样式见 global.css 的 .glyph-tile），solid 表示字形整体填实 */
+function RowGlyph({ icon: Glyph, hue, solid }) {
+  return (
+    <span className="glyph-tile about-glyph" style={{ '--hue': hue, '--tile-size': '20px' }} aria-hidden="true">
+      <Glyph className={solid ? 'is-solid' : undefined} />
+    </span>
+  )
+}
 
 /** 右上角外链小箭头 */
 function ExternalArrow() {
@@ -89,7 +99,7 @@ export default function AboutSection() {
       '特别鸣谢',
       <>
         <p>感谢以下开源项目与公共服务让这个项目成为可能：</p>
-        <p>React、Vite、Ant Design、@ant-design/icons、dayjs；天气数据来自 Open-Meteo，热搜数据来自今日热榜，壁纸来自必应壁纸、Wallhaven、Deepin 壁纸与 jsDelivr。</p>
+        <p>React、Vite、Ant Design、Lucide 图标、dayjs；天气数据来自 Open-Meteo，热搜数据来自今日热榜，壁纸来自必应壁纸、Wallhaven、Deepin 壁纸与 jsDelivr。</p>
         <p>也感谢每一位关注和支持 iTab 的用户。</p>
       </>,
     )
@@ -174,9 +184,7 @@ export default function AboutSection() {
         <h3 className="about-group-title">鼓励一下我吧</h3>
         <div className="about-card about-list">
           <a className="about-row" href={REPO_URL} target="_blank" rel="noopener noreferrer">
-            <span className="about-emoji" aria-hidden="true">
-              ❤️
-            </span>
+            <RowGlyph icon={Heart} hue={350} solid />
             <span className="about-label">给iTab一个好评</span>
             <ExternalArrow />
           </a>
@@ -187,9 +195,7 @@ export default function AboutSection() {
               showInfo('请作者喝杯咖啡', <p>感谢支持！当前暂未开通赞助渠道，给项目点个 Star 就是最好的鼓励。</p>)
             }
           >
-            <span className="about-emoji" aria-hidden="true">
-              ☕
-            </span>
+            <RowGlyph icon={Coffee} hue={28} />
             <span className="about-label">请作者喝杯咖啡</span>
           </button>
         </div>
@@ -199,9 +205,7 @@ export default function AboutSection() {
         <h3 className="about-group-title">特别鸣谢</h3>
         <div className="about-card about-list">
           <button type="button" className="about-row" onClick={showAcknowledgements}>
-            <span className="about-emoji" aria-hidden="true">
-              👥
-            </span>
+            <RowGlyph icon={Users} hue={262} />
             <span className="about-label">查看名单</span>
           </button>
         </div>
@@ -211,30 +215,22 @@ export default function AboutSection() {
         <h3 className="about-group-title">关于我们</h3>
         <div className="about-card about-list">
           <a className="about-row" href={REPO_URL} target="_blank" rel="noopener noreferrer">
-            <span className="about-emoji" aria-hidden="true">
-              🏠
-            </span>
+            <RowGlyph icon={House} hue={205} />
             <span className="about-label">应用官网</span>
             <ExternalArrow />
           </a>
           <a className="about-row" href={ISSUES_URL} target="_blank" rel="noopener noreferrer">
-            <span className="about-emoji" aria-hidden="true">
-              💌
-            </span>
+            <RowGlyph icon={Mail} hue={190} />
             <span className="about-label">联系我们</span>
             <ExternalArrow />
           </a>
           <button type="button" className="about-row" onClick={showPrivacy}>
-            <span className="about-emoji" aria-hidden="true">
-              🔒
-            </span>
+            <RowGlyph icon={ShieldCheck} hue={152} />
             <span className="about-label">隐私政策</span>
             <ExternalArrow />
           </button>
           <button type="button" className="about-row" onClick={showDisclaimer}>
-            <span className="about-emoji" aria-hidden="true">
-              👤
-            </span>
+            <RowGlyph icon={FileText} hue={32} />
             <span className="about-label">免责声明</span>
             <ExternalArrow />
           </button>

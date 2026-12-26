@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { App, Popconfirm } from 'antd'
-import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons'
+import { Trash2, SquarePen, Plus } from 'lucide-react'
 import Widget from '../Widget'
 import BookmarkIcon, { iconSignature } from '../BookmarkIcon'
 import { useConfig } from '../../store/ConfigContext'
@@ -167,7 +167,7 @@ export default function BookmarksWidget({ delay, size }) {
             )}
             {plan.add && (
               <button type="button" className="widget-add" onClick={openCreate} aria-label="添加收藏">
-                <PlusOutlined />
+                <Plus />
               </button>
             )}
           </>
@@ -217,7 +217,7 @@ export default function BookmarksWidget({ delay, size }) {
         createPortal(
           <div ref={menuRef} className="widget-context-menu" style={{ left: menu.x, top: menu.y }} role="menu">
             <div className="wcm-head">
-              <EditOutlined />
+              <SquarePen />
               <span>网页收藏</span>
             </div>
             <button
@@ -230,7 +230,7 @@ export default function BookmarksWidget({ delay, size }) {
                 openEdit(item)
               }}
             >
-              <EditOutlined />
+              <SquarePen />
               <span>编辑收藏</span>
             </button>
             <Popconfirm
@@ -245,7 +245,7 @@ export default function BookmarksWidget({ delay, size }) {
               }}
             >
               <button type="button" className="wcm-item is-danger" role="menuitem">
-                <DeleteOutlined />
+                <Trash2 />
                 <span>删除</span>
               </button>
             </Popconfirm>

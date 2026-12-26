@@ -1,6 +1,6 @@
 import { useMemo, useRef } from 'react'
 import { App } from 'antd'
-import { BgColorsOutlined, CompressOutlined, DownloadOutlined, UploadOutlined } from '@ant-design/icons'
+import { Wallpaper, Shrink, Download, Upload } from 'lucide-react'
 import dayjs from 'dayjs'
 import Widget from '../Widget'
 import { useConfig } from '../../store/ConfigContext'
@@ -47,32 +47,36 @@ export default function QuickActionsWidget({ delay, size }) {
     }
   }
 
-  /** 操作按钮按布局取前 N 个 */
+  /** 操作按钮按布局取前 N 个；hue 是图标磁贴的色相（每个功能一种颜色，样式见 .quick-icon） */
   const actions = [
     {
       key: 'minimal',
-      icon: <CompressOutlined />,
+      icon: <Shrink />,
+      hue: 258,
       title: config.minimal ? '退出极简' : '极简模式',
       desc: '只保留时间与搜索',
       onClick: () => update({ minimal: !config.minimal }),
     },
     {
       key: 'wallpaper',
-      icon: <BgColorsOutlined />,
+      icon: <Wallpaper />,
+      hue: 330,
       title: '更换壁纸',
       desc: '壁纸库 / 必应 / 动态',
       onClick: () => emit('open-wallpaper-library'),
     },
     {
       key: 'export',
-      icon: <DownloadOutlined />,
+      icon: <Download />,
+      hue: 150,
       title: '导出配置',
       desc: '生成 JSON 备份',
       onClick: handleExport,
     },
     {
       key: 'import',
-      icon: <UploadOutlined />,
+      icon: <Upload />,
+      hue: 205,
       title: '导入配置',
       desc: '一键还原数据',
       onClick: () => fileRef.current?.click(),
@@ -98,7 +102,7 @@ export default function QuickActionsWidget({ delay, size }) {
             aria-label={action.title}
             onClick={action.onClick}
           >
-            <span className="quick-icon">{action.icon}</span>
+            <span className="quick-icon" style={{ '--hue': action.hue }}>{action.icon}</span>
             {plan.text && (
               <span className="quick-text">
                 <strong>{action.title}</strong>

@@ -2,23 +2,23 @@ import { useEffect, useMemo, useState } from 'react'
 import dayjs from 'dayjs'
 import { App, Modal, Switch } from 'antd'
 import {
-  AimOutlined,
-  AppstoreOutlined,
-  CalendarOutlined,
-  CloseOutlined,
-  ContainerOutlined,
-  DeleteOutlined,
-  EditOutlined,
-  FlagOutlined,
-  FullscreenExitOutlined,
-  FullscreenOutlined,
-  GiftOutlined,
-  HeartOutlined,
-  HomeOutlined,
-  MoreOutlined,
-  PlusOutlined,
-  RightOutlined,
-} from '@ant-design/icons'
+  Target,
+  LayoutGrid,
+  CalendarDays,
+  X,
+  Briefcase,
+  Trash2,
+  SquarePen,
+  Flag,
+  Minimize2,
+  Maximize2,
+  Gift,
+  Heart,
+  House,
+  Ellipsis,
+  Plus,
+  ChevronRight,
+} from 'lucide-react'
 import { useConfig } from '../../store/ConfigContext'
 import { DAY_CATEGORIES, DAY_REPEATS, DAY_UNITS } from '../../config/days'
 import {
@@ -31,14 +31,14 @@ import {
 } from './daysShared'
 import '@/styles/DaysModal.css'
 
-/** 分类图标键 → antd 图标组件 */
+/** 分类图标键 → lucide 图标组件 */
 const CATEGORY_ICONS = {
-  heart: HeartOutlined,
-  gift: GiftOutlined,
-  home: HomeOutlined,
-  work: ContainerOutlined,
-  target: AimOutlined,
-  flag: FlagOutlined,
+  heart: Heart,
+  gift: Gift,
+  home: House,
+  work: Briefcase,
+  target: Target,
+  flag: Flag,
 }
 
 const FILTERS = [
@@ -195,7 +195,7 @@ export default function DaysModal({ open, onClose }) {
 
   const renderRow = (item) => {
     const cat = findCategory(item.event.category)
-    const Icon = CATEGORY_ICONS[cat.icon] || FlagOutlined
+    const Icon = CATEGORY_ICONS[cat.icon] || Flag
     return (
       <button
         type="button"
@@ -217,7 +217,7 @@ export default function DaysModal({ open, onClose }) {
           {eventVerb(item.kind)}
           <b>{item.days}</b>天
         </span>
-        <RightOutlined className="dm-row-arrow" />
+        <ChevronRight className="dm-row-arrow" />
       </button>
     )
   }
@@ -310,11 +310,11 @@ export default function DaysModal({ open, onClose }) {
         </div>
         <div className="dm-detail-foot">
           <button type="button" className="dm-btn-edit" onClick={() => startEdit(item)}>
-            <EditOutlined />
+            <SquarePen />
             <span>编辑</span>
           </button>
           <button type="button" className="dm-btn-del" aria-label="删除" onClick={() => removeEvent(event)}>
-            <DeleteOutlined />
+            <Trash2 />
           </button>
         </div>
       </>
@@ -408,7 +408,7 @@ export default function DaysModal({ open, onClose }) {
         <header className="dm-head">
           <div className="dm-head-title">
             <span className="dm-logo">
-              <CalendarOutlined />
+              <CalendarDays />
             </span>
             <span>倒数日</span>
           </div>
@@ -420,10 +420,10 @@ export default function DaysModal({ open, onClose }) {
               title={wide ? '还原窗口' : '放大窗口'}
               onClick={() => setWide((value) => !value)}
             >
-              {wide ? <FullscreenExitOutlined /> : <FullscreenOutlined />}
+              {wide ? <Minimize2 /> : <Maximize2 />}
             </button>
             <button type="button" className="dm-win-btn" aria-label="关闭弹窗" title="关闭" onClick={onClose}>
-              <CloseOutlined />
+              <X />
             </button>
           </div>
         </header>
@@ -437,13 +437,13 @@ export default function DaysModal({ open, onClose }) {
                 onClick={() => setCategory('all')}
               >
                 <span className="dm-cat-icon is-all">
-                  <AppstoreOutlined />
+                  <LayoutGrid />
                 </span>
                 <span className="dm-cat-name">全部分类</span>
                 <em>{categoryCount.all}</em>
               </button>
               {DAY_CATEGORIES.map((item) => {
-                const Icon = CATEGORY_ICONS[item.icon] || FlagOutlined
+                const Icon = CATEGORY_ICONS[item.icon] || Flag
                 return (
                   <button
                     type="button"
@@ -461,7 +461,7 @@ export default function DaysModal({ open, onClose }) {
               })}
             </nav>
             <button type="button" className="dm-more" aria-label="更多" title="更多">
-              <MoreOutlined />
+              <Ellipsis />
             </button>
           </aside>
 
@@ -482,7 +482,7 @@ export default function DaysModal({ open, onClose }) {
                 ))}
               </div>
               <button type="button" className="dm-new" onClick={startNew}>
-                <PlusOutlined />
+                <Plus />
                 <span>新建 倒数日</span>
               </button>
             </div>

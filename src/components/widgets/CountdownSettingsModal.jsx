@@ -1,14 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import dayjs from 'dayjs'
 import { App, Button, Checkbox, Input, InputNumber, Modal, Radio, Select, TimePicker, Tooltip } from 'antd'
-import {
-  ClockCircleOutlined,
-  CloseOutlined,
-  MinusOutlined,
-  PlusOutlined,
-  QuestionCircleOutlined,
-  UploadOutlined,
-} from '@ant-design/icons'
+import { Clock, X, Minus, Plus, CircleHelp, Upload } from 'lucide-react'
 import ThemeSwitch from '../ThemeSwitch'
 import { useConfig } from '../../store/ConfigContext'
 import { readImageAsDataUrl } from '../../utils/image'
@@ -160,7 +153,7 @@ export default function CountdownSettingsModal({ open, onClose }) {
     >
       <div className="cd-config">
         <button type="button" className="cd-config-close" onClick={onClose} aria-label="关闭">
-          <CloseOutlined />
+          <X />
         </button>
 
         <ThemeSwitch className="cd-modal-theme" />
@@ -223,7 +216,7 @@ export default function CountdownSettingsModal({ open, onClose }) {
           <div className="cd-config-row">
             <span className="cd-config-label">工作时间</span>
             <div className="cd-time-box">
-              <ClockCircleOutlined />
+              <Clock />
               <TimePicker.RangePicker
                 className="cd-time-range"
                 value={timeRange}
@@ -301,7 +294,7 @@ export default function CountdownSettingsModal({ open, onClose }) {
                   </Button>
                 </div>
                 <div className="cd-image-actions">
-                  <Button className="cd-small-btn" icon={<UploadOutlined />} onClick={() => fileRef.current?.click()}>
+                  <Button className="cd-small-btn" icon={<Upload />} onClick={() => fileRef.current?.click()}>
                     上传本地图片
                   </Button>
                   {settings.background.image && (
@@ -365,7 +358,7 @@ export default function CountdownSettingsModal({ open, onClose }) {
             <span className="cd-config-label">
               显示更多
               <Tooltip title="选择要在倒计时下方显示的数据卡片">
-                <QuestionCircleOutlined className="cd-help-icon" />
+                <CircleHelp className="cd-help-icon" />
               </Tooltip>
             </span>
             <div className="cd-toggles">
@@ -407,7 +400,7 @@ export default function CountdownSettingsModal({ open, onClose }) {
                 className="cd-step-btn"
                 shape="circle"
                 size="small"
-                icon={<MinusOutlined />}
+                icon={<Minus />}
                 onClick={() => changeMonthlyIncome(settings.monthlySalary - 1)}
                 aria-label="减少每月收入"
               />
@@ -424,7 +417,7 @@ export default function CountdownSettingsModal({ open, onClose }) {
                 className="cd-step-btn"
                 shape="circle"
                 size="small"
-                icon={<PlusOutlined />}
+                icon={<Plus />}
                 onClick={() => changeMonthlyIncome(settings.monthlySalary + 1)}
                 aria-label="增加每月收入"
               />
@@ -444,7 +437,7 @@ export default function CountdownSettingsModal({ open, onClose }) {
                 className="cd-step-btn"
                 shape="circle"
                 size="small"
-                icon={<MinusOutlined />}
+                icon={<Minus />}
                 onClick={() => changeDailyIncome(settings.dailyIncome - 1)}
                 aria-label="减少每天收入"
               />
@@ -461,7 +454,7 @@ export default function CountdownSettingsModal({ open, onClose }) {
                 className="cd-step-btn"
                 shape="circle"
                 size="small"
-                icon={<PlusOutlined />}
+                icon={<Plus />}
                 onClick={() => changeDailyIncome(settings.dailyIncome + 1)}
                 aria-label="增加每天收入"
               />

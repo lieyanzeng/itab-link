@@ -1,19 +1,19 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Modal } from 'antd'
 import {
-  AimOutlined,
-  CalendarOutlined,
-  ClockCircleOutlined,
-  CloseOutlined,
-  CompressOutlined,
-  DeleteOutlined,
-  ExpandOutlined,
-  PlusOutlined,
-  ReloadOutlined,
-  RightOutlined,
-  SearchOutlined,
-  UnorderedListOutlined,
-} from '@ant-design/icons'
+  LocateFixed,
+  CalendarDays,
+  Clock,
+  X,
+  Minimize2,
+  Trash2,
+  Maximize2,
+  Plus,
+  RefreshCw,
+  ChevronRight,
+  Search,
+  List,
+} from 'lucide-react'
 import WeatherIcon from './WeatherIcon'
 import { searchPlaces } from '../services/weather'
 import '@/styles/WeatherDetailModal.css'
@@ -318,10 +318,10 @@ export default function WeatherDetailModal({
         aria-label={maximized ? '还原弹窗' : '最大化弹窗'}
         title={maximized ? '还原' : '最大化'}
       >
-        {maximized ? <CompressOutlined /> : <ExpandOutlined />}
+        {maximized ? <Minimize2 /> : <Maximize2 />}
       </button>
       <button type="button" className="wd-icon-btn is-close" onClick={onClose} aria-label="关闭天气详情" title="关闭">
-        <CloseOutlined />
+        <X />
       </button>
     </>
   )
@@ -363,10 +363,10 @@ export default function WeatherDetailModal({
                   aria-label="定位当前城市"
                   title="定位当前城市"
                 >
-                  <AimOutlined spin={locating} />
+                  <LocateFixed spin={locating} />
                 </button>
                 <button type="submit" aria-label="搜索城市" title="搜索城市">
-                  <SearchOutlined />
+                  <Search />
                 </button>
               </form>
               <button
@@ -377,7 +377,7 @@ export default function WeatherDetailModal({
                 aria-expanded={showList}
                 title={showList ? '收起天气列表' : '天气列表'}
               >
-                <UnorderedListOutlined />
+                <List />
               </button>
               {!showList && renderWindowButtons()}
             </div>
@@ -432,7 +432,7 @@ export default function WeatherDetailModal({
               <section className="wd-panel">
                 <div className="wd-panel-head">
                   <span className="wd-panel-title">
-                    <ClockCircleOutlined /> 天气状况
+                    <Clock /> 天气状况
                   </span>
                   <div className="wd-modes" role="tablist" aria-label="逐小时指标">
                     {MODES.map((mode) => (
@@ -507,7 +507,7 @@ export default function WeatherDetailModal({
               <section className="wd-panel">
                 <div className="wd-panel-head">
                   <span className="wd-panel-title">
-                    <CalendarOutlined /> 7日天气预报
+                    <CalendarDays /> 7日天气预报
                   </span>
                 </div>
                 <div className="wd-days">
@@ -533,7 +533,7 @@ export default function WeatherDetailModal({
               <footer className="wd-foot">
                 <span>{data.live ? '天气数据来自 Open-Meteo' : '当前为演示数据：网络不可用或未匹配到该城市'}</span>
                 <button type="button" className="wd-refresh-link" onClick={onRefresh} disabled={loading}>
-                  <ReloadOutlined spin={loading} /> {loading ? '更新中…' : '刷新天气'}
+                  <RefreshCw spin={loading} /> {loading ? '更新中…' : '刷新天气'}
                 </button>
               </footer>
             </div>
@@ -552,7 +552,7 @@ export default function WeatherDetailModal({
                   aria-label="收起天气列表"
                   title="收起天气列表"
                 >
-                  <RightOutlined />
+                  <ChevronRight />
                 </button>
                 {renderWindowButtons()}
               </div>
@@ -594,7 +594,7 @@ export default function WeatherDetailModal({
                             {item.city}
                             <small>{subtitle || '添加并查看天气'}</small>
                           </span>
-                          <PlusOutlined />
+                          <Plus />
                         </button>
                       )
                     })}
@@ -642,7 +642,7 @@ export default function WeatherDetailModal({
                       aria-label={`删除 ${item.city}`}
                       title="删除城市"
                     >
-                      <DeleteOutlined />
+                      <Trash2 />
                     </button>
                   </div>
                 )

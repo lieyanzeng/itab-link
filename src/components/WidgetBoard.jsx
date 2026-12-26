@@ -1,15 +1,7 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { App } from 'antd'
-import {
-  AppstoreOutlined,
-  DeleteOutlined,
-  EditOutlined,
-  FolderOpenOutlined,
-  HomeOutlined,
-  PlusOutlined,
-  UngroupOutlined,
-} from '@ant-design/icons'
+import { LayoutGrid, Trash2, SquarePen, FolderOpen, House, Plus, Ungroup } from 'lucide-react'
 import { useConfig } from '../store/ConfigContext'
 import { on } from '../utils/events'
 import { resolveGroupSidebar, resolveIconStyle } from '../config/defaults'
@@ -993,7 +985,7 @@ export default function WidgetBoard({ onOpenSettings }) {
           {activeGroup?.name ? `「${activeGroup.name}」` : ''}还没有小组件或图标，可点击「添加图标」从「小组件」页重新开启。
         </p>
         <button type="button" className="widget-add-slot" onClick={() => openIconModal()}>
-          <PlusOutlined />
+          <Plus />
           <span>添加图标</span>
         </button>
         {modals}
@@ -1158,7 +1150,7 @@ export default function WidgetBoard({ onOpenSettings }) {
         style={{ gridRow: `span ${rowUnit}`, width: `${iconSize}px`, height: `${iconSize + rowGap}px` }}
         onClick={() => openIconModal()}
       >
-        <PlusOutlined />
+        <Plus />
         <span>添加图标</span>
       </button>
 
@@ -1166,7 +1158,7 @@ export default function WidgetBoard({ onOpenSettings }) {
         createPortal(
           <div ref={menuRef} className="widget-context-menu" style={{ left: menu.x, top: menu.y }} role="menu">
             <div className="wcm-head">
-              <AppstoreOutlined />
+              <LayoutGrid />
               <span>{menuItem.folder ? '文件夹' : menuItem.kind === 'icon' ? '图标' : '布局'}</span>
             </div>
             {menuItem.kind === 'widget' && menuSize && (
@@ -1197,7 +1189,7 @@ export default function WidgetBoard({ onOpenSettings }) {
                     openIconEditor(item)
                   }}
                 >
-                  <EditOutlined />
+                  <SquarePen />
                   <span>编辑图标</span>
                 </button>
                 <button
@@ -1209,7 +1201,7 @@ export default function WidgetBoard({ onOpenSettings }) {
                     onOpenSettings?.('wallpaper')
                   }}
                 >
-                  <HomeOutlined />
+                  <House />
                   <span>编辑主页</span>
                 </button>
               </>
@@ -1225,7 +1217,7 @@ export default function WidgetBoard({ onOpenSettings }) {
                   openIconModal(cell)
                 }}
               >
-                <EditOutlined />
+                <SquarePen />
                 <span>编辑图标</span>
               </button>
             )}
@@ -1241,7 +1233,7 @@ export default function WidgetBoard({ onOpenSettings }) {
                     setOpenFolderId(cell.data.id)
                   }}
                 >
-                  <FolderOpenOutlined />
+                  <FolderOpen />
                   <span>打开文件夹</span>
                 </button>
                 <button
@@ -1250,7 +1242,7 @@ export default function WidgetBoard({ onOpenSettings }) {
                   role="menuitem"
                   onClick={() => startRenameFolder(menuItem)}
                 >
-                  <EditOutlined />
+                  <SquarePen />
                   <span>重命名</span>
                 </button>
                 <button
@@ -1263,7 +1255,7 @@ export default function WidgetBoard({ onOpenSettings }) {
                     ungroupFolder(cell)
                   }}
                 >
-                  <UngroupOutlined />
+                  <Ungroup />
                   <span>解散文件夹</span>
                 </button>
               </>
@@ -1279,7 +1271,7 @@ export default function WidgetBoard({ onOpenSettings }) {
                 else removeWidget(cell)
               }}
             >
-              <DeleteOutlined />
+              <Trash2 />
               <span>{menuItem.folder ? '删除文件夹' : '删除'}</span>
             </button>
           </div>,

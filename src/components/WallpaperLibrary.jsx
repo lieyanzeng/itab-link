@@ -1,20 +1,19 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { App, Modal, Slider } from 'antd'
 import {
-  BgColorsOutlined,
-  CheckOutlined,
-  CloseOutlined,
-  CompressOutlined,
-  ExpandOutlined,
-  GlobalOutlined,
-  HeartFilled,
-  HeartOutlined,
-  PictureOutlined,
-  ReloadOutlined,
-  SettingOutlined,
-  ThunderboltOutlined,
-  UploadOutlined,
-} from '@ant-design/icons'
+  Palette,
+  Check,
+  X,
+  Minimize2,
+  Maximize2,
+  Globe,
+  Heart,
+  ImageIcon,
+  RefreshCw,
+  Settings,
+  Zap,
+  Upload,
+} from 'lucide-react'
 import { SOLID_COLORS, WALLPAPERS } from '../config/defaults'
 import { DEEPIN_WALLPAPERS, DYNAMIC_WALLPAPERS } from '../config/wallpapers'
 import { useConfig } from '../store/ConfigContext'
@@ -24,14 +23,14 @@ import '@/styles/WallpaperLibrary.css'
 
 /** 左侧壁纸分类：图标与参考图（壁纸库）一致 */
 const CATEGORIES = [
-  { key: 'solid', label: '纯色', icon: <BgColorsOutlined /> },
-  { key: 'official', label: '官方壁纸', icon: <PictureOutlined /> },
-  { key: 'bing', label: '必应壁纸', icon: <GlobalOutlined /> },
-  { key: 'dynamic', label: '动态壁纸', icon: <ThunderboltOutlined /> },
+  { key: 'solid', label: '纯色', icon: <Palette /> },
+  { key: 'official', label: '官方壁纸', icon: <ImageIcon /> },
+  { key: 'bing', label: '必应壁纸', icon: <Globe /> },
+  { key: 'dynamic', label: '动态壁纸', icon: <Zap /> },
   { key: 'wallhaven', label: 'Wallhaven', icon: <span className="wl-glyph">W</span> },
   { key: 'deepin', label: 'Deepin', icon: <span className="wl-glyph is-round">D</span> },
-  { key: 'custom', label: '自定义壁纸', icon: <UploadOutlined /> },
-  { key: 'favorites', label: '我的收藏', icon: <HeartOutlined /> },
+  { key: 'custom', label: '自定义壁纸', icon: <Upload /> },
+  { key: 'favorites', label: '我的收藏', icon: <Heart /> },
 ]
 
 const EMPTY_REMOTE = { items: [], loading: false, loaded: false, error: '', stale: false }
@@ -70,7 +69,7 @@ function WallpaperCard({ active, favorited, onSelect, onFavorite, className = ''
         {children}
         {active && (
           <span className="wl-card-check" aria-hidden="true">
-            <CheckOutlined />
+            <Check />
           </span>
         )}
       </button>
@@ -82,7 +81,7 @@ function WallpaperCard({ active, favorited, onSelect, onFavorite, className = ''
           aria-label={favorited ? '取消收藏' : '收藏壁纸'}
           title={favorited ? '取消收藏' : '收藏'}
         >
-          {favorited ? <HeartFilled /> : <HeartOutlined />}
+          {favorited ? <Heart fill="currentColor" /> : <Heart />}
         </button>
       )}
     </div>
@@ -265,12 +264,12 @@ export default function WallpaperLibrary({ open, onClose }) {
       return (
         <div className="wl-empty">
           <span className="wl-empty-icon">
-            <PictureOutlined />
+            <ImageIcon />
           </span>
           <strong>壁纸加载失败</strong>
           <p>{remote.error}</p>
           <button type="button" className="wl-btn" onClick={onRetry}>
-            <ReloadOutlined /> 重新加载
+            <RefreshCw /> 重新加载
           </button>
         </div>
       )
@@ -311,7 +310,7 @@ export default function WallpaperLibrary({ open, onClose }) {
             </p>
             {isBingDailyActive(today) && (
               <span className="wl-bing-on">
-                <CheckOutlined /> 已启用每日自动更新
+                <Check /> 已启用每日自动更新
               </span>
             )}
           </div>
@@ -401,7 +400,7 @@ export default function WallpaperLibrary({ open, onClose }) {
               <span>{color.toUpperCase()}</span>
               {active && (
                 <i className="wl-color-check" aria-hidden="true">
-                  <CheckOutlined />
+                  <Check />
                 </i>
               )}
             </button>
@@ -483,19 +482,19 @@ export default function WallpaperLibrary({ open, onClose }) {
         >
           {!customImage && (
             <>
-              <PictureOutlined />
+              <ImageIcon />
               <span>还没有使用自定义图片</span>
             </>
           )}
           {customImage && isImageActive(customImage) && wallpaper.type === 'image' && (
             <span className="wl-custom-on">
-              <CheckOutlined /> 当前使用
+              <Check /> 当前使用
             </span>
           )}
         </div>
         <div className="wl-custom-actions">
           <button type="button" className="wl-btn is-primary" onClick={() => fileRef.current?.click()} disabled={uploading}>
-            <UploadOutlined /> {uploading ? '处理中…' : '上传本地图片'}
+            <Upload /> {uploading ? '处理中…' : '上传本地图片'}
           </button>
           <div className="wl-url-row">
             <input
@@ -523,7 +522,7 @@ export default function WallpaperLibrary({ open, onClose }) {
       return (
         <div className="wl-empty">
           <span className="wl-empty-icon">
-            <HeartOutlined />
+            <Heart />
           </span>
           <strong>还没有收藏壁纸</strong>
           <p>浏览壁纸时点击卡片右上角的心形图标，就能把喜欢的壁纸收进这里。</p>
@@ -595,7 +594,7 @@ export default function WallpaperLibrary({ open, onClose }) {
         <strong>{currentWallpaperLabel}</strong>
       </div>
       <button type="button" className="wl-btn" onClick={resetWallpaper}>
-        <ReloadOutlined /> 恢复默认壁纸
+        <RefreshCw /> 恢复默认壁纸
       </button>
     </div>
   )
@@ -657,7 +656,7 @@ export default function WallpaperLibrary({ open, onClose }) {
             aria-label="参数设置"
           >
             <span className="wl-nav-icon" aria-hidden="true">
-              <SettingOutlined />
+              <Settings />
             </span>
             <span>参数设置</span>
           </button>
@@ -679,7 +678,7 @@ export default function WallpaperLibrary({ open, onClose }) {
                   disabled={remoteLoading}
                   title={category === 'wallhaven' ? '换一批壁纸' : '刷新必应壁纸'}
                 >
-                  <ReloadOutlined spin={remoteLoading} /> {category === 'wallhaven' ? '换一批' : '刷新'}
+                  <RefreshCw spin={remoteLoading} /> {category === 'wallhaven' ? '换一批' : '刷新'}
                 </button>
               )}
             </div>
@@ -691,10 +690,10 @@ export default function WallpaperLibrary({ open, onClose }) {
                 aria-label={maximized ? '还原窗口' : '最大化'}
                 title={maximized ? '还原' : '最大化'}
               >
-                {maximized ? <CompressOutlined /> : <ExpandOutlined />}
+                {maximized ? <Minimize2 /> : <Maximize2 />}
               </button>
               <button type="button" className="wl-win-btn is-close" onClick={onClose} aria-label="关闭壁纸库" title="关闭">
-                <CloseOutlined />
+                <X />
               </button>
             </div>
           </header>

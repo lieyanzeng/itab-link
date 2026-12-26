@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { App, Modal } from 'antd'
-import { CloseOutlined, FullscreenExitOutlined, FullscreenOutlined } from '@ant-design/icons'
+import { X, Minimize2, Maximize2 } from 'lucide-react'
 import dayjs from 'dayjs'
 import { base64Decode, base64Encode, md2, md4, md5, urlDecode, urlEncode } from '../services/crypto'
 import { copyText } from '../utils/sync'
@@ -124,10 +124,10 @@ export default function CryptoToolModal({ open, onClose }) {
             title={maximized ? '还原' : '最大化'}
             onClick={() => setMaximized((value) => !value)}
           >
-            {maximized ? <FullscreenExitOutlined /> : <FullscreenOutlined />}
+            {maximized ? <Minimize2 /> : <Maximize2 />}
           </button>
           <button type="button" className="ct-win-btn is-close" aria-label="关闭窗口" title="关闭" onClick={onClose}>
-            <CloseOutlined />
+            <X />
           </button>
         </header>
 

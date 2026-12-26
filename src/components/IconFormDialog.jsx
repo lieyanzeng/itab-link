@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { App, Form, Input, Modal, Segmented } from 'antd'
-import { UploadOutlined } from '@ant-design/icons'
+import { Upload, X } from 'lucide-react'
 import BookmarkIcon, { EMPTY_ICON, iconSignature } from './BookmarkIcon'
 import IconColorsRow from './IconColorsRow'
 import { EMOJI_PRESETS, ICON_MODES } from '../config/icons'
@@ -117,6 +117,7 @@ export default function IconFormDialog({
       onOk={handleSubmit}
       okText={okText}
       cancelText={cancelText}
+      closeIcon={<X />}
       width={width}
       destroyOnHidden
     >
@@ -156,7 +157,7 @@ export default function IconFormDialog({
           {icon.type === 'image' && (
             <div className="bm-editor-panel">
               <button type="button" className="setting-btn" onClick={() => iconFileRef.current?.click()}>
-                <UploadOutlined /> {icon.value ? '重新上传图标' : '上传图标图片'}
+                <Upload /> {icon.value ? '重新上传图标' : '上传图标图片'}
               </button>
               {icon.value && (
                 <button type="button" className="link-btn" onClick={() => setIcon(EMPTY_ICON)}>

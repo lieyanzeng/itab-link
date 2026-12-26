@@ -48,7 +48,7 @@
   font-size: 13px;
 }
 
-.wcm-head .anticon {
+.wcm-head .lucide {
   font-size: 14px;
 }
 
@@ -117,7 +117,7 @@
   margin-top: 2px;
 }
 
-.wcm-item .anticon {
+.wcm-item .lucide {
   font-size: 14px;
 }
 
@@ -374,7 +374,7 @@ body[data-theme='light'] .wcm-item.is-danger:hover {
   transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease, transform 0.3s var(--ease-out);
 }
 
-.widget-add-slot .anticon {
+.widget-add-slot .lucide {
   font-size: 17px;
 }
 

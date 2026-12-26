@@ -1,13 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { App, Modal, Popconfirm } from 'antd'
-import {
-  CloseCircleFilled,
-  DeleteOutlined,
-  ExpandAltOutlined,
-  FileTextOutlined,
-  PlusOutlined,
-  SearchOutlined,
-} from '@ant-design/icons'
+import { CircleX, Trash2, Maximize2, NotebookPen, Plus, Search } from 'lucide-react'
 import dayjs from 'dayjs'
 import Widget from '../Widget'
 import { useConfig } from '../../store/ConfigContext'
@@ -91,7 +84,7 @@ function MemoList({ items, activeId, time, preview, limit, onPick }) {
 function MemoSearch({ value, placeholder, ariaLabel, onChange }) {
   return (
     <div className="memo-search">
-      <SearchOutlined className="memo-search-icon" />
+      <Search className="memo-search-icon" />
       <input
         value={value}
         placeholder={placeholder}
@@ -100,7 +93,7 @@ function MemoSearch({ value, placeholder, ariaLabel, onChange }) {
       />
       {value && (
         <button type="button" className="memo-search-clear" aria-label="清空搜索" onClick={() => onChange('')}>
-          <CloseCircleFilled />
+          <CircleX fill="currentColor" />
         </button>
       )}
     </div>
@@ -167,7 +160,7 @@ function MemoEditor({ memo, footer, modal = false, focus = false, onFocusDone, o
           onConfirm={() => onDelete(memo.id)}
         >
           <button type="button" className="memo-del" aria-label="删除备忘录" title="删除备忘录">
-            <DeleteOutlined />
+            <Trash2 />
           </button>
         </Popconfirm>
       </div>
@@ -260,11 +253,11 @@ export default function MemoWidget({ delay, size }) {
   const emptyNode = (onCreate) => (
     <div className="memo-empty">
       <span className="memo-badge is-lg" aria-hidden="true">
-        <FileTextOutlined />
+        <NotebookPen />
       </span>
       <p>还没有备忘录</p>
       <button type="button" className="memo-empty-btn" onClick={onCreate}>
-        <PlusOutlined />
+        <Plus />
         <span>新建备忘录</span>
       </button>
     </div>
@@ -273,7 +266,7 @@ export default function MemoWidget({ delay, size }) {
   const titleNode = (
     <>
       <span className="memo-badge" aria-hidden="true">
-        <FileTextOutlined />
+        <NotebookPen />
       </span>
       <span>备忘录</span>
     </>
@@ -286,7 +279,7 @@ export default function MemoWidget({ delay, size }) {
         {plan.count && <span className="widget-count">{memos.length} 条</span>}
         {plan.expand && (
           <button type="button" className="widget-add" title="展开窗口" aria-label="展开备忘录" onClick={openWindow}>
-            <ExpandAltOutlined />
+            <Maximize2 />
           </button>
         )}
       </>
@@ -303,7 +296,7 @@ export default function MemoWidget({ delay, size }) {
             aria-label="新建备忘录"
             onClick={() => createMemo({ openWindow: true })}
           >
-            <PlusOutlined />
+            <Plus />
           </button>
         )}
       </>
@@ -321,7 +314,7 @@ export default function MemoWidget({ delay, size }) {
       {plan.view === 'tile' && (
         <button type="button" className="memo-tile" title="打开备忘录" onClick={handleOpen}>
           <span className="memo-badge" aria-hidden="true">
-            <FileTextOutlined />
+            <NotebookPen />
           </span>
           <span className="memo-tile-title">{activeMemo ? activeMemo.title || '无标题' : '新建'}</span>
         </button>
@@ -330,7 +323,7 @@ export default function MemoWidget({ delay, size }) {
       {plan.view === 'bar' && (
         <button type="button" className="memo-bar" title="打开备忘录" onClick={handleOpen}>
           <span className="memo-badge" aria-hidden="true">
-            <FileTextOutlined />
+            <NotebookPen />
           </span>
           <span className="memo-bar-text">
             <strong>{activeMemo ? activeMemo.title || '无标题' : '新建备忘录'}</strong>
@@ -371,7 +364,7 @@ export default function MemoWidget({ delay, size }) {
                 aria-label="新建备忘录"
                 onClick={() => createMemo({ openWindow: true })}
               >
-                <PlusOutlined />
+                <Plus />
               </button>
               <span>新建</span>
             </div>
@@ -398,7 +391,7 @@ export default function MemoWidget({ delay, size }) {
                 aria-label="新建备忘录"
                 onClick={() => createMemo()}
               >
-                <PlusOutlined />
+                <Plus />
                 {!plan.search && <span>新建</span>}
               </button>
             </div>
@@ -441,7 +434,7 @@ export default function MemoWidget({ delay, size }) {
         title={
           <span className="memo-modal-title">
             <span className="memo-badge is-lg" aria-hidden="true">
-              <FileTextOutlined />
+              <NotebookPen />
             </span>
             <span>备忘录</span>
           </span>
@@ -463,7 +456,7 @@ export default function MemoWidget({ delay, size }) {
                 aria-label="新建备忘录"
                 onClick={() => createMemo()}
               >
-                <PlusOutlined />
+                <Plus />
               </button>
             </div>
             {windowList.length ? (

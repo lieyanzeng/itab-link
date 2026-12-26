@@ -385,7 +385,7 @@
   white-space: nowrap;
 }
 
-.wd-suggest-item .anticon {
+.wd-suggest-item .lucide {
   flex: none;
   color: rgba(255, 255, 255, 0.86);
   font-size: 12px;
@@ -651,7 +651,7 @@
   color: rgba(255, 255, 255, 0.92);
 }
 
-.wd-panel-title .anticon {
+.wd-panel-title .lucide {
   font-size: 13px;
   color: rgba(255, 255, 255, 0.72);
 }

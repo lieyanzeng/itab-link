@@ -1,25 +1,26 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { App, Dropdown, Modal } from 'antd'
 import {
-  AppstoreOutlined,
-  CheckCircleOutlined,
-  CheckOutlined,
-  CloseCircleFilled,
-  CloseOutlined,
-  DownOutlined,
-  EditOutlined,
-  ExportOutlined,
-  FullscreenExitOutlined,
-  FullscreenOutlined,
-  GlobalOutlined,
-  LinkOutlined,
-  PlusOutlined,
-  ReloadOutlined,
-  SearchOutlined,
-  UploadOutlined,
-} from '@ant-design/icons'
+  LayoutGrid,
+  CircleCheck,
+  Check,
+  CircleX,
+  X,
+  ChevronDown,
+  SquarePen,
+  ExternalLink,
+  Minimize2,
+  Maximize2,
+  Globe,
+  Link,
+  Plus,
+  RefreshCw,
+  Search,
+  Upload,
+} from 'lucide-react'
 import BookmarkIcon, { EMPTY_ICON, iconSignature } from './BookmarkIcon'
 import IconColorsRow from './IconColorsRow'
+import WidgetGlyph from './WidgetGlyph'
 import { useConfig } from '../store/ConfigContext'
 import { WIDGETS, WIDGET_CATEGORIES } from '../config/widgets'
 import { EMOJI_PRESETS } from '../config/icons'
@@ -40,9 +41,9 @@ import '@/styles/AddIconDialog.css'
  */
 
 const TABS = [
-  { key: 'widget', label: '小组件', icon: <AppstoreOutlined /> },
-  { key: 'site', label: '网址导航', icon: <GlobalOutlined /> },
-  { key: 'custom', label: '自定义图标', icon: <EditOutlined /> },
+  { key: 'widget', label: '小组件', icon: <LayoutGrid /> },
+  { key: 'site', label: '网址导航', icon: <Globe /> },
+  { key: 'custom', label: '自定义图标', icon: <SquarePen /> },
 ]
 
 const WIDGET_FILTERS = ['全部', '已添加', '未添加']
@@ -360,7 +361,7 @@ export default function AddIconDialog({ open, editing = null, resetToken = 0, in
             ))}
           </nav>
           <button type="button" className="ad-submit" onClick={focusCustom}>
-            <CheckCircleOutlined />
+            <CircleCheck />
             <span>提交网址</span>
           </button>
         </aside>
@@ -368,7 +369,7 @@ export default function AddIconDialog({ open, editing = null, resetToken = 0, in
         <div className="ad-main">
           <header className="ad-top">
             <div className="ad-search">
-              <SearchOutlined />
+              <Search />
               <input
                 value={query}
                 onChange={handleQueryChange}
@@ -377,7 +378,7 @@ export default function AddIconDialog({ open, editing = null, resetToken = 0, in
               />
               {query && (
                 <button type="button" className="ad-search-clear" aria-label="清空搜索" onClick={() => setQuery('')}>
-                  <CloseCircleFilled />
+                  <CircleX fill="currentColor" />
                 </button>
               )}
             </div>
@@ -405,7 +406,7 @@ export default function AddIconDialog({ open, editing = null, resetToken = 0, in
                   <span>
                     {targetGroup?.icon || '📁'} {targetGroup?.name || '主页'}
                   </span>
-                  <DownOutlined />
+                  <ChevronDown />
                 </button>
               </Dropdown>
             </div>
@@ -417,10 +418,10 @@ export default function AddIconDialog({ open, editing = null, resetToken = 0, in
                 title={wide ? '还原窗口' : '放大窗口'}
                 onClick={() => setWide((value) => !value)}
               >
-                {wide ? <FullscreenExitOutlined /> : <FullscreenOutlined />}
+                {wide ? <Minimize2 /> : <Maximize2 />}
               </button>
               <button type="button" className="ad-win-btn" aria-label="关闭弹窗" title="关闭" onClick={onClose}>
-                <CloseOutlined />
+                <X />
               </button>
             </div>
           </header>
@@ -452,7 +453,7 @@ export default function AddIconDialog({ open, editing = null, resetToken = 0, in
                 ))}
                 <span className="ad-spacer" />
                 <button type="button" className="ad-refresh" onClick={shuffleWidgets}>
-                  <ReloadOutlined />
+                  <RefreshCw />
                   <span>换一批</span>
                 </button>
               </div>
@@ -465,7 +466,7 @@ export default function AddIconDialog({ open, editing = null, resetToken = 0, in
                       <p className="ad-w-desc">{item.desc}</p>
                       <div className="ad-w-preview">
                         <span className="ad-w-preview-tile" style={{ '--tile-hue': item.hue ?? 220 }}>
-                          <span className="ad-w-emoji">{item.emoji}</span>
+                          <WidgetGlyph widgetKey={item.key} hue={item.hue} size={38} />
                           <span className="ad-w-preview-line" />
                           <span className="ad-w-preview-line is-short" />
                         </span>
@@ -528,7 +529,7 @@ export default function AddIconDialog({ open, editing = null, resetToken = 0, in
                         title={`打开 ${site.name}`}
                         aria-label={`打开 ${site.name}`}
                       >
-                        <ExportOutlined />
+                        <ExternalLink />
                       </a>
                       <button
                         type="button"
@@ -564,7 +565,7 @@ export default function AddIconDialog({ open, editing = null, resetToken = 0, in
                 <label className="ad-field">
                   <span className="ad-field-label">网址</span>
                   <span className="ad-input ad-input-url">
-                    <LinkOutlined />
+                    <Link />
                     <input
                       ref={urlInputRef}
                       value={url}
@@ -606,12 +607,12 @@ export default function AddIconDialog({ open, editing = null, resetToken = 0, in
                             item={{ name, url: url.trim(), icon: EMPTY_ICON }}
                           />
                         ) : (
-                          <GlobalOutlined />
+                          <Globe />
                         )}
                       </span>
                       {icon.type === 'auto' && (
                         <span className="ad-tile-check">
-                          <CheckOutlined />
+                          <Check />
                         </span>
                       )}
                     </span>
@@ -631,7 +632,7 @@ export default function AddIconDialog({ open, editing = null, resetToken = 0, in
                       </span>
                       {icon.type === 'letter' && (
                         <span className="ad-tile-check">
-                          <CheckOutlined />
+                          <Check />
                         </span>
                       )}
                     </span>
@@ -653,7 +654,7 @@ export default function AddIconDialog({ open, editing = null, resetToken = 0, in
                       </span>
                       {icon.type === 'emoji' && (
                         <span className="ad-tile-check">
-                          <CheckOutlined />
+                          <Check />
                         </span>
                       )}
                     </span>
@@ -666,11 +667,11 @@ export default function AddIconDialog({ open, editing = null, resetToken = 0, in
                   >
                     <span className="ad-tile-preview">
                       <span className="ad-tile-box ad-tile-upload">
-                        {icon.type === 'image' && icon.value ? <img src={icon.value} alt="" /> : <PlusOutlined />}
+                        {icon.type === 'image' && icon.value ? <img src={icon.value} alt="" /> : <Plus />}
                       </span>
                       {icon.type === 'image' && icon.value && (
                         <span className="ad-tile-check">
-                          <CheckOutlined />
+                          <Check />
                         </span>
                       )}
                     </span>
@@ -749,7 +750,7 @@ export default function AddIconDialog({ open, editing = null, resetToken = 0, in
                 {icon.type === 'image' && (
                   <div className="ad-upload-panel">
                     <button type="button" className="setting-btn" onClick={() => fileRef.current?.click()}>
-                      <UploadOutlined /> {icon.value ? '重新上传图标' : '上传图标图片'}
+                      <Upload /> {icon.value ? '重新上传图标' : '上传图标图片'}
                     </button>
                     {icon.value && (
                       <button

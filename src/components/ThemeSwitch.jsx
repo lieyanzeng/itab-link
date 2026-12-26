@@ -1,4 +1,4 @@
-import { MoonOutlined, SunOutlined } from '@ant-design/icons'
+import { Moon, Sun } from 'lucide-react'
 import { useConfig } from '../store/ConfigContext'
 import { resolveIsDark, useSystemDark } from '../utils/theme'
 import '@/styles/ThemeSwitch.css'
@@ -21,7 +21,7 @@ export default function ThemeSwitch({ className = '' }) {
         aria-pressed={!isDark}
         onClick={() => update({ theme: 'light', followSystem: false })}
       >
-        <SunOutlined />
+        <Sun />
         <span>浅色</span>
       </button>
       <button
@@ -30,7 +30,7 @@ export default function ThemeSwitch({ className = '' }) {
         aria-pressed={isDark}
         onClick={() => update({ theme: 'dark', followSystem: false })}
       >
-        <MoonOutlined />
+        <Moon />
         <span>深色</span>
       </button>
     </div>

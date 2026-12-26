@@ -1,5 +1,5 @@
 import { Button, ConfigProvider as AntConfigProvider, Input, Modal, theme } from 'antd'
-import { AppstoreOutlined } from '@ant-design/icons'
+import { LayoutGrid, X } from 'lucide-react'
 
 const WIDGET_ICON_PRESETS = ['⭐', '🌤️', '🔥', '📅', '⏰', '📚', '🧩', '🚀', '🎨', '💼', '🎵', '⚡']
 
@@ -17,6 +17,7 @@ export default function WidgetIconEditor({ item, value, onChange, onCancel, onSa
         title={item ? `编辑图标 · ${item.name}` : '编辑图标'}
         open={Boolean(item)}
         onCancel={onCancel}
+        closeIcon={<X />}
         footer={null}
         width={380}
         centered
@@ -25,7 +26,7 @@ export default function WidgetIconEditor({ item, value, onChange, onCancel, onSa
         {item && (
           <div className="wi-editor">
             <div className="wi-preview">
-              <span className="wi-preview-badge">{value || <AppstoreOutlined />}</span>
+              <span className="wi-preview-badge">{value || <LayoutGrid />}</span>
               <div className="wi-preview-text">
                 <strong>{item.name}</strong>
                 <small>选择或输入图标，将显示在卡片左上角</small>

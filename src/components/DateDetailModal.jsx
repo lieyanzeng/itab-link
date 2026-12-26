@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Calendar, Modal } from 'antd'
-import { CalendarOutlined, CloseOutlined } from '@ant-design/icons'
+import { CalendarDays, X } from 'lucide-react'
 import dayjs from 'dayjs'
 import ThemeSwitch from './ThemeSwitch'
 import { dayAlmanac, dayLabel } from '../services/almanac'
@@ -43,7 +43,7 @@ export default function DateDetailModal({ open, value, onClose }) {
         <header className="dp-head">
           <div className="dp-head-title">
             <span className="dp-logo">
-              <CalendarOutlined />
+              <CalendarDays />
             </span>
             <span>日历</span>
           </div>
@@ -53,7 +53,7 @@ export default function DateDetailModal({ open, value, onClose }) {
             </button>
             <ThemeSwitch />
             <button type="button" className="dp-close" onClick={onClose} aria-label="关闭">
-              <CloseOutlined />
+              <X />
             </button>
           </div>
         </header>

@@ -1,27 +1,27 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { App, Button, Drawer, Input, Popconfirm, Segmented, Select, Slider, Switch, Tag } from 'antd'
 import {
-  ApiOutlined,
-  AppstoreAddOutlined,
-  BgColorsOutlined,
-  CheckOutlined,
-  ClockCircleOutlined,
-  CloseOutlined,
-  CloudDownloadOutlined,
-  CloudSyncOutlined,
-  CloudUploadOutlined,
-  CopyOutlined,
-  DeleteOutlined,
-  DownloadOutlined,
-  EditOutlined,
-  InfoCircleOutlined,
-  LayoutOutlined,
-  PictureOutlined,
-  PlusOutlined,
-  ReloadOutlined,
-  SearchOutlined,
-  UploadOutlined,
-} from '@ant-design/icons'
+  Plug,
+  Grid2x2Plus,
+  Palette,
+  Check,
+  Clock,
+  X,
+  CloudDownload,
+  CloudCog,
+  CloudUpload,
+  Copy,
+  Trash2,
+  Download,
+  SquarePen,
+  Info,
+  PanelRight,
+  ImageIcon,
+  Plus,
+  RefreshCw,
+  Search,
+  Upload,
+} from 'lucide-react'
 import pkg from '../../package.json'
 import {
   BOOKMARK_SHAPES,
@@ -388,7 +388,7 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose, onOpen
         <Button
           type="primary"
           block
-          icon={<PictureOutlined />}
+          icon={<ImageIcon />}
           className="wallpaper-change-btn"
           onClick={onOpenWallpaperLibrary}
         >
@@ -454,7 +454,7 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose, onOpen
         {wallpaper.type === 'image' && (
           <div className="image-source">
             <button type="button" className="setting-btn" onClick={() => imageRef.current?.click()}>
-              <PictureOutlined /> 上传本地图片
+              <ImageIcon /> 上传本地图片
             </button>
             <div className="image-url">
               <Input
@@ -853,7 +853,7 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose, onOpen
                   <Button
                     size="small"
                     type="text"
-                    icon={<EditOutlined />}
+                    icon={<SquarePen />}
                     onClick={() => openEngineEdit(item)}
                     aria-label={`编辑 ${item.name}`}
                   />
@@ -864,7 +864,7 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose, onOpen
                     cancelText="取消"
                     onConfirm={() => removeEngine(item)}
                   >
-                    <Button size="small" type="text" danger icon={<DeleteOutlined />} aria-label={`删除 ${item.name}`} />
+                    <Button size="small" type="text" danger icon={<Trash2 />} aria-label={`删除 ${item.name}`} />
                   </Popconfirm>
                 </span>
               </div>
@@ -930,7 +930,7 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose, onOpen
             </div>
             <p className="setting-tip">用 %s 代替搜索关键词，例如 https://www.bing.com/search?q=%s</p>
             <div className="sync-actions">
-              <Button type="primary" size="small" icon={<CheckOutlined />} onClick={saveEngine}>
+              <Button type="primary" size="small" icon={<Check />} onClick={saveEngine}>
                 保存
               </Button>
               <Button size="small" onClick={() => setEngineDraft(null)}>
@@ -939,7 +939,7 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose, onOpen
             </div>
           </div>
         ) : (
-          <Button icon={<PlusOutlined />} onClick={openEngineAdd}>
+          <Button icon={<Plus />} onClick={openEngineAdd}>
             添加搜索引擎
           </Button>
         )}
@@ -976,7 +976,7 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose, onOpen
         )}
         <Button
           size="small"
-          icon={<ReloadOutlined />}
+          icon={<RefreshCw />}
           onClick={() => patchConfig({ search: { history: [] } })}
           disabled={!config.search.history?.length}
         >
@@ -1124,10 +1124,10 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose, onOpen
           所有配置默认保存在本机浏览器。通过「导出文件」或「同步码」即可在另一台设备 / 浏览器中恢复同一套布局、壁纸与收藏。
         </p>
         <div className="sync-actions">
-          <Button icon={<DownloadOutlined />} onClick={() => { downloadConfig(config); message.success('配置文件已导出') }}>
+          <Button icon={<Download />} onClick={() => { downloadConfig(config); message.success('配置文件已导出') }}>
             导出配置文件
           </Button>
-          <Button icon={<UploadOutlined />} onClick={() => fileRef.current?.click()}>
+          <Button icon={<Upload />} onClick={() => fileRef.current?.click()}>
             导入配置文件
           </Button>
           <input ref={fileRef} type="file" accept="application/json" hidden onChange={handleImportFile} />
@@ -1139,14 +1139,14 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose, onOpen
           <span>生成同步码</span>
           <small>其他设备粘贴即可还原</small>
         </div>
-        <Button type="primary" icon={<CloudSyncOutlined />} block onClick={handleGenerateCode}>
+        <Button type="primary" icon={<CloudCog />} block onClick={handleGenerateCode}>
           生成并复制同步码
         </Button>
         {syncCode && (
           <div className="code-box">
             <Input.TextArea value={syncCode} readOnly autoSize={{ minRows: 2, maxRows: 4 }} />
             <div className="code-actions">
-              <Button size="small" icon={<CopyOutlined />} onClick={async () => { await copyText(syncCode); message.success('已复制') }}>
+              <Button size="small" icon={<Copy />} onClick={async () => { await copyText(syncCode); message.success('已复制') }}>
                 复制
               </Button>
               <Button size="small" onClick={() => setSyncCode('')}>收起</Button>
@@ -1208,7 +1208,7 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose, onOpen
         </div>
         <div className="sync-actions">
           <Button
-            icon={<CloudUploadOutlined />}
+            icon={<CloudUpload />}
             loading={webdavBusy === 'backup'}
             disabled={webdavBusy === 'restore' || webdavBusy === 'probe'}
             onClick={handleWebdavBackup}
@@ -1223,7 +1223,7 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose, onOpen
             onConfirm={handleWebdavRestore}
           >
             <Button
-              icon={<CloudDownloadOutlined />}
+              icon={<CloudDownload />}
               loading={webdavBusy === 'restore'}
               disabled={webdavBusy === 'backup' || webdavBusy === 'probe'}
             >
@@ -1231,7 +1231,7 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose, onOpen
             </Button>
           </Popconfirm>
           <Button
-            icon={<ApiOutlined />}
+            icon={<Plug />}
             loading={webdavBusy === 'probe'}
             disabled={webdavBusy === 'backup' || webdavBusy === 'restore'}
             onClick={handleWebdavProbe}
@@ -1267,13 +1267,13 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose, onOpen
   )
 
   const tabs = [
-    { key: 'wallpaper', label: '外观', desc: '深浅色、主题色、壁纸与收藏图标', icon: <BgColorsOutlined />, children: appearance },
-    { key: 'icon', label: '图标', desc: '图标形状、大小、间距、名称与最大宽度', icon: <AppstoreAddOutlined />, children: iconSection },
-    { key: 'clock', label: '时间', desc: '日期组成、时间制式与字体颜色', icon: <ClockCircleOutlined />, children: clockSection },
-    { key: 'search', label: '搜索栏', desc: '搜索栏外观、默认引擎与搜索历史', icon: <SearchOutlined />, children: searchSection },
-    { key: 'sidebar', label: '侧边栏', desc: '分组侧边栏的位置、显隐与外观', icon: <LayoutOutlined />, children: sidebarSection },
-    { key: 'data', label: '同步', desc: '导入导出、同步码与 WebDAV 备份', icon: <CloudSyncOutlined />, children: dataSection },
-    { key: 'about', label: '关于', desc: `版本: ${pkg.version}`, icon: <InfoCircleOutlined />, children: <AboutSection /> },
+    { key: 'wallpaper', label: '外观', desc: '深浅色、主题色、壁纸与收藏图标', icon: <Palette />, children: appearance },
+    { key: 'icon', label: '图标', desc: '图标形状、大小、间距、名称与最大宽度', icon: <Grid2x2Plus />, children: iconSection },
+    { key: 'clock', label: '时间', desc: '日期组成、时间制式与字体颜色', icon: <Clock />, children: clockSection },
+    { key: 'search', label: '搜索栏', desc: '搜索栏外观、默认引擎与搜索历史', icon: <Search />, children: searchSection },
+    { key: 'sidebar', label: '侧边栏', desc: '分组侧边栏的位置、显隐与外观', icon: <PanelRight />, children: sidebarSection },
+    { key: 'data', label: '同步', desc: '导入导出、同步码与 WebDAV 备份', icon: <CloudCog />, children: dataSection },
+    { key: 'about', label: '关于', desc: `版本: ${pkg.version}`, icon: <Info />, children: <AboutSection /> },
   ]
   const activeTab = tabs.find((item) => item.key === tab) || tabs[0]
 
@@ -1328,7 +1328,7 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose, onOpen
               <p>{activeTab.desc}</p>
             </div>
             <button type="button" className="sd-close" onClick={onClose} aria-label="关闭设置">
-              <CloseOutlined />
+              <X />
             </button>
           </header>
           <div className="sd-content">{activeTab.children}</div>

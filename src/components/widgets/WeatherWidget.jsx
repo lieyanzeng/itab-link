@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { App, Skeleton } from 'antd'
-import { EnvironmentOutlined } from '@ant-design/icons'
+import { MapPin } from 'lucide-react'
 import Widget from '../Widget'
 import WeatherIcon from '../WeatherIcon'
 import { useLazyMounted } from '../../utils/lazy'
@@ -407,7 +407,7 @@ export default function WeatherWidget({ delay, size }) {
             <div className="ws-head">
               <div className="ws-city">
                 <span className="ws-city-name">{data?.city || city}</span>
-                <EnvironmentOutlined className="ws-pin" />
+                <MapPin className="ws-pin" />
               </div>
               <div className="ws-text">{data?.text || '--'}</div>
             </div>
@@ -438,7 +438,7 @@ export default function WeatherWidget({ delay, size }) {
                 {plan.city && (
                   <div className="weather-city">
                     <span className="weather-city-name">{data?.city || city}</span>
-                    {plan.pin && <EnvironmentOutlined className="weather-pin" />}
+                    {plan.pin && <MapPin className="weather-pin" />}
                   </div>
                 )}
                 <div className="weather-temp">

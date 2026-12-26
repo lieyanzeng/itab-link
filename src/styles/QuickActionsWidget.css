@@ -43,23 +43,35 @@
   transform: translateY(0) scale(0.98);
 }
 
+/* 图标磁贴：按功能配色（--hue 由操作项内联给出）的竖向饱和渐变 + 顶部提亮 + 白色双色字形 */
 .quick-icon {
+  --hue: 214;
   display: grid;
   place-items: center;
   flex: none;
   width: 28px;
   height: 28px;
   border-radius: 9px;
-  background: linear-gradient(180deg, rgba(var(--accent-rgb), 0.34), rgba(var(--accent-rgb), 0.14));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 0 0 1px rgba(var(--accent-rgb), 0.2);
-  color: var(--accent-soft);
-  font-size: 13px;
+  color: #fff;
+  font-size: 14px;
+  background:
+    radial-gradient(120% 80% at 50% 0%, hsl(var(--hue) 100% 82% / 0.5), transparent 62%),
+    linear-gradient(180deg, hsl(var(--hue) 80% 60%), hsl(var(--hue) 72% 46%));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.14),
+    0 4px 10px -6px hsl(var(--hue) 80% 40% / 0.9);
 }
 
-[data-theme='light'] .quick-icon {
-  color: var(--accent-strong);
-  background: linear-gradient(180deg, rgba(var(--accent-rgb), 0.22), rgba(var(--accent-rgb), 0.1));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 0 0 1px rgba(var(--accent-rgb), 0.14);
+.quick-icon svg.lucide {
+  fill: currentColor;
+  fill-opacity: 0.22;
+  stroke-width: 1.9;
+  transition: transform 0.35s var(--ease-spring);
+}
+
+.quick-btn:hover .quick-icon svg.lucide {
+  transform: scale(1.1) rotate(-6deg);
 }
 
 .quick-text {

@@ -77,14 +77,39 @@
   font-size: 22px;
 }
 
+/* 常用 / 云端：按功能配色的渐变圆钮 + 白色双色字形（星标琥珀、云端天蓝） */
+.dock-icon.is-star,
+.dock-icon.is-cloud {
+  --hue: 214;
+  color: #fff;
+  background:
+    radial-gradient(120% 80% at 50% 0%, hsl(var(--hue) 100% 82% / 0.5), transparent 62%),
+    linear-gradient(180deg, hsl(var(--hue) 80% 60%), hsl(var(--hue) 72% 46%));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.16),
+    0 10px 22px -14px hsl(var(--hue) 80% 40% / 0.95);
+}
+
 .dock-icon.is-star {
-  color: #ffc53d;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+  --hue: 38;
 }
 
 .dock-icon.is-cloud {
-  color: #3b82f6;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+  --hue: 203;
+}
+
+.dock-icon.is-star svg.lucide,
+.dock-icon.is-cloud svg.lucide {
+  fill-opacity: 0.3;
+  stroke-width: 1.9;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.2));
+  transition: transform 0.35s var(--ease-spring);
+}
+
+.dock-item:hover .dock-icon.is-star svg.lucide,
+.dock-item:hover .dock-icon.is-cloud svg.lucide {
+  transform: rotate(-10deg) scale(1.08);
 }
 
 .dock-icon.is-add {

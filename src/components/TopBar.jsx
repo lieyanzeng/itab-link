@@ -1,14 +1,6 @@
 import { useState } from 'react'
 import { Tooltip } from 'antd'
-import {
-  BgColorsOutlined,
-  CompressOutlined,
-  EyeInvisibleOutlined,
-  EyeOutlined,
-  MoonOutlined,
-  SettingOutlined,
-  SunOutlined,
-} from '@ant-design/icons'
+import { Wallpaper, Shrink, EyeOff, Eye, Moon, Settings, Sun } from 'lucide-react'
 import { useConfig } from '../store/ConfigContext'
 import { emit } from '../utils/events'
 import { resolveIsDark, useSystemDark } from '../utils/theme'
@@ -33,7 +25,7 @@ export default function TopBar({ onOpenSettings }) {
           aria-label={autoHide ? '固定显示右上角按钮' : '自动隐藏右上角按钮'}
           aria-pressed={autoHide}
         >
-          {autoHide ? <EyeInvisibleOutlined /> : <EyeOutlined />}
+          {autoHide ? <EyeOff /> : <Eye />}
         </button>
       </Tooltip>
       <Tooltip title={isDark ? '切换到浅色' : '切换到深色'}>
@@ -44,12 +36,12 @@ export default function TopBar({ onOpenSettings }) {
           onClick={() => update({ theme: isDark ? 'light' : 'dark', followSystem: false })}
           aria-label="切换主题"
         >
-          {isDark ? <SunOutlined /> : <MoonOutlined />}
+          {isDark ? <Sun /> : <Moon />}
         </button>
       </Tooltip>
       <Tooltip title="更换壁纸">
         <button type="button" className="icon-btn" onClick={() => emit('open-wallpaper-library')} aria-label="更换壁纸">
-          <BgColorsOutlined />
+          <Wallpaper />
         </button>
       </Tooltip>
       <Tooltip title="极简模式">
@@ -59,12 +51,12 @@ export default function TopBar({ onOpenSettings }) {
           onClick={() => update({ minimal: !config.minimal })}
           aria-label="极简模式"
         >
-          <CompressOutlined />
+          <Shrink />
         </button>
       </Tooltip>
       <Tooltip title="设置">
         <button type="button" className="icon-btn" onClick={() => onOpenSettings('wallpaper')} aria-label="设置">
-          <SettingOutlined />
+          <Settings />
         </button>
       </Tooltip>
     </div>

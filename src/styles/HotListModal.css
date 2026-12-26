@@ -266,7 +266,7 @@ body[data-theme='dark'] .hot-list-modal {
   transition: background 0.18s ease, color 0.18s ease;
 }
 
-.hl-tool-btn .anticon {
+.hl-tool-btn .lucide {
   font-size: 16px;
 }
 
@@ -304,7 +304,7 @@ body[data-theme='dark'] .hot-list-modal {
   transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease;
 }
 
-.hl-win-btn .anticon {
+.hl-win-btn .lucide {
   font-size: 14px;
 }
 
@@ -436,7 +436,7 @@ body[data-theme='dark'] .hot-list-modal {
   color: var(--hl-blue);
 }
 
-.hl-tabs-arrow.is-left .anticon {
+.hl-tabs-arrow.is-left .lucide {
   transform: rotate(180deg);
 }
 

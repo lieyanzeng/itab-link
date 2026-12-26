@@ -1,18 +1,18 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { App, Modal } from 'antd'
 import {
-  AppstoreOutlined,
-  CheckOutlined,
-  CloseOutlined,
-  CompressOutlined,
-  ExpandOutlined,
-  MinusOutlined,
-  PlusOutlined,
-  ReloadOutlined,
-  RightOutlined,
-  SearchOutlined,
-  SettingOutlined,
-} from '@ant-design/icons'
+  LayoutGrid,
+  Check,
+  X,
+  Minimize2,
+  Maximize2,
+  Minus,
+  Plus,
+  RefreshCw,
+  ChevronRight,
+  Search,
+  Settings,
+} from 'lucide-react'
 import HotPlatformIcon from './HotPlatformIcon'
 import { HOT_CATEGORY_ORDER, HOT_DEFAULT_SUBSCRIPTIONS } from '../config/hotCatalog'
 import {
@@ -394,7 +394,7 @@ export default function HotListModal({
                 aria-label="刷新热搜"
                 title="刷新热搜"
               >
-                <ReloadOutlined spin={refreshing} />
+                <RefreshCw spin={refreshing} />
               </button>
               <button
                 type="button"
@@ -404,7 +404,7 @@ export default function HotListModal({
                 aria-haspopup="dialog"
                 title="管理订阅"
               >
-                <SettingOutlined />
+                <Settings />
                 <span>管理订阅</span>
               </button>
               <span className="hl-tool-divider" aria-hidden="true" />
@@ -416,7 +416,7 @@ export default function HotListModal({
                 aria-label={grid ? '切换为列表视图' : '切换为宫格视图'}
                 title={grid ? '列表视图' : '宫格视图'}
               >
-                <AppstoreOutlined />
+                <LayoutGrid />
               </button>
             </div>
             <button
@@ -426,10 +426,10 @@ export default function HotListModal({
               aria-label={maximized ? '还原弹窗' : '最大化弹窗'}
               title={maximized ? '还原' : '最大化'}
             >
-              {maximized ? <CompressOutlined /> : <ExpandOutlined />}
+              {maximized ? <Minimize2 /> : <Maximize2 />}
             </button>
             <button type="button" className="hl-win-btn is-close" onClick={onClose} aria-label="关闭热搜榜" title="关闭">
-              <CloseOutlined />
+              <X />
             </button>
           </div>
 
@@ -457,7 +457,7 @@ export default function HotListModal({
                       >
                         <HotPlatformIcon platform={item} size={22} />
                         <span className="hl-manage-name">{item.name}</span>
-                        <span className="hl-check">{checked && <CheckOutlined />}</span>
+                        <span className="hl-check">{checked && <Check />}</span>
                       </button>
                     )
                   })}
@@ -477,7 +477,7 @@ export default function HotListModal({
             aria-expanded={searchOpen}
             title="搜索热搜"
           >
-            <SearchOutlined />
+            <Search />
           </button>
           {searchOpen && (
             <input
@@ -507,12 +507,12 @@ export default function HotListModal({
           </div>
           {cue.left && (
             <button type="button" className="hl-tabs-arrow is-left" onClick={() => scrollTabs(-1)} aria-label="向左滚动标签">
-              <RightOutlined />
+              <ChevronRight />
             </button>
           )}
           {cue.right && (
             <button type="button" className="hl-tabs-arrow" onClick={() => scrollTabs(1)} aria-label="向右滚动标签">
-              <RightOutlined />
+              <ChevronRight />
             </button>
           )}
         </div>
@@ -521,7 +521,7 @@ export default function HotListModal({
           {keys.length === 0 ? (
             <div className="hl-empty">
               <span className="hl-empty-icon">
-                <AppstoreOutlined />
+                <LayoutGrid />
               </span>
               <span>「{TABS.find((item) => item.key === tab)?.label || '当前分类'}」还没有订阅任何平台</span>
               <button
@@ -596,7 +596,7 @@ export default function HotListModal({
                     aria-expanded={!collapsed}
                     title={collapsed ? '展开榜单' : '收起榜单'}
                   >
-                    {collapsed ? <PlusOutlined /> : <MinusOutlined />}
+                    {collapsed ? <Plus /> : <Minus />}
                   </button>
                 </div>
 

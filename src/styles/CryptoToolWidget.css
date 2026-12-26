@@ -44,6 +44,7 @@
   cursor: pointer;
 }
 
+/* 启动区作为尺寸容器：锁形磁贴按卡片宽高的较小者定边长，横条 / 竖条卡里也不会被拉成长方形 */
 .crypto-launch {
   display: grid;
   place-items: center;
@@ -53,36 +54,34 @@
   padding: 0;
   border: none;
   background: transparent;
+  container-type: size;
 }
 
+/* 锁形磁贴（global.css 的 .glyph-tile 给渐变底与受光），这里只定边长、圆角与字形占比 */
 .crypto-lock {
-  display: block;
-  width: 64%;
-  height: 64%;
-  filter: drop-shadow(0 5px 7px rgba(29, 35, 68, 0.28));
-  transition: transform 0.25s var(--ease-out), filter 0.25s ease;
+  --lock-size: min(68cqw, 68cqh);
+  width: var(--lock-size);
+  height: var(--lock-size);
+  border-radius: 26%;
+  font-size: calc(var(--lock-size) * 0.52);
+  transition: transform 0.3s var(--ease-spring);
 }
 
 .crypto-launch:hover .crypto-lock {
-  transform: scale(1.06);
-  filter: drop-shadow(0 9px 12px rgba(29, 35, 68, 0.32));
+  transform: scale(1.06) rotate(-4deg);
+}
+
+.crypto-launch:active .crypto-lock {
+  transform: scale(0.96);
 }
 
 /* ---- 1x1 迷你卡（56×56，与图标等大） ---- */
 .crypto-widget.is-mini .crypto-lock {
-  width: 70%;
-  height: 70%;
+  --lock-size: min(80cqw, 80cqh);
 }
 
 /* ---- 2x1 横条卡 / 1x2 竖条卡：图标按短边比例居中 ---- */
 .crypto-widget.is-bar .crypto-lock,
 .crypto-widget.is-column .crypto-lock {
-  width: 72%;
-  height: 72%;
-}
-
-/* ---- 2x2 方卡：大图标占满卡片主体 ---- */
-.crypto-widget.is-1x1 .crypto-lock {
-  width: 68%;
-  height: 68%;
+  --lock-size: min(78cqw, 78cqh);
 }

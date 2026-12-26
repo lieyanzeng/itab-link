@@ -341,6 +341,19 @@ body[data-theme='light'] {
     0 6px 14px -10px rgba(var(--accent-rgb), 0.8);
 }
 
+/* 顶栏圆钮里的字形：悬停轻轻放大带一点倾角，按下回弹 */
+.icon-btn svg.lucide {
+  transition: transform 0.4s var(--ease-spring);
+}
+
+.icon-btn:hover svg.lucide {
+  transform: scale(1.12) rotate(-8deg);
+}
+
+.icon-btn:active svg.lucide {
+  transform: scale(0.88);
+}
+
 /* ============ 主视觉 ============ */
 .hero {
   position: relative;
@@ -897,12 +910,25 @@ body[data-theme='light'] {
   height: 22px;
   border-radius: 7px;
   background: var(--chip-bg);
-  font-size: 12px;
-  transition: background 0.18s ease;
+  font-size: 13px;
+  transition: background 0.18s ease, box-shadow 0.18s ease;
 }
 
+.sd-nav-icon svg.lucide {
+  stroke-width: 1.9;
+  transition: fill-opacity 0.2s ease, transform 0.35s var(--ease-spring);
+}
+
+/* 选中项：主题色薄片 + 双色字形（字形内部铺一层淡填充，更有体积） */
 .sd-nav-item.is-active .sd-nav-icon {
-  background: rgba(var(--accent-rgb), 0.16);
+  background: rgba(var(--accent-rgb), 0.2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 0 0 1px rgba(var(--accent-rgb), 0.22);
+}
+
+.sd-nav-item.is-active .sd-nav-icon svg.lucide {
+  fill: currentColor;
+  fill-opacity: 0.2;
+  transform: scale(1.08);
 }
 
 .sd-side-foot {
@@ -1875,6 +1901,53 @@ body[data-theme='light'] {
   font-size: 11.5px;
   line-height: 1.7;
   color: var(--text-3);
+}
+
+/* ============ 图标（lucide-react） ============ */
+/* lucide 图标默认固定 24px，这里统一改成随字号缩放的 1em：沿用项目里「按 font-size 定图标尺寸」的写法，
+   旧样式的 .anticon 选择器已同步换成 .lucide；基线下沉一点让图标与文字视觉居中 */
+svg.lucide {
+  flex: none;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.14em;
+}
+
+/* 图标磁贴：小组件 / 功能入口的身份图标。hsl(--hue) 竖向饱和渐变底 + 顶部提亮 + 白色双色字形，
+   尺寸与字号随 --tile-size 走；corner-shape 让圆角呈连续曲率（类系统 App 图标），不支持的浏览器退回普通圆角 */
+.glyph-tile {
+  --hue: 214;
+  --tile-size: 36px;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--tile-size);
+  height: var(--tile-size);
+  border-radius: calc(var(--tile-size) * 0.29);
+  corner-shape: squircle;
+  color: #fff;
+  font-size: calc(var(--tile-size) * 0.56);
+  background:
+    radial-gradient(120% 80% at 50% 0%, hsl(var(--hue) 100% 82% / 0.55), transparent 62%),
+    linear-gradient(180deg, hsl(var(--hue) 80% 60%), hsl(var(--hue) 72% 46%));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.16),
+    inset 0 0 0 1px hsl(var(--hue) 80% 60% / 0.55),
+    0 6px 14px -8px hsl(var(--hue) 80% 40% / 0.9);
+}
+
+.glyph-tile > svg.lucide {
+  fill: currentColor;
+  fill-opacity: 0.24;
+  stroke-width: 1.9;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.2));
+}
+
+/* 整体填实的字形（爱心等）：不留描边感，只留实心剪影 */
+.glyph-tile > svg.lucide.is-solid {
+  fill-opacity: 1;
+  stroke-width: 1.4;
 }
 
 /* ============ antd 浮层与控件材质 ============ */

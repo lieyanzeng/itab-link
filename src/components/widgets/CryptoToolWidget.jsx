@@ -1,25 +1,17 @@
 import { lazy, Suspense, useMemo, useState } from 'react'
 import Widget from '../Widget'
+import { LockKeyhole } from 'lucide-react'
 import { useLazyMounted } from '../../utils/lazy'
 import '@/styles/CryptoToolWidget.css'
 
 const CryptoToolModal = lazy(() => import('../CryptoToolModal'))
 
-/** 加密工具图标：白色圆角底上的紫色挂锁 + 黄色锁梁与钥匙孔（对齐参考图标） */
+/** 加密工具图标：瓷白卡片上的一枚紫罗兰渐变锁形磁贴（字形取 lucide，磁贴底见 global.css 的 .glyph-tile） */
 function CryptoLockLogo() {
   return (
-    <svg className="crypto-lock" viewBox="0 0 64 64" aria-hidden="true">
-      <path
-        d="M22 30v-7.5a10 10 0 0 1 20 0V30"
-        fill="none"
-        stroke="#ffd95e"
-        strokeWidth="6.5"
-        strokeLinecap="round"
-      />
-      <rect x="14" y="28" width="36" height="25" rx="6.5" fill="#7c6cf0" />
-      <circle cx="32" cy="40.5" r="7.2" fill="#ffd95e" />
-      <circle cx="32" cy="40.5" r="2.8" fill="#7c6cf0" />
-    </svg>
+    <span className="glyph-tile crypto-lock" style={{ '--hue': 252 }} aria-hidden="true">
+      <LockKeyhole />
+    </span>
   )
 }
 
