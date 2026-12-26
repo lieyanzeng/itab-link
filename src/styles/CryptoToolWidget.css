@@ -1,0 +1,72 @@
+/* 加密工具卡片：白底圆角大图标（对齐参考「加密工具」图标） */
+
+/* ============ 加密工具 ============ */
+.crypto-widget,
+.crypto-widget:hover {
+  padding: 0;
+  gap: 0;
+  border-color: transparent;
+  background: #fff;
+  box-shadow: 0 14px 28px -16px rgba(0, 0, 0, 0.6);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+body[data-theme='light'] .crypto-widget,
+body[data-theme='light'] .crypto-widget:hover {
+  border-color: rgba(17, 24, 39, 0.06);
+}
+
+.crypto-widget::before {
+  display: none;
+}
+
+.crypto-widget .widget-body {
+  gap: 0;
+}
+
+.widget-slot[draggable='true'] .crypto-widget,
+.crypto-widget .crypto-launch {
+  cursor: pointer;
+}
+
+.crypto-launch {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+
+.crypto-lock {
+  display: block;
+  width: 64%;
+  height: 64%;
+  transition: transform 0.2s ease;
+}
+
+.crypto-launch:hover .crypto-lock {
+  transform: scale(1.06);
+}
+
+/* ---- 1x1 迷你卡（56×56，与图标等大） ---- */
+.crypto-widget.is-mini .crypto-lock {
+  width: 70%;
+  height: 70%;
+}
+
+/* ---- 2x1 横条卡 / 1x2 竖条卡：图标按短边比例居中 ---- */
+.crypto-widget.is-bar .crypto-lock,
+.crypto-widget.is-column .crypto-lock {
+  width: 72%;
+  height: 72%;
+}
+
+/* ---- 2x2 方卡：大图标占满卡片主体 ---- */
+.crypto-widget.is-1x1 .crypto-lock {
+  width: 68%;
+  height: 68%;
+}

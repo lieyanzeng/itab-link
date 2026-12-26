@@ -94,4 +94,5 @@ export const WIDGETS = [
   { key: 'memo', name: '备忘录', desc: '随手记录灵感与待办，支持搜索、新建与编辑', className: 'w-memo', layout: '2x2', size: { cols: 2, height: 142 }, category: '效率', emoji: '📝', hue: 38 },
   { key: 'quick', name: '快捷操作', desc: '极简模式、壁纸与配置导入导出', className: 'w-quick', layout: '2x2', size: { cols: 2, height: 142 }, category: '工具', emoji: '⚡', hue: 48 },
   { key: 'world', name: '世界时钟', desc: '四座城市时区实时对照', className: 'w-world', layout: '2x2', size: { cols: 2, height: 142 }, category: '工具', emoji: '🌍', hue: 190 },
+  { key: 'crypto', name: '加密工具', desc: 'Base64 / URL 编解码与 MD2 / MD4 / MD5 摘要', className: 'w-crypto', layout: '2x2', size: { cols: 2, height: 142 }, category: '工具', emoji: '🔐', hue: 252 },
 ]

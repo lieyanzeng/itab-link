@@ -33,6 +33,7 @@ import MemoWidget from './widgets/MemoWidget'
 import WeatherWidget from './widgets/WeatherWidget'
 import CountdownWidget from './widgets/CountdownWidget'
 import WorldClockWidget from './widgets/WorldClockWidget'
+import CryptoToolWidget from './widgets/CryptoToolWidget'
 import QuickActionsWidget from './widgets/QuickActionsWidget'
 import AlmanacWidget from './widgets/AlmanacWidget'
 import DockWidget from './widgets/DockWidget'
@@ -54,6 +55,7 @@ const NODES = {
   memo: MemoWidget,
   quick: QuickActionsWidget,
   world: WorldClockWidget,
+  crypto: CryptoToolWidget,
 }
 
 const MENU_WIDTH = 232

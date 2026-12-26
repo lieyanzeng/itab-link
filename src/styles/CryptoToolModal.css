@@ -1,0 +1,295 @@
+/* 加密工具弹窗：跟随页面深浅主题，默认浅色对齐参考「即时工具」面板 */
+
+/* ============ 主题变量（浅色默认） ============ */
+.crypto-tool-modal {
+  --ct-surface: #ffffff;
+  --ct-text: #1f2329;
+  --ct-text-2: #5b616b;
+  --ct-placeholder: #b0b5be;
+  --ct-line: #e6e8ec;
+  --ct-border: #d9dde3;
+  --ct-input-bg: #ffffff;
+  --ct-output-bg: #f7f8fa;
+  --ct-win-bg: #c9cdd4;
+  --ct-win-hover: #b4b9c2;
+  --ct-win-close-hover: #f05252;
+  --ct-shadow: 0 36px 90px -36px rgba(15, 23, 42, 0.55);
+}
+
+body[data-theme='dark'] .crypto-tool-modal {
+  --ct-surface: #171b24;
+  --ct-text: #e8ecf3;
+  --ct-text-2: #a7b0bf;
+  --ct-placeholder: #6c7584;
+  --ct-line: rgba(255, 255, 255, 0.1);
+  --ct-border: rgba(255, 255, 255, 0.14);
+  --ct-input-bg: #1e2430;
+  --ct-output-bg: #222936;
+  --ct-win-bg: #2f3644;
+  --ct-win-hover: #3c4555;
+  --ct-win-close-hover: #e5484d;
+  --ct-shadow: 0 40px 100px -36px rgba(0, 0, 0, 0.85);
+}
+
+/* ============ 弹窗外壳 ============ */
+.crypto-tool-modal .ant-modal {
+  max-width: calc(100vw - 24px);
+  padding-bottom: 0;
+}
+
+.crypto-tool-modal .ant-modal-content {
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: 20px;
+  background: var(--ct-surface);
+  color: var(--ct-text);
+  box-shadow: var(--ct-shadow);
+  transition: background 0.25s ease;
+}
+
+body[data-theme='dark'] .crypto-tool-modal .ant-modal-content {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.ct {
+  display: flex;
+  flex-direction: column;
+  height: min(76vh, 620px);
+  color: var(--ct-text);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.ct.is-max {
+  height: min(88vh, 820px);
+}
+
+.ct button,
+.ct textarea {
+  font-family: inherit;
+}
+
+/* ============ 顶部窗口按钮 ============ */
+.ct-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 14px 16px 6px;
+}
+
+.ct-win-btn {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--ct-win-bg);
+  color: #fff;
+  font-size: 11px;
+  cursor: pointer;
+  transition: background 0.18s ease, transform 0.18s ease;
+}
+
+.ct-win-btn:hover {
+  background: var(--ct-win-hover);
+}
+
+.ct-win-btn.is-close:hover {
+  background: var(--ct-win-close-hover);
+}
+
+.ct-win-btn:active {
+  transform: scale(0.94);
+}
+
+/* ============ 主体 ============ */
+.ct-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  padding: 0 28px 18px;
+}
+
+.ct-textarea {
+  flex: 1 1 0;
+  width: 100%;
+  min-height: 96px;
+  padding: 10px 12px;
+  border: 1px solid var(--ct-border);
+  border-radius: 6px;
+  background: var(--ct-input-bg);
+  color: var(--ct-text);
+  font-size: 13px;
+  line-height: 1.65;
+  outline: none;
+  resize: none;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.ct-textarea::placeholder {
+  color: var(--ct-placeholder);
+}
+
+.ct-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.16);
+}
+
+.ct-output {
+  background: var(--ct-output-bg);
+  cursor: default;
+}
+
+.ct-divider {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 16px;
+  margin: 12px 0;
+  color: var(--ct-placeholder);
+  font-size: 13px;
+  line-height: 1;
+}
+
+.ct-divider::before,
+.ct-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--ct-line);
+}
+
+/* ============ 操作按钮 ============ */
+.ct-actions {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.ct-action {
+  height: 34px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 12.5px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.ct-action:hover {
+  background: var(--accent-strong);
+  box-shadow: 0 8px 16px -10px rgba(var(--accent-rgb), 0.9);
+}
+
+.ct-action:active {
+  transform: scale(0.97);
+}
+
+.ct-secondary {
+  display: flex;
+  flex: none;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.ct-secondary-btn {
+  min-width: 86px;
+  height: 32px;
+  padding: 0 22px;
+  border: none;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: filter 0.18s ease, transform 0.18s ease;
+}
+
+.ct-secondary-btn:hover {
+  filter: brightness(1.06);
+}
+
+.ct-secondary-btn:active {
+  transform: scale(0.97);
+}
+
+.ct-secondary-btn.is-download {
+  background: #9aa0a8;
+}
+
+.ct-secondary-btn.is-copy {
+  background: #52c41a;
+}
+
+.ct-secondary-btn.is-clear {
+  background: #ff5a5f;
+}
+
+/* ============ 页脚 ============ */
+.ct-foot {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin-top: 14px;
+  color: var(--ct-placeholder);
+  font-size: 12px;
+  line-height: 1;
+}
+
+.ct-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ct-text-2);
+}
+
+.ct-brand-logo {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+
+/* ============ 小屏适配 ============ */
+@media (max-width: 640px) {
+  .ct,
+  .ct.is-max {
+    height: auto;
+    max-height: calc(100vh - 48px);
+  }
+
+  .ct-body {
+    padding: 0 16px 14px;
+  }
+
+  .ct-textarea {
+    flex: none;
+    height: 120px;
+    min-height: 0;
+  }
+
+  .ct-actions {
+    gap: 8px;
+  }
+
+  .ct-action {
+    height: 32px;
+    padding: 0 14px;
+    font-size: 12px;
+  }
+}
