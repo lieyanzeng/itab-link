@@ -59,7 +59,7 @@
 
 /* 锁形磁贴（global.css 的 .glyph-tile 给渐变底与受光），这里只定边长、圆角与字形占比 */
 .crypto-lock {
-  --lock-size: min(68cqw, 68cqh);
+  --lock-size: min(74cqw, 74cqh);
   width: var(--lock-size);
   height: var(--lock-size);
   border-radius: 26%;
