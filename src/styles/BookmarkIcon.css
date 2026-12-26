@@ -17,7 +17,7 @@
     inset 0 0 0 1px var(--icon-tile-edge),
     var(--icon-tile-shadow);
   overflow: hidden;
-  transition: width 0.2s ease, height 0.2s ease, border-radius 0.2s ease;
+  transition: width 0.2s ease, height 0.2s ease, border-radius 0.2s ease, box-shadow 0.2s ease;
 }
 
 /* 釉面高光：一个比磁贴更宽的椭圆只露出下弧，压出上半部的弧形反光 */
