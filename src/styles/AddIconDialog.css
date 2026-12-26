@@ -101,8 +101,9 @@ body[data-theme='dark'] .ad-dialog {
   --ad-fetch-bg-hover: rgba(255, 255, 255, 0.22);
   --ad-tile-bg: rgba(255, 255, 255, 0.1);
   --ad-check-ring: #1c2230;
-  --ad-tile-a: 32%;
-  --ad-tile-b: 24%;
+  /* 深色下预览底卡压暗降艳，让里面的饱和色字形磁贴（.glyph-tile）跳出来 */
+  --ad-tile-a: 21%;
+  --ad-tile-b: 15%;
   --ad-shadow: var(--glass-shadow);
   --chip-bg: rgba(255, 255, 255, 0.08);
   --chip-bg-strong: rgba(255, 255, 255, 0.14);

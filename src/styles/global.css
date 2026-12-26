@@ -154,14 +154,33 @@ body[data-theme='light'] {
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
-  transition: background-image 0.6s ease, background-color 0.4s ease, filter 0.4s ease;
+  /* 壁纸切换由 Background 叠层交叉淡入完成（background-image 本身不可过渡），这里只保留模糊度过渡 */
+  transition: filter 0.4s ease;
   will-change: transform;
 }
 
-/* 动态壁纸：放大渐变画布并平移背景位置，形成缓慢流动的渐变 */
+/* 新壁纸层叠在旧层上淡入；旧层垫在下面，淡入结束由 Background 移除 */
+.bg-layer.is-current {
+  animation: bgCrossfade 0.7s ease both;
+}
+
+@keyframes bgCrossfade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* 动态壁纸：放大渐变画布并平移背景位置，形成缓慢流动的渐变；当前层同时叠一段淡入 */
 .bg-layer.is-animated {
   background-size: 300% 300%;
   animation: wallpaperFlow 24s ease-in-out infinite alternate;
+}
+
+.bg-layer.is-current.is-animated {
+  animation: bgCrossfade 0.7s ease both, wallpaperFlow 24s ease-in-out infinite alternate;
 }
 
 @keyframes wallpaperFlow {
@@ -2059,6 +2078,34 @@ svg.lucide {
 .ant-btn.ant-btn-variant-solid:not(:disabled):not(.ant-btn-disabled):active {
   box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.28), 0 2px 6px -4px rgba(0, 0, 0, 0.5);
   transform: translateY(0) scale(0.98);
+}
+
+/* 禁用态：撤掉釉面渐变与辉光，露出 antd 的置灰底，避免禁用的主按钮看起来仍可点击 */
+.ant-btn.ant-btn-variant-solid:disabled,
+.ant-btn.ant-btn-variant-solid.ant-btn-disabled {
+  background-image: none;
+  box-shadow: none;
+  transform: none;
+}
+
+/* ghost（透明底 + 主色描边）主按钮：不吃实色按钮的釉面渐变，否则蓝底蓝字看不见；
+   悬停铺一层主题色薄片 + 外圈柔光，按下轻微内陷 */
+.ant-btn.ant-btn-color-primary.ant-btn-background-ghost {
+  background-image: none;
+  box-shadow: none;
+}
+
+.ant-btn.ant-btn-color-primary.ant-btn-background-ghost:not(:disabled):not(.ant-btn-disabled):hover {
+  background-color: rgba(var(--accent-rgb), 0.1);
+  background-image: none;
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.14);
+  transform: none;
+}
+
+.ant-btn.ant-btn-color-primary.ant-btn-background-ghost:not(:disabled):not(.ant-btn-disabled):active {
+  background-color: rgba(var(--accent-rgb), 0.16);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.12);
+  transform: scale(0.985);
 }
 
 /* ---- 输入类（输入框 / 选择器 / 日期选择 / 数字输入）：内凹面，聚焦时亮起主题色光环 ---- */

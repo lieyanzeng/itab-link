@@ -1331,7 +1331,10 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose, onOpen
               <X />
             </button>
           </header>
-          <div className="sd-content">{activeTab.children}</div>
+          {/* 以标签 key 重挂载内容区：切换标签时重播淡入上移动画，并让滚动位置回到顶部 */}
+          <div className="sd-content" key={activeTab.key}>
+            {activeTab.children}
+          </div>
         </section>
       </div>
     </Drawer>
