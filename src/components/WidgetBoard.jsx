@@ -92,6 +92,9 @@ function resolveSize(item, sizes, iconSize, gap) {
 /** 拖拽换位滑动动效参数 */
 const SWAP_SLIDE_DURATION = 280
 const SWAP_SLIDE_EASING = 'cubic-bezier(0.2, 0.75, 0.25, 1)'
+/** 布局切换形变动效参数：卡片槽位宽高与位移同步过渡，避免尺寸瞬间跳变 */
+const LAYOUT_SWITCH_DURATION = 360
+const LAYOUT_SWITCH_EASING = 'cubic-bezier(0.22, 0.8, 0.24, 1)'
 /** 连续 dragover 防抖：间隔过短且指针几乎未动时不重复换位，避免边界抖动 */
 const SWAP_MIN_INTERVAL = 80
 const SWAP_MIN_MOVE = 8
@@ -226,6 +229,8 @@ export default function WidgetBoard({ onOpenSettings }) {
   /** 滚轮切组状态：是否处于一次连续滚动手势中、上次切换时间、手势结束定时器 */
   const wheelStateRef = useRef({ locked: false, lastAt: 0, timer: 0 })
   const [dragKey, setDragKey] = useState('')
+  /** 正在切换布局的组件 key：驱动槽位形变与内容淡入，短暂保留后自动清除 */
+  const [layoutSwitchKey, setLayoutSwitchKey] = useState('')
   const [overKey, setOverKey] = useState('')
   /** 拖拽图标悬停在另一个图标 / 文件夹上时的合并目标 key（松手即合并，不再触发换位预览） */
   const [mergeTargetKey, setMergeTargetKey] = useState('')
@@ -264,6 +269,8 @@ export default function WidgetBoard({ onOpenSettings }) {
   const lastSwapRef = useRef({ at: 0, x: 0, y: 0 })
   const firstRectsRef = useRef(null)
   const slotAnimationsRef = useRef(new Map())
+  const layoutSwitchRef = useRef('')
+  const layoutSwitchTimerRef = useRef(0)
 
   /** 栅格单元 = 小组件 + 当前分组的单个图标（key 前缀 bi:），统一参与拖拽排序 */
   const cells = useMemo(() => {
@@ -313,6 +320,7 @@ export default function WidgetBoard({ onOpenSettings }) {
   useEffect(() => () => {
     cancelAnimationFrame(dragFrame.current)
     window.clearTimeout(folderClickTimerRef.current)
+    window.clearTimeout(layoutSwitchTimerRef.current)
     slotAnimationsRef.current.forEach((animation) => animation.cancel())
     slotAnimationsRef.current.clear()
   }, [])
@@ -339,6 +347,8 @@ export default function WidgetBoard({ onOpenSettings }) {
     const board = boardRef.current
     if (!board || typeof ResizeObserver !== 'function') return undefined
     const syncSpan = (node) => {
+      // 布局切换动画期间槽位宽高由 WAAPI 过渡，跳过自动跨度同步避免把网格行跨度写回中间态
+      if (node.classList.contains('is-layout-switching') || slotAnimationsRef.current.has(node.dataset.key)) return
       const card = node.querySelector(':scope > .widget')
       const contentHeight = Math.max(node.offsetHeight, card ? card.offsetHeight : 0)
       const span = resolveCardRowSpan(contentHeight, rowUnit, rowGap)
@@ -391,7 +401,7 @@ export default function WidgetBoard({ onOpenSettings }) {
     const rects = new Map()
     board.querySelectorAll('.widget-slot').forEach((node) => {
       const rect = node.getBoundingClientRect()
-      rects.set(node.dataset.key, { left: rect.left, top: rect.top })
+      rects.set(node.dataset.key, { left: rect.left, top: rect.top, width: rect.width, height: rect.height })
     })
     firstRectsRef.current = rects
   }
@@ -402,6 +412,9 @@ export default function WidgetBoard({ onOpenSettings }) {
     firstRectsRef.current = null
     const board = boardRef.current
     if (!firstRects || !board) return
+
+    const switchingKey = layoutSwitchRef.current
+    layoutSwitchRef.current = ''
 
     slotAnimationsRef.current.forEach((animation) => animation.cancel())
     slotAnimationsRef.current.clear()
@@ -414,7 +427,39 @@ export default function WidgetBoard({ onOpenSettings }) {
       const last = node.getBoundingClientRect()
       const dx = first.left - last.left
       const dy = first.top - last.top
-      if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) return
+      const moved = Math.abs(dx) >= 0.5 || Math.abs(dy) >= 0.5
+      const widthChanged = Math.abs(first.width - last.width) >= 0.5
+      const heightChanged = Math.abs(first.height - last.height) >= 0.5
+
+      /** 切换布局的槽位：同时过渡宽高与位移，形成从旧尺寸到新尺寸的形变；其余槽位只做位移 FLIP */
+      if (key === switchingKey && (widthChanged || heightChanged)) {
+        const from = { transform: `translate3d(${dx}px, ${dy}px, 0)` }
+        const to = { transform: 'translate3d(0, 0, 0)' }
+        if (widthChanged) {
+          // 缩小布局时旧宽度会超出新网格区域，需临时放开 max-width 才能完整过渡
+          from.maxWidth = 'none'
+          to.maxWidth = 'none'
+          from.width = `${first.width}px`
+          to.width = `${last.width}px`
+        }
+        if (heightChanged) {
+          from.height = `${first.height}px`
+          to.height = `${last.height}px`
+        }
+        const animation = node.animate([from, to], {
+          duration: LAYOUT_SWITCH_DURATION,
+          easing: LAYOUT_SWITCH_EASING,
+        })
+        slotAnimationsRef.current.set(key, animation)
+        const cleanup = () => {
+          if (slotAnimationsRef.current.get(key) === animation) slotAnimationsRef.current.delete(key)
+        }
+        animation.onfinish = cleanup
+        animation.oncancel = cleanup
+        return
+      }
+
+      if (!moved) return
       const animation = node.animate(
         [
           { transform: `translate3d(${dx}px, ${dy}px, 0)` },
@@ -823,6 +868,13 @@ export default function WidgetBoard({ onOpenSettings }) {
   }
 
   const applySize = (widgetKey, sizeKey) => {
+    const cell = cells.find((item) => item.key === widgetKey)
+    if (cell && resolveSize(cell, groupLayout?.sizes, iconSize, rowGap).key === sizeKey) return
+    prepareSlotFlip()
+    layoutSwitchRef.current = widgetKey
+    window.clearTimeout(layoutSwitchTimerRef.current)
+    setLayoutSwitchKey(widgetKey)
+    layoutSwitchTimerRef.current = window.setTimeout(() => setLayoutSwitchKey(''), LAYOUT_SWITCH_DURATION + 80)
     update((current) => {
       const target = getActiveGroup(current)
       if (!target) return current
@@ -973,6 +1025,7 @@ export default function WidgetBoard({ onOpenSettings }) {
           cell.className,
           cell.kind === 'widget' ? 'is-widget-cell' : '',
           cell.kind === 'widget' && (size.cols ?? 1) <= 1 ? 'is-narrow-cell' : '',
+          layoutSwitchKey === cell.key ? 'is-layout-switching' : '',
           dragState,
         ]
           .filter(Boolean)

@@ -91,6 +91,35 @@
   height: var(--w-height, auto);
 }
 
+/* 布局切换：槽位宽高由 WAAPI 形变过渡，期间抬高层级避免被相邻滑入的卡片压住 */
+.widget-slot.is-layout-switching {
+  z-index: 4;
+}
+
+/* 布局切换时新视图内容柔和淡入，避免硬切生硬 */
+.widget-slot.is-layout-switching .widget-head,
+.widget-slot.is-layout-switching .widget-body {
+  animation: widgetLayoutContentIn 0.34s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes widgetLayoutContentIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .widget-slot.is-layout-switching .widget-head,
+  .widget-slot.is-layout-switching .widget-body {
+    animation: none;
+  }
+}
+
 /* 小组件下方标题：绝对定位挂在卡片正下方，落在行尾 30px 标题间距区内（距卡片 5px、距下一行顶部 9px，归属清晰） */
 .widget-caption {
   position: absolute;
