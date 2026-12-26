@@ -3,7 +3,6 @@ import { App, Button, Drawer, Input, Popconfirm, Segmented, Select, Slider, Swit
 import {
   ApiOutlined,
   AppstoreAddOutlined,
-  AppstoreOutlined,
   BgColorsOutlined,
   CheckOutlined,
   ClockCircleOutlined,
@@ -113,7 +112,6 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose, onOpen
   const iconStyle = resolveIconStyle(config.iconStyle)
   const searchBar = resolveSearchBar(config.search)
   const webdav = config.webdav || {}
-  const activeGroup = getActiveGroup(config)
   const customEngines = useMemo(() => normalizeCustomEngines(config.search.customEngines), [config.search.customEngines])
   const engines = useMemo(() => [...SEARCH_ENGINES, ...customEngines], [customEngines])
   const activeEngine = resolveEngine(engines, config.search.engine)
@@ -1103,91 +1101,6 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose, onOpen
     </div>
   )
 
-  const widgetsSection = (
-    <div className="settings-section">
-      <div className="setting-block">
-        <div className="setting-head">
-          <span>小组件显隐</span>
-          <small>
-            {activeGroup ? `当前分组「${activeGroup.icon || '📁'} ${activeGroup.name}」 · ` : ''}
-            关闭后立即生效 · 拖拽排序 · 右键改布局/图标/删除
-          </small>
-        </div>
-        <div className="switch-list">
-          {WIDGETS.map((item) => (
-            <div className="switch-row" key={item.key}>
-              <div>
-                <strong>{item.name}</strong>
-                <small>{item.desc}</small>
-              </div>
-              <Switch
-                size="small"
-                checked={activeGroup?.widgets?.[item.key] !== false}
-                onChange={(checked) =>
-                  update((current) => {
-                    const group = getActiveGroup(current)
-                    if (!group) return current
-                    return patchGroup(current, group.id, { widgets: { [item.key]: checked } })
-                  })
-                }
-              />
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <div className="setting-block">
-        <div className="setting-head">
-          <span>工作时段</span>
-          <small>用于下班倒计时</small>
-        </div>
-        <div className="time-row">
-          <label>
-            上班
-            <input
-              type="time"
-              value={config.work?.startTime || '09:00'}
-              onChange={(event) => patchConfig({ work: { startTime: event.target.value } })}
-            />
-          </label>
-          <label>
-            下班
-            <input
-              type="time"
-              value={config.work?.offTime || '18:00'}
-              onChange={(event) => patchConfig({ work: { offTime: event.target.value } })}
-            />
-          </label>
-        </div>
-        <div className="time-row">
-          <label>
-            月薪
-            <input
-              type="number"
-              min="0"
-              step="500"
-              value={config.work?.monthlySalary ?? 0}
-              onChange={(event) => patchConfig({ work: { monthlySalary: Math.max(0, Number(event.target.value) || 0) } })}
-            />
-          </label>
-          <label>
-            发薪日
-            <input
-              type="number"
-              min="1"
-              max="31"
-              value={config.work?.payday ?? 10}
-              onChange={(event) =>
-                patchConfig({ work: { payday: Math.min(31, Math.max(1, Math.round(Number(event.target.value) || 1))) } })
-              }
-            />
-          </label>
-        </div>
-        <small className="setting-tip">月薪用于计算「今天赚了」（按当月工作日与每日工时折算），填 0 则不显示收入；发薪日用于计算发薪倒计时。</small>
-      </div>
-    </div>
-  )
-
   const sidebarSection = (
     <div className="settings-section">
       <div className="setting-block">
@@ -1358,7 +1271,6 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose, onOpen
     { key: 'icon', label: '图标', desc: '图标形状、大小、间距、名称与最大宽度', icon: <AppstoreAddOutlined />, children: iconSection },
     { key: 'clock', label: '时间', desc: '日期组成、时间制式与字体颜色', icon: <ClockCircleOutlined />, children: clockSection },
     { key: 'search', label: '搜索栏', desc: '搜索栏外观、默认引擎与搜索历史', icon: <SearchOutlined />, children: searchSection },
-    { key: 'widgets', label: '小组件', desc: '当前分组的组件显隐与工作时段', icon: <AppstoreOutlined />, children: widgetsSection },
     { key: 'sidebar', label: '侧边栏', desc: '分组侧边栏的位置、显隐与外观', icon: <LayoutOutlined />, children: sidebarSection },
     { key: 'data', label: '同步', desc: '导入导出、同步码与 WebDAV 备份', icon: <CloudSyncOutlined />, children: dataSection },
     { key: 'about', label: '关于', desc: `版本: ${pkg.version}`, icon: <InfoCircleOutlined />, children: <AboutSection /> },

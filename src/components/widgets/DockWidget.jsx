@@ -28,7 +28,7 @@ function dockPlan(size) {
   return base
 }
 
-export default function DockWidget({ delay, size, onOpenSettings }) {
+export default function DockWidget({ delay, size }) {
   const { config, patchConfig } = useConfig()
   const { message } = App.useApp()
   const [manageOpen, setManageOpen] = useState(false)
@@ -57,8 +57,8 @@ export default function DockWidget({ delay, size, onOpenSettings }) {
 
   const handleAdd = () => {
     if (getActiveGroup(config)?.widgets?.bookmarks === false) {
-      message.info('网页收藏已隐藏，请先在设置中开启')
-      onOpenSettings?.('widgets')
+      message.info('网页收藏已隐藏，请在「添加图标 → 小组件」中重新开启')
+      emit('open-add-icon')
       return
     }
     emit('bookmark-create')

@@ -11,6 +11,7 @@ import {
   UngroupOutlined,
 } from '@ant-design/icons'
 import { useConfig } from '../store/ConfigContext'
+import { on } from '../utils/events'
 import { resolveGroupSidebar, resolveIconStyle } from '../config/defaults'
 import { ROW_GAP, WIDGETS, WIDGET_SIZES } from '../config/widgets'
 import { resolveWidgetSize } from '../utils/widgetSize'
@@ -833,7 +834,7 @@ export default function WidgetBoard({ onOpenSettings }) {
 
   const removeWidget = (item) => {
     patchActiveGroup({ widgets: { [item.key]: false } })
-    message.success(`已删除「${item.name}」，可在设置 → 小组件中恢复`)
+    message.success(`已删除「${item.name}」，可在「添加图标 → 小组件」中恢复`)
   }
 
   const openIconEditor = (item) => {
@@ -857,6 +858,8 @@ export default function WidgetBoard({ onOpenSettings }) {
     setIconModal({ item: cell ? cell.data : null })
     setIconToken((token) => token + 1)
   }
+
+  useEffect(() => on('open-add-icon', () => openIconModal()), [])
 
   /** 删除单个图标：同时清掉当前分组排序、尺寸与图标里遗留的 bi: 键 */
   const removeBoardIcon = (cell) => {
@@ -927,7 +930,7 @@ export default function WidgetBoard({ onOpenSettings }) {
     return (
       <div key={groupId} className={boardClass} style={boardStyle} onAnimationEnd={handleBoardAnimEnd} onWheel={handleBoardWheel}>
         <p>
-          {activeGroup?.name ? `「${activeGroup.name}」` : ''}还没有小组件或图标，可先添加一个图标，或到「设置 → 小组件」重新开启。
+          {activeGroup?.name ? `「${activeGroup.name}」` : ''}还没有小组件或图标，可点击「添加图标」从「小组件」页重新开启。
         </p>
         <button type="button" className="widget-add-slot" onClick={() => openIconModal()}>
           <PlusOutlined />

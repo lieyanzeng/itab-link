@@ -308,6 +308,192 @@
   text-align: center;
 }
 
+/* ---- 日历：4x2 月视图（左侧今日信息 + 右侧整月网格） ---- */
+.calendar-widget {
+  --cal-red: #ff5c5c;
+}
+
+[data-theme='light'] .calendar-widget {
+  --cal-red: #f03e3e;
+}
+
+.cal-month {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  align-items: center;
+  gap: 8px;
+}
+
+.cal-month-side {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 104px;
+  min-width: 0;
+}
+
+.cal-month-title {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--text-1);
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.cal-month-nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 16px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-3);
+  font-family: inherit;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.cal-month-nav:hover {
+  background: var(--chip-bg);
+  color: var(--text-1);
+}
+
+.cal-month-today {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.cal-month-day {
+  color: var(--text-1);
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -1px;
+  font-variant-numeric: tabular-nums;
+  transition: color 0.15s ease;
+}
+
+.cal-month-today:hover .cal-month-day {
+  color: var(--cal-red);
+}
+
+.cal-month-count {
+  color: var(--text-3);
+  font-size: 9px;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.cal-month-lunar {
+  color: var(--text-2);
+  font-size: 10.5px;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.cal-month-grid {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.cal-month-weekdays {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  height: 15px;
+  align-items: center;
+}
+
+.cal-month-weekdays span {
+  color: var(--text-1);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1;
+  text-align: center;
+}
+
+.cal-month-weekdays span.is-weekend {
+  color: var(--cal-red);
+}
+
+.cal-month-days {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-rows: repeat(6, minmax(0, 1fr));
+  align-items: center;
+}
+
+.cal-month-cell {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: center;
+  width: 17px;
+  height: 16px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-1);
+  font-family: inherit;
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.cal-month-cell:hover {
+  background: var(--chip-bg-strong);
+}
+
+.cal-month-cell.is-weekend {
+  color: var(--cal-red);
+}
+
+.cal-month-cell.is-outside {
+  color: var(--text-3);
+}
+
+.cal-month-cell.is-outside.is-weekend {
+  color: var(--cal-red);
+  opacity: 0.42;
+}
+
+.cal-month-cell.is-today,
+.cal-month-cell.is-today:hover {
+  background: var(--cal-red);
+  color: #fff;
+  font-weight: 600;
+}
+
 /* 1x1 今日视图：仅保留日期数字 */
 .widget.is-1x1 .cal-today {
   gap: 0;
