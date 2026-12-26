@@ -15,7 +15,7 @@ function useNow() {
 
 export default function Hero({ onOpenSettings }) {
   const now = useNow()
-  const { config } = useConfig()
+  const { config, update } = useConfig()
   const clock = config.clock || {}
   const {
     show = true,
@@ -46,7 +46,7 @@ export default function Hero({ onOpenSettings }) {
     <section className={`hero ${color ? 'is-clock-custom' : ''} ${bold ? 'is-clock-bold' : ''}`} style={style}>
       {show && (
         <>
-          <div className="clock" aria-label="当前时间">
+          <div className="clock" aria-label="当前时间" onDoubleClick={() => update({ minimal: !config.minimal })}>
             {!hour24 && <span className="clock-period">{now.getHours() < 12 ? '上午' : '下午'}</span>}
             <span>{pad(hour)}</span>
             <span className="clock-colon">:</span>
