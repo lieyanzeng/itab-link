@@ -55,6 +55,19 @@
   letter-spacing: 0.02em;
   font-variant-numeric: tabular-nums;
   line-height: 1.25;
+  /* 每分钟换值时重挂载（key=时间文本），淡入并轻微上移落位 */
+  animation: worldMinuteTick 0.36s var(--ease-out) both;
+}
+
+@keyframes worldMinuteTick {
+  from {
+    opacity: 0.3;
+    transform: translateY(-2px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .world-day {

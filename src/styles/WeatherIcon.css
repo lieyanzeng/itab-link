@@ -1,0 +1,161 @@
+/* 天气图标环境微动：云漂浮、太阳呼吸、雨雪下落、闪电闪烁与星星眨眼 */
+/* 纯装饰动效，幅度克制（位移 ≤ 3px），不改变图标语义 */
+.weather-icon * {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.weather-icon .wx-core {
+  animation: wxPulse 4.2s ease-in-out infinite;
+}
+
+.weather-icon .wx-rays {
+  animation: wxSpin 18s linear infinite;
+}
+
+.weather-icon .wx-rays-part {
+  animation: wxRaysPulse 3.6s ease-in-out infinite;
+}
+
+.weather-icon .wx-cloud {
+  animation: wxFloat 5.2s ease-in-out infinite;
+}
+
+.weather-icon .wx-moon {
+  animation: wxSway 6s ease-in-out infinite;
+}
+
+.weather-icon .wx-stars {
+  animation: wxTwinkle 3.2s ease-in-out infinite;
+}
+
+.weather-icon .wx-rain {
+  animation: wxRain 1.15s linear infinite;
+}
+
+.weather-icon .wx-snow {
+  animation: wxSnow 3.4s ease-in-out infinite;
+}
+
+.weather-icon .wx-bolt {
+  animation: wxFlicker 2.8s ease-in-out infinite;
+}
+
+.weather-icon .wx-fog {
+  animation: wxFog 4.8s ease-in-out infinite;
+}
+
+@keyframes wxPulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+}
+
+@keyframes wxSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes wxRaysPulse {
+  0%,
+  100% {
+    opacity: 0.85;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@keyframes wxFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-1.5px);
+  }
+}
+
+@keyframes wxSway {
+  0%,
+  100% {
+    transform: rotate(-2.5deg);
+  }
+  50% {
+    transform: rotate(2.5deg);
+  }
+}
+
+@keyframes wxTwinkle {
+  0%,
+  100% {
+    opacity: 0.85;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes wxRain {
+  0% {
+    transform: translateY(-2px);
+    opacity: 0.35;
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(3px);
+    opacity: 0;
+  }
+}
+
+@keyframes wxSnow {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(1.5px);
+  }
+}
+
+@keyframes wxFlicker {
+  0%,
+  80%,
+  100% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 0.35;
+  }
+  90% {
+    opacity: 0.9;
+  }
+  94% {
+    opacity: 0.4;
+  }
+}
+
+@keyframes wxFog {
+  0%,
+  100% {
+    transform: translateX(-1px);
+  }
+  50% {
+    transform: translateX(1px);
+  }
+}
+
+/* 全局 reduced-motion 只压缩时长，无限循环动画需显式停用，避免高频空转 */
+@media (prefers-reduced-motion: reduce) {
+  .weather-icon,
+  .weather-icon * {
+    animation: none !important;
+  }
+}

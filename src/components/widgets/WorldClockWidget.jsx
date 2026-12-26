@@ -60,6 +60,7 @@ export default function WorldClockWidget({ delay, size }) {
           const cityDay = dayIn(city.zone, now)
           const dayDiff = Math.round((new Date(cityDay) - new Date(today)) / 86400000)
           const dayLabel = dayDiff === 1 ? '明天' : dayDiff === -1 ? '昨天' : '今天'
+          const timeText = timeIn(city.zone, now)
           return (
             <div className="world-item" key={city.zone}>
               {plan.city && (
@@ -68,7 +69,8 @@ export default function WorldClockWidget({ delay, size }) {
                   {plan.offset && <em>{offsetIn(city.zone, now)}</em>}
                 </div>
               )}
-              <div className="world-time">{timeIn(city.zone, now)}</div>
+              {/* 以时间为 key：跨分钟换值才重挂载，重播淡入微移动画（见 WorldClockWidget.css 的 worldMinuteTick） */}
+              <div className="world-time" key={timeText}>{timeText}</div>
               {plan.day && <div className="world-day">{dayLabel}</div>}
             </div>
           )

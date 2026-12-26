@@ -115,7 +115,7 @@ export default function HotListWidget({ delay, size }) {
             )}
 
             {items.length > 0 ? (
-              <ol className="hot-list">
+              <ol className="hot-list" key={activeKey}>
                 {items.slice(0, plan.items).map((item, index) => (
                   <li key={`${item.title}-${index}`} className="hot-item">
                     <a

@@ -1,6 +1,9 @@
+import '@/styles/WeatherIcon.css'
+
 /** 手绘风格的天气图标，避免依赖外部图片资源 */
 export default function WeatherIcon({ type = 'sun', size = 48 }) {
   const common = {
+    className: `weather-icon weather-icon-${type}`,
     width: size,
     height: size,
     viewBox: '0 0 64 64',
@@ -11,8 +14,8 @@ export default function WeatherIcon({ type = 'sun', size = 48 }) {
   if (type === 'sun') {
     return (
       <svg {...common}>
-        <circle cx="32" cy="32" r="12" fill="url(#sunGrad)" />
-        <g stroke="#ffd479" strokeWidth="3.4" strokeLinecap="round" opacity="0.9">
+        <circle className="wx-core" cx="32" cy="32" r="12" fill="url(#sunGrad)" />
+        <g className="wx-rays" stroke="#ffd479" strokeWidth="3.4" strokeLinecap="round" opacity="0.9">
           <path d="M32 8v6" />
           <path d="M32 50v6" />
           <path d="M8 32h6" />
@@ -35,8 +38,8 @@ export default function WeatherIcon({ type = 'sun', size = 48 }) {
   if (type === 'partly') {
     return (
       <svg {...common}>
-        <circle cx="24" cy="24" r="10" fill="url(#sunGrad2)" />
-        <g stroke="#ffd479" strokeWidth="3" strokeLinecap="round" opacity="0.85">
+        <circle className="wx-core" cx="24" cy="24" r="10" fill="url(#sunGrad2)" />
+        <g className="wx-rays-part" stroke="#ffd479" strokeWidth="3" strokeLinecap="round" opacity="0.85">
           <path d="M24 6v5" />
           <path d="M24 37v3" />
           <path d="M6 24h5" />
@@ -65,10 +68,11 @@ export default function WeatherIcon({ type = 'sun', size = 48 }) {
     return (
       <svg {...common}>
         <path
+          className="wx-moon"
           d="M42 38.5A16.5 16.5 0 1 1 25.5 22 13 13 0 0 0 42 38.5z"
           fill="url(#moonGrad)"
         />
-        <g fill="#e9f2ff" opacity="0.85">
+        <g className="wx-stars" fill="#e9f2ff" opacity="0.85">
           <circle cx="17" cy="17" r="1.7" />
           <circle cx="10.5" cy="27" r="1.2" />
           <circle cx="49" cy="12" r="1.4" />
@@ -85,6 +89,7 @@ export default function WeatherIcon({ type = 'sun', size = 48 }) {
 
   const cloud = (
     <path
+      className="wx-cloud"
       d="M18 48c-5.5 0-10-4.3-10-9.6 0-5 3.9-9.1 8.9-9.5C18.4 23 23.7 18.5 30 18.5c7.6 0 13.8 5.8 13.8 13 0 .5 0 1-.1 1.5 4.3.7 7.6 4.5 7.6 9 0 5.2-4.2 9.4-9.4 9.4H18z"
       fill="url(#cloudGrad)"
     />
@@ -93,12 +98,13 @@ export default function WeatherIcon({ type = 'sun', size = 48 }) {
   if (type === 'partly-night') {
     return (
       <svg {...common}>
-        <path d="M42 34.5a13.5 13.5 0 1 1-13.8-13.8 10.8 10.8 0 0 0 13.8 13.8z" fill="url(#moonGrad2)" />
-        <g fill="#e9f2ff" opacity="0.85">
+        <path className="wx-moon" d="M42 34.5a13.5 13.5 0 1 1-13.8-13.8 10.8 10.8 0 0 0 13.8 13.8z" fill="url(#moonGrad2)" />
+        <g className="wx-stars" fill="#e9f2ff" opacity="0.85">
           <circle cx="15" cy="16" r="1.5" />
           <circle cx="10" cy="25" r="1.1" />
         </g>
         <path
+          className="wx-cloud"
           d="M20 50c-5 0-9-3.9-9-8.7 0-4.6 3.6-8.3 8.2-8.6C21.1 27.9 25.7 24 31.2 24c6.5 0 11.8 5.1 11.8 11.4 0 .4 0 .8-.1 1.2 3.6.6 6.3 3.9 6.3 7.7 0 4.3-3.4 7.7-7.7 7.7H20z"
           fill="url(#cloudGrad2)"
         />
@@ -120,23 +126,23 @@ export default function WeatherIcon({ type = 'sun', size = 48 }) {
     <svg {...common}>
       {cloud}
       {type === 'rain' && (
-        <g stroke="#7fb7ff" strokeWidth="3.4" strokeLinecap="round">
+        <g className="wx-rain" stroke="#7fb7ff" strokeWidth="3.4" strokeLinecap="round">
           <path d="M24 52l-2 6" />
           <path d="M34 52l-2 6" />
           <path d="M44 52l-2 6" />
         </g>
       )}
       {type === 'snow' && (
-        <g stroke="#d9efff" strokeWidth="2.8" strokeLinecap="round">
+        <g className="wx-snow" stroke="#d9efff" strokeWidth="2.8" strokeLinecap="round">
           <path d="M24 53v6M21.4 54.5l5.2 3M26.6 54.5l-5.2 3" />
           <path d="M42 53v6M39.4 54.5l5.2 3M44.6 54.5l-5.2 3" />
         </g>
       )}
       {type === 'thunder' && (
-        <path d="M34 46l-10 13h7l-2 9 11-14h-7l1-8z" fill="#ffd166" stroke="#ffd166" strokeWidth="1.4" />
+        <path className="wx-bolt" d="M34 46l-10 13h7l-2 9 11-14h-7l1-8z" fill="#ffd166" stroke="#ffd166" strokeWidth="1.4" />
       )}
       {type === 'fog' && (
-        <g stroke="#cbd8ea" strokeWidth="3.4" strokeLinecap="round" opacity="0.9">
+        <g className="wx-fog" stroke="#cbd8ea" strokeWidth="3.4" strokeLinecap="round" opacity="0.9">
           <path d="M16 52h30" />
           <path d="M24 58h20" />
         </g>

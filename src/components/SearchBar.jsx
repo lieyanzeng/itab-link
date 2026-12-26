@@ -122,10 +122,13 @@ function SearchBar({ onOpenSettings }) {
           placement="bottomLeft"
         >
           <button type="button" className="engine-trigger" aria-label="切换搜索引擎">
-            <span className="engine-badge" style={{ background: engine.color }}>
+            {/* 以引擎 key 重挂载：切换时徽标与名称重播轻弹滑入动画 */}
+            <span className="engine-badge" key={`badge-${engine.key}`} style={{ background: engine.color }}>
               {engine.short}
             </span>
-            <span className="engine-name">{engine.name}</span>
+            <span className="engine-name" key={`name-${engine.key}`}>
+              {engine.name}
+            </span>
           </button>
         </Dropdown>
 

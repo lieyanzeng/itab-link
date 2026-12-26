@@ -51,7 +51,12 @@ export default function Hero({ onOpenSettings }) {
             <span>{pad(hour)}</span>
             <span className="clock-colon">:</span>
             <span>{pad(now.getMinutes())}</span>
-            {showSeconds && <span className="clock-seconds">{pad(now.getSeconds())}</span>}
+            {/* 以秒数为 key：每秒换值即重挂载，重播秒数轻跳动画（见 global.css 的 clockSecTick） */}
+            {showSeconds && (
+              <span className="clock-seconds" key={pad(now.getSeconds())}>
+                {pad(now.getSeconds())}
+              </span>
+            )}
           </div>
 
           {dateParts.length > 0 && <div className="clock-sub">{dateParts.join(' · ')}</div>}

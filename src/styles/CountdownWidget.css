@@ -47,6 +47,23 @@
   opacity: 1;
 }
 
+/* 秒数每秒换值时轻跳一下：span 以秒数为 key 重挂载，换值即重播这段动画 */
+.cd-seconds {
+  display: inline-block;
+  animation: cdTick 0.42s var(--ease-out) both;
+}
+
+@keyframes cdTick {
+  from {
+    opacity: 0.35;
+    transform: translateY(-0.12em) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .cd-unit {
   margin-right: 6px;
   font-size: 0.42em !important;

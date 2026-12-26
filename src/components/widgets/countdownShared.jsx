@@ -250,7 +250,10 @@ export function CountdownContent({ model, show, plan }) {
           {plan.seconds && (
             <>
               <em className="cd-colon-sec">:</em>
-              <span className="cd-seconds">{pad(model.seconds)}</span>
+              {/* 以秒数为 key：每秒换值即重挂载，重播 .cd-seconds 的轻跳动画（见 CountdownWidget.css 的 cdTick） */}
+              <span className="cd-seconds" key={model.seconds}>
+                {pad(model.seconds)}
+              </span>
             </>
           )}
         </div>

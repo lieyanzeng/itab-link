@@ -30,6 +30,8 @@ function calendarPlan(size) {
 export default function CalendarWidget({ delay, size }) {
   const [value, setValue] = useState(() => dayjs())
   const [viewMonth, setViewMonth] = useState(() => dayjs().startOf('month'))
+  /** 翻月方向：is-next / is-prev，驱动月历网格滑入动画；首次渲染为空不播动画 */
+  const [monthDir, setMonthDir] = useState('')
   const [detailOpen, setDetailOpen] = useState(false)
   const detailMounted = useLazyMounted(detailOpen)
   const plan = useMemo(() => calendarPlan(size), [size])
@@ -41,6 +43,7 @@ export default function CalendarWidget({ delay, size }) {
   }
 
   const shiftMonth = (delta) => {
+    setMonthDir(delta > 0 ? 'is-next' : 'is-prev')
     setViewMonth((current) => current.add(delta, 'month'))
   }
 
@@ -130,7 +133,8 @@ export default function CalendarWidget({ delay, size }) {
                 </span>
               ))}
             </div>
-            <div className="cal-month-days">
+            {/* 以月份为 key 重挂载网格：每次翻月按方向重播滑入淡入动画 */}
+            <div className={`cal-month-days${monthDir ? ` ${monthDir}` : ''}`} key={viewMonth.format('YYYY-MM')}>
               {monthDays.map((day) => {
                 const classes = ['cal-month-cell']
                 if (day.month() !== viewMonth.month()) classes.push('is-outside')

@@ -373,6 +373,22 @@ body[data-theme='light'] {
   transform: scale(0.88);
 }
 
+/* 图标首次挂载或替换（如深浅色切换 Sun ↔ Moon）时弹入，不收尾填充以免影响悬停位移 */
+.topbar-actions .icon-btn svg.lucide {
+  animation: iconSwapIn 0.36s var(--ease-spring);
+}
+
+@keyframes iconSwapIn {
+  from {
+    opacity: 0;
+    transform: scale(0.6) rotate(-24deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 /* ============ 主视觉 ============ */
 .hero {
   position: relative;
@@ -410,6 +426,18 @@ body[data-theme='light'] {
   letter-spacing: 0.06em;
   color: var(--text-3);
   transform: translateY(-0.15em);
+  animation: clockSecTick 0.34s var(--ease-out) both;
+}
+
+@keyframes clockSecTick {
+  from {
+    opacity: 0.4;
+    transform: translateY(-0.19em) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(-0.15em);
+  }
 }
 
 .clock-period {
@@ -520,6 +548,37 @@ body[data-theme='light'] {
   font-size: 13px;
   color: var(--text-2);
   white-space: nowrap;
+}
+
+/* 切换搜索引擎时徽标与名称重挂载（key=引擎），分别轻弹与左滑淡入 */
+.search-box .engine-badge {
+  animation: engineBadgeIn 0.34s var(--ease-spring) both;
+}
+
+.search-box .engine-name {
+  animation: engineNameIn 0.28s var(--ease-out) both;
+}
+
+@keyframes engineBadgeIn {
+  from {
+    opacity: 0;
+    transform: translateX(-6px) scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes engineNameIn {
+  from {
+    opacity: 0;
+    transform: translateX(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .search-input {
@@ -1042,6 +1101,55 @@ body[data-theme='light'] {
   overflow-y: auto;
   padding: 4px 22px 26px;
   scrollbar-gutter: stable;
+  /* 切换标签页时内容区重挂载（key=tab），淡入上移 */
+  animation: sdTabIn 0.34s var(--ease-out) both;
+}
+
+@keyframes sdTabIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* 组内卡片错峰浮现：第 1~6 张依次晚 35ms，切换标签时像一叠卡片依次落位 */
+.sd-content .settings-section > * {
+  animation: sdBlockIn 0.42s var(--ease-out) both;
+}
+
+.sd-content .settings-section > *:nth-child(2) {
+  animation-delay: 0.035s;
+}
+
+.sd-content .settings-section > *:nth-child(3) {
+  animation-delay: 0.07s;
+}
+
+.sd-content .settings-section > *:nth-child(4) {
+  animation-delay: 0.105s;
+}
+
+.sd-content .settings-section > *:nth-child(5) {
+  animation-delay: 0.14s;
+}
+
+.sd-content .settings-section > *:nth-child(6) {
+  animation-delay: 0.175s;
+}
+
+@keyframes sdBlockIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .sd-content::-webkit-scrollbar-thumb {

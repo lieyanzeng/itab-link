@@ -521,6 +521,37 @@
   align-items: center;
 }
 
+/* 翻月：新月份网格按方向滑入淡入（以月份为 key 重挂载时播放） */
+.cal-month-days.is-next {
+  animation: calMonthNext 0.32s var(--ease-out) both;
+}
+
+.cal-month-days.is-prev {
+  animation: calMonthPrev 0.32s var(--ease-out) both;
+}
+
+@keyframes calMonthNext {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes calMonthPrev {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .cal-month-cell {
   display: inline-flex;
   align-items: center;
