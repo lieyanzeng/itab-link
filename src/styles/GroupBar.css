@@ -9,7 +9,7 @@
   top: 0;
   right: 0;
   bottom: 0;
-  z-index: 25;
+  z-index: 65; /* 高于 topbar-actions(60)，展开时盖住右上角按钮 */
   display: flex;
   flex-direction: column;
   align-items: center;
