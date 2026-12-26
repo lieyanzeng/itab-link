@@ -1,5 +1,6 @@
 import { createGroup } from '../utils/groups'
 import { HOT_DEFAULT_SUBSCRIPTIONS } from './hotCatalog'
+import { DEFAULT_DAY_EVENTS } from './days'
 
 export const STORAGE_KEY = 'itab.newtab.config.v1'
 export const CONFIG_VERSION = 3
@@ -302,6 +303,9 @@ export function createDefaultConfig() {
       show: { payday: true, friday: true, solarTerm: true, income: true },
       incomeMode: 'daily',
       dailyIncome: 0,
+    },
+    days: {
+      events: [...DEFAULT_DAY_EVENTS],
     },
     clock: {
       show: true,

@@ -32,6 +32,7 @@ import CalendarWidget from './widgets/CalendarWidget'
 import MemoWidget from './widgets/MemoWidget'
 import WeatherWidget from './widgets/WeatherWidget'
 import CountdownWidget from './widgets/CountdownWidget'
+import DaysWidget from './widgets/DaysWidget'
 import WorldClockWidget from './widgets/WorldClockWidget'
 import CryptoToolWidget from './widgets/CryptoToolWidget'
 import QuickActionsWidget from './widgets/QuickActionsWidget'
@@ -48,6 +49,7 @@ const NODES = {
   weather: WeatherWidget,
   hot: HotListWidget,
   countdown: CountdownWidget,
+  days: DaysWidget,
   almanac: AlmanacWidget,
   dock: DockWidget,
   bookmarks: BookmarksWidget,

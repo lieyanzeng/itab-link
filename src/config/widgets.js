@@ -87,6 +87,7 @@ export const WIDGETS = [
   { key: 'weather', name: '天气预报', desc: '实时天气、最高最低温与未来六天趋势', className: 'w-weather', layout: '4x2', size: { cols: 4, height: 142 }, category: '生活', emoji: '🌤️', hue: 205 },
   { key: 'hot', name: '热搜榜', desc: '微信 / 抖音 / 微博 / 百度 / 知乎 热榜聚合', className: 'w-hot', layout: '4x2', size: { cols: 4, height: 142 }, category: '资讯', emoji: '🔥', hue: 14 },
   { key: 'countdown', name: '下班倒计时', desc: '下班倒计时、发薪日、节气与今日收入', className: 'w-countdown', layout: '4x2', size: { cols: 4, height: 142 }, category: '效率', emoji: '⏳', hue: 32 },
+  { key: 'days', name: '倒数日', desc: '纪念日、节日与目标倒计时，支持分类管理', className: 'w-days', layout: '4x2', size: { cols: 4, height: 142 }, category: '生活', emoji: '📆', hue: 210 },
   { key: 'almanac', name: '旧历', desc: '公历日期、周次与农历日期', className: 'w-almanac', layout: '2x2', size: { cols: 2, height: 142 }, category: '生活', emoji: '📅', hue: 4 },
   { key: 'dock', name: '图标 Dock', desc: '书签管理、分类文件夹、云端与固定站点', className: 'w-dock', layout: '2x2', size: { cols: 2, height: 142 }, category: '工具', emoji: '🧩', hue: 262 },
   { key: 'bookmarks', name: '网页收藏', desc: '收藏常用网站，支持自定义图标与分类管理', className: 'w-bookmarks', layout: '2x2', size: { cols: 2, height: 142 }, category: '效率', emoji: '📚', hue: 222 },
