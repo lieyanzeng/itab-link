@@ -4,6 +4,22 @@
 
 基于 React 18 + Vite 5 + antd 5 构建。
 
+![iTab 新标签页主界面](./docs/screenshots/home-dark.png)
+
+## 界面预览
+
+| 主界面（浅色） | 主界面（深色） |
+| --- | --- |
+| ![浅色主题](./docs/screenshots/home-light.png) | ![深色主题](./docs/screenshots/home-dark.png) |
+
+| 热搜榜弹窗 | 壁纸库 |
+| --- | --- |
+| ![热搜榜弹窗](./docs/screenshots/hotlist.png) | ![壁纸库](./docs/screenshots/wallpaper.png) |
+
+| 设置抽屉（外观） | 移动端响应式布局 |
+| --- | --- |
+| ![设置抽屉](./docs/screenshots/settings.png) | ![移动端布局](./docs/screenshots/mobile.png) |
+
 ## 功能特性
 
 ### 搜索直达
