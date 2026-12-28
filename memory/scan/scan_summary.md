@@ -1,150 +1,131 @@
-# 项目扫描摘要（自动生成）
+# 项目扫描摘要 — itab-newtab
 
-- 项目根目录：`D:\project\person\itab-link`
-- 项目名：`itab-newtab`
-- 扫描时间：2026-12-24 16:13:17
-- 文件总数：79（忽略依赖缓存与构建产物）
-- 识别出的项目类型：Node / Web Frontend
+- 扫描时间：2026-12-28T11:07:14+08:00
+- 项目根目录：`D:/project/person/itab-link`
+- 项目类型：Node/Web
+- Monorepo：否
+- 文件统计：共扫描 118 个文件，其中文本/源码 111 个；达到 --max-files 上限：否
+- 包管理器线索：npm
+- 锁文件：package-lock.json
 
-## 1. 语言分布
+## 1. 技术栈与依赖线索
 
-| 语言 | 文件数 | 代码行数 |
-| --- | ---: | ---: |
-| JavaScript | 48 | 10245 |
-| CSS | 21 | 10553 |
-| Markdown | 4 | 0 |
-| JSON | 4 | 0 |
-| HTML | 1 | 17 |
+**语言分布（代码语言，按行数）**
 
-## 2. 依赖清单与技术栈
+| 语言 | 文件数 | 总行数 | 估算代码行 |
+| --- | ---: | ---: | ---: |
+| JavaScript | 74 | 15,911 | 14,036 |
 
-### `package.json` · Node
-- 元信息：name=itab-newtab；version=1.0.0
-- 生产依赖（5）：@ant-design/icons@^5.5.2、antd@^5.22.5、dayjs@^1.11.13、react@^18.3.1、react-dom@^18.3.1
-- 开发依赖（2）：@vitejs/plugin-react、vite
-- 脚本入口：dev、build、build:ext、preview
+其他文本（标记/配置/文档）：CSS 30 个、Markdown 4 个、JSON 2 个、HTML 1 个
 
-## 3. 目录结构
+**框架/库信号（来自依赖清单与文件特征）**
+
+- UI 组件库：Ant Design（`package.json (antd)`）
+- 前端框架：React（`package.json (react)`）
+- 构建工具：Vite（`package.json (vite)`）
+
+**依赖清单**
+
+- `package.json` [npm] name=itab-newtab，version=1.0.0，deps=5，devDeps=2（如：antd, dayjs, lucide-react, react, react-dom）
+  - scripts: build, build:ext, dev, dev:5178, preview
+
+**工程配置**
+
+- 构建/工作区：`vite.config.js`
+- 文档：`README.md`
+- 版本/钩子：`.gitignore`
+
+## 2. 目录结构（深度 3）
 
 ```
-itab-link/
-|
-|-- memory/
-|   |-- scan/
-|   |   |-- scan_result.json
-|   |   `-- scan_summary.md
-|   |-- MEMORY.md
-|   `-- PROJECT_ARCHITECTURE.md
-|-- public/
-|   |-- icons/
-|   |-- background.js
-|   `-- manifest.json
-|-- release/
-|-- scripts/
-|   |-- build-icons.mjs
-|   `-- pack-extension.mjs
-|-- src/
-|   |-- components/
-|   |   |-- AddIconDialog.jsx
-|   |   |-- Background.jsx
-|   |   |-- BookmarkIcon.jsx
-|   |   |-- DateDetailModal.jsx
-|   |   |-- GroupBar.jsx
-|   |   |-- GroupSidebarSettings.jsx
-|   |   |-- Hero.jsx
-|   |   `-- IconColorsRow.jsx
-|   |-- config/
-|   |   |-- defaults.js
-|   |   |-- icons.js
-|   |   |-- sites.js
-|   |   `-- widgets.js
-|   |-- services/
-|   |   |-- almanac.js
-|   |   `-- weather.js
-|   |-- store/
-|   |   `-- ConfigContext.jsx
-|   |-- styles/
-|   |   |-- AddIconDialog.css
-|   |   |-- AlmanacWidget.css
-|   |   |-- BookmarkIcon.css
-|   |   |-- BookmarksWidget.css
-|   |   |-- CalendarWidget.css
-|   |   |-- CountdownWidget.css
-|   |   |-- DateDetailModal.css
-|   |   `-- DockWidget.css
-|   |-- utils/
-|   |   |-- events.js
-|   |   |-- format.js
-|   |   |-- groups.js
-|   |   |-- image.js
-|   |   |-- searchEngines.js
-|   |   |-- sync.js
-|   |   |-- theme.js
-|   |   `-- widgetSize.js
-|   |-- App.jsx
-|   `-- main.jsx
-|-- .gitignore
-|-- README.md
-|-- index.html
-|-- package-lock.json
-|-- package.json
-`-- vite.config.js
+itab-link/  (118 个文件)
+  memory/  (3)
+    MEMORY.md
+    PROJECT_ARCHITECTURE.md
+    PROJECT_ARCHITECTURE_2026-12-22.md
+  public/  (6)
+    icons/  (4)
+    background.js
+    manifest.json
+  release/  (1)
+    itab-newtab-chrome-v1.0.0.zip
+  scripts/  (2)
+    build-icons.mjs
+    pack-extension.mjs
+  src/  (100)
+    components/  (44)
+      widgets/  (17)
+    config/  (7)
+    services/  (5)
+    store/  (1)
+    styles/  (30)
+    utils/  (11)
+    App.jsx
+    main.jsx
+  .gitignore
+  index.html
+  package-lock.json
+  package.json
+  README.md
+  vite.config.js
 ```
 
-| 顶层目录 | 文件数 | 代码文件数 |
-| --- | ---: | ---: |
-| src/ | 65 | 65 |
-| memory/ | 4 | 0 |
-| scripts/ | 2 | 2 |
-| public/ | 2 | 1 |
+## 3. 入口与主流程候选（entries，按行数降序）
 
-## 4. 入口文件
+| 文件 | 行数 | 类型 | 依据 |
+| --- | ---: | --- | --- |
+| `src/components/SettingsDrawer.jsx` | 1342 | main-flow-candidate | 代码行数靠前的非测试源码文件（主流程候选） |
+| `src/components/WidgetBoard.jsx` | 1284 | main-flow-candidate | 代码行数靠前的非测试源码文件（主流程候选） |
+| `src/components/AddIconDialog.jsx` | 798 | main-flow-candidate | 代码行数靠前的非测试源码文件（主流程候选） |
+| `src/components/WallpaperLibrary.jsx` | 705 | main-flow-candidate | 代码行数靠前的非测试源码文件（主流程候选） |
+| `src/components/HotListModal.jsx` | 660 | main-flow-candidate | 代码行数靠前的非测试源码文件（主流程候选） |
+| `src/components/WeatherDetailModal.jsx` | 660 | main-flow-candidate | 代码行数靠前的非测试源码文件（主流程候选） |
+| `src/components/widgets/DaysModal.jsx` | 513 | main-flow-candidate | 代码行数靠前的非测试源码文件（主流程候选） |
+| `src/components/widgets/WeatherWidget.jsx` | 512 | main-flow-candidate | 代码行数靠前的非测试源码文件（主流程候选） |
+| `src/components/widgets/MemoWidget.jsx` | 493 | main-flow-candidate | 代码行数靠前的非测试源码文件（主流程候选） |
+| `src/components/widgets/CountdownSettingsModal.jsx` | 471 | main-flow-candidate | 代码行数靠前的非测试源码文件（主流程候选） |
+| `src/services/almanac.js` | 462 | main-flow-candidate | 代码行数靠前的非测试源码文件（主流程候选） |
+| `src/services/weather.js` | 446 | main-flow-candidate | 代码行数靠前的非测试源码文件（主流程候选） |
+| `src/App.jsx` | 156 | entry | 常见入口文件名模式 |
+| `src/main.jsx` | 15 | entry | 常见入口文件名模式 |
 
-- `index.html`（17 行）— conventional entry file name
-- `src/App.jsx`（94 行）— conventional entry file name
+> 精读时按 `lines` 从大到小选择入口与主流程文件。
 
-## 5. 工程化与基础设施
+## 4. 代码风格指纹（脚本启发式，需精读确认）
 
-| 文件 | 用途 |
-| --- | --- |
-| `vite.config.js` | 前端构建 |
-| `README.md` | 文档 |
-| `.gitignore` | 版本控制 |
+- 统计范围：缩进/换行/行宽基于 74 个源码文件；引号/分号/命名/模式基于 74 个等距抽样非测试文件
+- 缩进：**2 spaces**（空格行 100.0% / Tab 行 0.0%；宽度投票 {'2': 74, '4': 0, 'tab_files': 0}；样本：vite.config.js, public/background.js, scripts/build-icons.mjs）
+- 引号：**single**（单引号 72.2% / 双引号 27.8%；样本：vite.config.js, public/background.js, scripts/build-icons.mjs）
+- 分号：**no-semicolon**（带分号行占比 0.0%；样本：vite.config.js, public/background.js, scripts/build-icons.mjs）
+- 换行：**CRLF**（LF 0.0% / CRLF 100.0%；CRLF 样本：vite.config.js, public/background.js, scripts/build-icons.mjs）
+- 行宽：平均 37.2 / P95 90 / 最大 246；超过 100 字符行占 2.9%，超过 120 字符行占 0.6%
+- 文件名：**PascalCase**（PascalCase 44, lowercase 22, camelCase 6, kebab-case 2；样本：src/App.jsx, src/components/AboutSection.jsx, src/components/AddIconDialog.jsx, src/components/Background.jsx, src/components/BookmarkFormDialog.jsx）
+- 函数名：**camelCase**（camelCase 429, PascalCase 61, lowercase 42, CONSTANT_CASE 2；样本：scripts/build-icons.mjs: insideRoundRect, scripts/build-icons.mjs: encodePng, scripts/pack-extension.mjs: buildZip, src/components/AboutSection.jsx: showInfo, src/components/AboutSection.jsx: showCommunity）
 
-## 6. 代码风格指纹（抽样）
+## 5. 模式信号候选（pattern_signals，命中数仅为线索）
 
-- 抽样文件：48 个，代码行 9505
-- 缩进：**4 空格**（Tab 0 / 2空格 2321 / 4空格 3400）
-- 引号：**单引号**（单 6340 / 双 2359）
-- 语句分号密度：0.0（每行平均分号数）
-- 换行符：**LF**
-- 文件命名：**PascalCase**（{"PascalCase": 29, "camelCase": 16, "kebab-case": 2, "other": 1}）
-- 长行(>120字符)：57；行尾空格：0
-- 注释标记：{"// 行注释": 19}
+| 模式 | 命中数 | 样例位置（file:line） | 说明 |
+| --- | ---: | --- | --- |
+| observer-events（观察者/事件） | 22 | src/components/FolderPanel.jsx:36, src/components/GroupBar.jsx:92, src/components/HotListModal.jsx:234 | 事件注册与派发、订阅/监听机制；需确认是否存在统一事件总线或领域事件解耦 |
+| layered-naming（分层命名（Controller/Service/Model/View）） | 11 | src/components/widgets/CountdownSettingsModal.jsx:19, src/components/widgets/CountdownWidget.jsx:6, src/components/widgets/countdownShared.jsx:138 | 控制器/服务/模型分层命名线索；需核实目录与依赖方向是否真的分层 |
+| factory（工厂/创建封装） | 8 | src/components/widgets/MemoWidget.jsx:211, src/config/defaults.js:278, src/utils/folders.js:13 | 类名/函数名含 Factory 或 create*；需确认是否真正封装了对象创建决策（而非命名巧合） |
+| config-loader（配置加载） | 4 | src/components/SettingsDrawer.jsx:176, src/components/widgets/QuickActionsWidget.jsx:42, src/store/ConfigContext.jsx:191 | 配置读取封装；需确认配置来源与默认值约定 |
+| hooks-composables（Hooks/Composables） | 4 | src/store/ConfigContext.jsx:245, src/utils/lazy.js:4, src/utils/spotlight.js:11 | 以 use* 命名的可复用逻辑单元；需确认命名与目录约定 |
 
-## 7. 设计模式信号（候选，需智能体确认）
+> 注意：正则命中不等于模式存在。必须打开样例位置确认“定义完整、多处一致使用、职责真实”，误报应剔除；详见 `references/analysis-checklist.md` 的误报排除表。
 
-| 模式信号 | 命中次数 | 涉及文件 | 样例位置 |
-| --- | ---: | ---: | --- |
-| Factory | 37 | 12 | src/main.jsx:9；src/utils/sync.js:23 |
-| Async / Concurrency | 37 | 10 | src/utils/sync.js:94；src/utils/sync.js:126 |
-| Observer / Listener | 29 | 6 | src/utils/theme.js:19；src/utils/theme.js:20 |
-| Module / Facade Export | 29 | 29 | src/App.jsx:17；vite.config.js:5 |
-| Error Handling Convention | 20 | 4 | src/store/ConfigContext.jsx:155；src/store/ConfigContext.jsx:155 |
-| State Management | 2 | 1 | src/store/ConfigContext.jsx:189；src/store/ConfigContext.jsx:189 |
-| Event Bus / Pub-Sub | 2 | 2 | src/utils/events.js:7；src/components/widgets/DockWidget.jsx:60 |
-| Plugin / Extension | 2 | 1 | vite.config.js:3；vite.config.js:8 |
-| Command | 1 | 1 | src/utils/sync.js:103 |
+## 6. 显著特点与扫描提示
 
-## 8. 框架 / 技术栈信号
+- 未发现测试文件：改动缺少回归保护，应作为风险项写入记忆文档
+- 未发现 Lint/格式化配置：风格约定需从现有代码抽样归纳，文档中应注明为观察约定
+- 未发现 CI 配置
+- 未发现容器/部署配置
+- 测试线索：测试文件 0 个；测试目录：无；测试框架线索：无
+- 已跳过常见依赖/构建/缓存目录（node_modules、.git、dist、build、target、vendor 等）及 lock/压缩产物文件
+- 语言行数为按扩展名归类的物理行数；code_lines 为启发式估算（去空行与整行注释）
+- style 为启发式统计，必须结合精读确认；samples 仅为代表性证据文件
+- pattern_signals 是正则候选命中，不等于模式存在，必须打开 samples 指向的位置核实
 
-- **React**（143 次）: src/App.jsx:1；src/App.jsx:19；src/App.jsx:20
-- **State Persistence (localStorage/etc.)**（5 次）: src/utils/sync.js:207；src/utils/image.js:38；src/store/ConfigContext.jsx:141
+## 7. 机器可读结果
 
-## 9. 显著特点（自动归纳）
-
-- `monolith-single-file` 存在超大单文件（>=1500 行），可能承载完整应用逻辑 → src/styles/CountdownWidget.css(1580行)
-- `no-tests-detected` 未检测到单元测试文件与测试框架依赖，后续变更缺乏自动回归保护
-- `no-ci` 未检测到 CI/CD 配置
-- `un-enforced-style` 缺少 Lint/格式化配置，代码风格依赖人工约定（记忆文档需明确固化）
-- `polyglot` 涉及 3 种编程语言：JavaScript、CSS、HTML
+- 同目录 `scan_result.json`：完整结构化事实（全部语言统计、依赖清单、entries、style、pattern_signals 等）

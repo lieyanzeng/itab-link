@@ -1,605 +1,581 @@
 {
+  "schema_version": "1.0",
   "project": {
-    "root": "D:\\project\\person\\itab-link",
     "name": "itab-newtab",
-    "scanned_at": "2026-12-24 16:13:17",
-    "file_count": 79,
-    "elapsed_seconds": 0.95,
-    "project_types": [
-      "Node / Web Frontend"
+    "types": [
+      "Node/Web"
     ],
-    "scanner": "project_scan.py"
+    "is_monorepo": false,
+    "monorepo_evidence": [],
+    "package_managers": [
+      "npm"
+    ],
+    "lockfiles": [
+      "package-lock.json"
+    ]
   },
-  "languages": [
+  "frameworks": [
     {
-      "language": "JavaScript",
-      "files": 48,
-      "lines": 10245
+      "name": "React",
+      "category": "前端框架",
+      "evidence": "package.json (react)"
     },
     {
-      "language": "CSS",
-      "files": 21,
-      "lines": 10553
+      "name": "Ant Design",
+      "category": "UI 组件库",
+      "evidence": "package.json (antd)"
     },
     {
-      "language": "Markdown",
-      "files": 4,
-      "lines": 0
-    },
-    {
-      "language": "JSON",
-      "files": 4,
-      "lines": 0
-    },
-    {
-      "language": "HTML",
-      "files": 1,
-      "lines": 17
+      "name": "Vite",
+      "category": "构建工具",
+      "evidence": "package.json (vite)"
     }
   ],
+  "languages": {
+    "CSS": {
+      "files": 30,
+      "lines": 16565,
+      "code_lines": 13947,
+      "kind": "markup"
+    },
+    "JavaScript": {
+      "files": 74,
+      "lines": 15911,
+      "code_lines": 14036,
+      "kind": "code"
+    },
+    "Markdown": {
+      "files": 4,
+      "lines": 1579,
+      "code_lines": 1246,
+      "kind": "docs"
+    },
+    "HTML": {
+      "files": 1,
+      "lines": 96,
+      "code_lines": 96,
+      "kind": "markup"
+    },
+    "JSON": {
+      "files": 2,
+      "lines": 54,
+      "code_lines": 54,
+      "kind": "config"
+    }
+  },
   "manifests": [
     {
-      "ecosystem": "Node",
-      "file": "package.json",
+      "path": "package.json",
+      "kind": "npm",
+      "ecosystem": "npm",
       "name": "itab-newtab",
       "version": "1.0.0",
-      "description": null,
-      "type": "module",
-      "engines": {},
-      "scripts": {
-        "dev": "vite --port 5178",
-        "build": "vite build",
-        "build:ext": "node scripts/pack-extension.mjs",
-        "preview": "vite preview --port 4173"
+      "dependencies": {
+        "antd": "^5.22.5",
+        "dayjs": "^1.11.13",
+        "lucide-react": "^1.96.0",
+        "react": "^18.3.1",
+        "react-dom": "^18.3.1"
       },
-      "workspaces": null,
-      "dependencies": [
-        {
-          "name": "@ant-design/icons",
-          "spec": "^5.5.2"
-        },
-        {
-          "name": "antd",
-          "spec": "^5.22.5"
-        },
-        {
-          "name": "dayjs",
-          "spec": "^1.11.13"
-        },
-        {
-          "name": "react",
-          "spec": "^18.3.1"
-        },
-        {
-          "name": "react-dom",
-          "spec": "^18.3.1"
-        }
-      ],
-      "devDependencies": [
-        {
-          "name": "@vitejs/plugin-react",
-          "spec": "^4.3.4"
-        },
-        {
-          "name": "vite",
-          "spec": "^5.4.11"
-        }
-      ],
-      "peerDependencies": [],
-      "eslintConfig": false,
-      "prettier": false,
-      "browserslist": false,
-      "depth": 0
+      "dev_dependencies": {
+        "@vitejs/plugin-react": "^4.3.4",
+        "vite": "^5.4.11"
+      },
+      "details": {
+        "private": true,
+        "type": "module",
+        "scripts": [
+          "build",
+          "build:ext",
+          "dev",
+          "dev:5178",
+          "preview"
+        ]
+      },
+      "entry_hints": []
     }
   ],
   "structure": {
-    "tree": "itab-link/\n|\n|-- memory/\n|   |-- scan/\n|   |   |-- scan_result.json\n|   |   `-- scan_summary.md\n|   |-- MEMORY.md\n|   `-- PROJECT_ARCHITECTURE.md\n|-- public/\n|   |-- icons/\n|   |-- background.js\n|   `-- manifest.json\n|-- release/\n|-- scripts/\n|   |-- build-icons.mjs\n|   `-- pack-extension.mjs\n|-- src/\n|   |-- components/\n|   |   |-- AddIconDialog.jsx\n|   |   |-- Background.jsx\n|   |   |-- BookmarkIcon.jsx\n|   |   |-- DateDetailModal.jsx\n|   |   |-- GroupBar.jsx\n|   |   |-- GroupSidebarSettings.jsx\n|   |   |-- Hero.jsx\n|   |   `-- IconColorsRow.jsx\n|   |-- config/\n|   |   |-- defaults.js\n|   |   |-- icons.js\n|   |   |-- sites.js\n|   |   `-- widgets.js\n|   |-- services/\n|   |   |-- almanac.js\n|   |   `-- weather.js\n|   |-- store/\n|   |   `-- ConfigContext.jsx\n|   |-- styles/\n|   |   |-- AddIconDialog.css\n|   |   |-- AlmanacWidget.css\n|   |   |-- BookmarkIcon.css\n|   |   |-- BookmarksWidget.css\n|   |   |-- CalendarWidget.css\n|   |   |-- CountdownWidget.css\n|   |   |-- DateDetailModal.css\n|   |   `-- DockWidget.css\n|   |-- utils/\n|   |   |-- events.js\n|   |   |-- format.js\n|   |   |-- groups.js\n|   |   |-- image.js\n|   |   |-- searchEngines.js\n|   |   |-- sync.js\n|   |   |-- theme.js\n|   |   `-- widgetSize.js\n|   |-- App.jsx\n|   `-- main.jsx\n|-- .gitignore\n|-- README.md\n|-- index.html\n|-- package-lock.json\n|-- package.json\n`-- vite.config.js",
-    "top_dirs": [
-      {
-        "dir": "src",
-        "files": 65,
-        "code_files": 65
-      },
-      {
-        "dir": "memory",
-        "files": 4,
-        "code_files": 0
-      },
-      {
-        "dir": "scripts",
-        "files": 2,
-        "code_files": 2
-      },
-      {
-        "dir": "public",
-        "files": 2,
-        "code_files": 1
-      }
-    ],
-    "total_files": 79
+    "depth": 3,
+    "root_name": "itab-link",
+    "total_files": 118,
+    "lines": [
+      "itab-link/  (118 个文件)",
+      "  memory/  (3)",
+      "    MEMORY.md",
+      "    PROJECT_ARCHITECTURE.md",
+      "    PROJECT_ARCHITECTURE_2026-12-22.md",
+      "  public/  (6)",
+      "    icons/  (4)",
+      "    background.js",
+      "    manifest.json",
+      "  release/  (1)",
+      "    itab-newtab-chrome-v1.0.0.zip",
+      "  scripts/  (2)",
+      "    build-icons.mjs",
+      "    pack-extension.mjs",
+      "  src/  (100)",
+      "    components/  (44)",
+      "      widgets/  (17)",
+      "    config/  (7)",
+      "    services/  (5)",
+      "    store/  (1)",
+      "    styles/  (30)",
+      "    utils/  (11)",
+      "    App.jsx",
+      "    main.jsx",
+      "  .gitignore",
+      "  index.html",
+      "  package-lock.json",
+      "  package.json",
+      "  README.md",
+      "  vite.config.js"
+    ]
   },
   "entries": [
     {
-      "file": "index.html",
-      "lines": 17,
-      "reason": "conventional entry file name"
+      "path": "src/components/SettingsDrawer.jsx",
+      "lines": 1342,
+      "kind": "main-flow-candidate",
+      "reason": "代码行数靠前的非测试源码文件（主流程候选）"
     },
     {
-      "file": "src/App.jsx",
-      "lines": 94,
-      "reason": "conventional entry file name"
+      "path": "src/components/WidgetBoard.jsx",
+      "lines": 1284,
+      "kind": "main-flow-candidate",
+      "reason": "代码行数靠前的非测试源码文件（主流程候选）"
+    },
+    {
+      "path": "src/components/AddIconDialog.jsx",
+      "lines": 798,
+      "kind": "main-flow-candidate",
+      "reason": "代码行数靠前的非测试源码文件（主流程候选）"
+    },
+    {
+      "path": "src/components/WallpaperLibrary.jsx",
+      "lines": 705,
+      "kind": "main-flow-candidate",
+      "reason": "代码行数靠前的非测试源码文件（主流程候选）"
+    },
+    {
+      "path": "src/components/HotListModal.jsx",
+      "lines": 660,
+      "kind": "main-flow-candidate",
+      "reason": "代码行数靠前的非测试源码文件（主流程候选）"
+    },
+    {
+      "path": "src/components/WeatherDetailModal.jsx",
+      "lines": 660,
+      "kind": "main-flow-candidate",
+      "reason": "代码行数靠前的非测试源码文件（主流程候选）"
+    },
+    {
+      "path": "src/components/widgets/DaysModal.jsx",
+      "lines": 513,
+      "kind": "main-flow-candidate",
+      "reason": "代码行数靠前的非测试源码文件（主流程候选）"
+    },
+    {
+      "path": "src/components/widgets/WeatherWidget.jsx",
+      "lines": 512,
+      "kind": "main-flow-candidate",
+      "reason": "代码行数靠前的非测试源码文件（主流程候选）"
+    },
+    {
+      "path": "src/components/widgets/MemoWidget.jsx",
+      "lines": 493,
+      "kind": "main-flow-candidate",
+      "reason": "代码行数靠前的非测试源码文件（主流程候选）"
+    },
+    {
+      "path": "src/components/widgets/CountdownSettingsModal.jsx",
+      "lines": 471,
+      "kind": "main-flow-candidate",
+      "reason": "代码行数靠前的非测试源码文件（主流程候选）"
+    },
+    {
+      "path": "src/services/almanac.js",
+      "lines": 462,
+      "kind": "main-flow-candidate",
+      "reason": "代码行数靠前的非测试源码文件（主流程候选）"
+    },
+    {
+      "path": "src/services/weather.js",
+      "lines": 446,
+      "kind": "main-flow-candidate",
+      "reason": "代码行数靠前的非测试源码文件（主流程候选）"
+    },
+    {
+      "path": "src/App.jsx",
+      "lines": 156,
+      "kind": "entry",
+      "reason": "常见入口文件名模式"
+    },
+    {
+      "path": "src/main.jsx",
+      "lines": 15,
+      "kind": "entry",
+      "reason": "常见入口文件名模式"
     }
   ],
-  "infra": [
-    {
-      "file": "vite.config.js",
-      "purpose": "前端构建"
-    },
-    {
-      "file": "README.md",
-      "purpose": "文档"
-    },
-    {
-      "file": ".gitignore",
-      "purpose": "版本控制"
-    }
-  ],
+  "entries_truncated": false,
+  "configs": {
+    "lint_format": [],
+    "build": [
+      "vite.config.js"
+    ],
+    "test": [],
+    "ci": [],
+    "container": [],
+    "docs": [
+      "README.md"
+    ],
+    "vcs": [
+      ".gitignore"
+    ],
+    "env_example": []
+  },
   "style": {
-    "files_scanned": 48,
-    "languages_scanned": {
-      "JavaScript": 48
+    "scope": {
+      "style_files": 74,
+      "code_files_total": 74,
+      "analysis_eligible_files": 74,
+      "analysis_sample_files": 74,
+      "quote_languages": [
+        "JavaScript",
+        "PHP",
+        "Python",
+        "Ruby",
+        "Svelte",
+        "TypeScript",
+        "Vue"
+      ],
+      "semi_languages": [
+        "C",
+        "C#",
+        "C++",
+        "Dart",
+        "Groovy",
+        "Java",
+        "JavaScript",
+        "Kotlin",
+        "PHP",
+        "Scala",
+        "Svelte",
+        "TypeScript",
+        "Vue"
+      ],
+      "note": "全部为启发式统计：缩进/换行/行宽覆盖全部源码文件；引号/分号/命名/模式信号基于等距抽样且排除测试文件；samples 仅为代表性证据"
     },
-    "indentation": {
-      "dominant": "4 空格",
-      "tabs": 0,
-      "spaces_2": 2321,
-      "spaces_4": 3400,
-      "spaces_other": 2709
+    "indent": {
+      "dominant": "2 spaces",
+      "spaces_pct": 100.0,
+      "tabs_pct": 0.0,
+      "spaces_lines": 13202,
+      "tabs_lines": 0,
+      "width_votes": {
+        "2": 74,
+        "4": 0,
+        "tab_files": 0
+      },
+      "space_indent_hist": {
+        "1": 228,
+        "2": 3554,
+        "3": 7,
+        "4": 2523,
+        "5": 1,
+        "6": 1470,
+        "7": 1,
+        "8": 975,
+        "9": 1,
+        "10": 1045,
+        "11": 1,
+        "12": 883,
+        "14": 784,
+        "16": 693,
+        "18": 352,
+        "20": 267,
+        "22": 189,
+        "24": 130,
+        "26": 62,
+        "28": 29,
+        "30": 7
+      },
+      "samples": [
+        "vite.config.js",
+        "public/background.js",
+        "scripts/build-icons.mjs"
+      ]
+    },
+    "line_endings": {
+      "dominant": "CRLF",
+      "lf_pct": 0.0,
+      "crlf_pct": 100.0,
+      "crlf_files": 74,
+      "crlf_samples": [
+        "vite.config.js",
+        "public/background.js",
+        "scripts/build-icons.mjs"
+      ],
+      "lf_samples": []
+    },
+    "line_width": {
+      "lines": 14816,
+      "avg": 37.2,
+      "p95": 90,
+      "max": 246,
+      "over_100": 433,
+      "over_120": 96,
+      "over_100_pct": 2.9,
+      "over_120_pct": 0.6
     },
     "quotes": {
-      "dominant": "单引号",
-      "single": 6340,
-      "double": 2359
-    },
-    "semicolon_density": 0.0,
-    "line_endings": {
-      "CRLF": 0,
-      "LF": 48,
-      "dominant": "LF"
-    },
-    "file_naming": {
-      "PascalCase": 29,
-      "camelCase": 16,
-      "kebab-case": 2,
-      "other": 1
-    },
-    "file_naming_dominant": "PascalCase",
-    "long_lines_over_120": 57,
-    "trailing_whitespace_lines": 0,
-    "comment_markers": {
-      "// 行注释": 19
-    },
-    "total_code_lines_sampled": 9505
-  },
-  "pattern_signals": [
-    {
-      "signal": "Factory",
-      "hits": 37,
-      "file_count": 12,
-      "files": [
-        "src/components/GroupBar.jsx",
-        "src/components/SettingsDrawer.jsx",
-        "src/components/WidgetBoard.jsx",
-        "src/components/widgets/BookmarksWidget.jsx",
-        "src/components/widgets/MemoWidget.jsx",
-        "src/config/defaults.js",
-        "src/main.jsx",
-        "src/store/ConfigContext.jsx"
-      ],
+      "dominant": "single",
+      "single": 5063,
+      "double": 1951,
+      "single_pct": 72.2,
+      "double_pct": 27.8,
       "samples": [
-        {
-          "file": "src/main.jsx",
-          "line": 9,
-          "snippet": "createRoot("
-        },
-        {
-          "file": "src/utils/sync.js",
-          "line": 23,
-          "snippet": "createObjectURL("
-        },
-        {
-          "file": "src/utils/sync.js",
-          "line": 24,
-          "snippet": "createElement("
-        },
-        {
-          "file": "src/utils/sync.js",
-          "line": 97,
-          "snippet": "createElement("
-        },
-        {
-          "file": "src/utils/image.js",
-          "line": 48,
-          "snippet": "createElement("
-        },
-        {
-          "file": "src/utils/groups.js",
-          "line": 18,
-          "snippet": "createWidgetsMap("
-        }
-      ]
-    },
-    {
-      "signal": "Async / Concurrency",
-      "hits": 37,
-      "file_count": 10,
-      "files": [
-        "scripts/pack-extension.mjs",
-        "src/components/AddIconDialog.jsx",
-        "src/components/IconFormDialog.jsx",
-        "src/components/SettingsDrawer.jsx",
-        "src/components/WeatherDetailModal.jsx",
-        "src/components/widgets/CountdownWidget.jsx",
-        "src/components/widgets/QuickActionsWidget.jsx",
-        "src/components/widgets/WeatherWidget.jsx"
-      ],
-      "samples": [
-        {
-          "file": "src/utils/sync.js",
-          "line": 94,
-          "snippet": "await"
-        },
-        {
-          "file": "src/utils/sync.js",
-          "line": 126,
-          "snippet": "await"
-        },
-        {
-          "file": "src/utils/sync.js",
-          "line": 148,
-          "snippet": "await"
-        },
-        {
-          "file": "src/utils/sync.js",
-          "line": 159,
-          "snippet": "await"
-        },
-        {
-          "file": "src/utils/sync.js",
-          "line": 170,
-          "snippet": "await"
-        },
-        {
-          "file": "src/utils/sync.js",
-          "line": 177,
-          "snippet": "await"
-        }
-      ]
-    },
-    {
-      "signal": "Observer / Listener",
-      "hits": 29,
-      "file_count": 6,
-      "files": [
+        "vite.config.js",
         "public/background.js",
-        "src/components/GroupBar.jsx",
-        "src/components/WidgetBoard.jsx",
-        "src/components/widgets/BookmarksWidget.jsx",
-        "src/utils/events.js",
-        "src/utils/theme.js"
-      ],
-      "samples": [
-        {
-          "file": "src/utils/theme.js",
-          "line": 19,
-          "snippet": "addEventListener"
-        },
-        {
-          "file": "src/utils/theme.js",
-          "line": 20,
-          "snippet": "removeEventListener"
-        },
-        {
-          "file": "src/utils/events.js",
-          "line": 13,
-          "snippet": "addEventListener"
-        },
-        {
-          "file": "src/utils/events.js",
-          "line": 14,
-          "snippet": "removeEventListener"
-        },
-        {
-          "file": "public/background.js",
-          "line": 2,
-          "snippet": "addListener"
-        },
-        {
-          "file": "src/components/GroupBar.jsx",
-          "line": 87,
-          "snippet": "addEventListener"
-        }
+        "scripts/build-icons.mjs"
       ]
     },
-    {
-      "signal": "Module / Facade Export",
-      "hits": 29,
-      "file_count": 29,
-      "files": [
-        "src/App.jsx",
-        "src/components/AddIconDialog.jsx",
-        "src/components/Background.jsx",
-        "src/components/BookmarkIcon.jsx",
-        "src/components/DateDetailModal.jsx",
-        "src/components/GroupBar.jsx",
-        "src/components/GroupSidebarSettings.jsx",
-        "src/components/Hero.jsx"
-      ],
+    "semicolons": {
+      "dominant": "no-semicolon",
+      "semi": 0,
+      "no_semi": 6395,
+      "semi_pct": 0.0,
       "samples": [
-        {
-          "file": "src/App.jsx",
-          "line": 17,
-          "snippet": "export default"
-        },
-        {
-          "file": "vite.config.js",
-          "line": 5,
-          "snippet": "export default"
-        },
-        {
-          "file": "src/components/Hero.jsx",
-          "line": 16,
-          "snippet": "export default"
-        },
-        {
-          "file": "src/components/TopBar.jsx",
-          "line": 6,
-          "snippet": "export default"
-        },
-        {
-          "file": "src/components/Widget.jsx",
-          "line": 1,
-          "snippet": "export default"
-        },
-        {
-          "file": "src/components/GroupBar.jsx",
-          "line": 33,
-          "snippet": "export default"
-        }
+        "vite.config.js",
+        "public/background.js",
+        "scripts/build-icons.mjs"
       ]
     },
-    {
-      "signal": "Error Handling Convention",
-      "hits": 20,
-      "file_count": 4,
-      "files": [
-        "src/components/BookmarkIcon.jsx",
-        "src/components/SettingsDrawer.jsx",
-        "src/components/WeatherDetailModal.jsx",
-        "src/store/ConfigContext.jsx"
-      ],
+    "naming": {
+      "files": {
+        "dominant": "PascalCase",
+        "counts": {
+          "PascalCase": 44,
+          "lowercase": 22,
+          "camelCase": 6,
+          "kebab-case": 2
+        },
+        "samples": [
+          "src/App.jsx",
+          "src/components/AboutSection.jsx",
+          "src/components/AddIconDialog.jsx",
+          "src/components/Background.jsx",
+          "src/components/BookmarkFormDialog.jsx"
+        ]
+      },
+      "classes": {
+        "dominant": null,
+        "counts": {},
+        "samples": []
+      },
+      "functions": {
+        "dominant": "camelCase",
+        "counts": {
+          "camelCase": 429,
+          "PascalCase": 61,
+          "lowercase": 42,
+          "CONSTANT_CASE": 2
+        },
+        "samples": [
+          "scripts/build-icons.mjs: insideRoundRect",
+          "scripts/build-icons.mjs: encodePng",
+          "scripts/pack-extension.mjs: buildZip",
+          "src/components/AboutSection.jsx: showInfo",
+          "src/components/AboutSection.jsx: showCommunity"
+        ]
+      }
+    },
+    "style_config": {}
+  },
+  "pattern_signals": {
+    "factory": {
+      "label": "工厂/创建封装",
+      "hint": "类名/函数名含 Factory 或 create*；需确认是否真正封装了对象创建决策（而非命名巧合）",
+      "count": 8,
+      "files_hit": 3,
       "samples": [
-        {
-          "file": "src/store/ConfigContext.jsx",
-          "line": 155,
-          "snippet": "storageError"
-        },
-        {
-          "file": "src/store/ConfigContext.jsx",
-          "line": 155,
-          "snippet": "setStorageError"
-        },
-        {
-          "file": "src/store/ConfigContext.jsx",
-          "line": 160,
-          "snippet": "setStorageError"
-        },
-        {
-          "file": "src/store/ConfigContext.jsx",
-          "line": 163,
-          "snippet": "setStorageError"
-        },
-        {
-          "file": "src/store/ConfigContext.jsx",
-          "line": 185,
-          "snippet": "storageError"
-        },
-        {
-          "file": "src/store/ConfigContext.jsx",
-          "line": 186,
-          "snippet": "storageError"
-        }
+        "src/components/widgets/MemoWidget.jsx:211",
+        "src/config/defaults.js:278",
+        "src/utils/folders.js:13"
       ]
     },
-    {
-      "signal": "State Management",
-      "hits": 2,
-      "file_count": 1,
-      "files": [
-        "src/store/ConfigContext.jsx"
-      ],
+    "singleton": {
+      "label": "单例",
+      "hint": "全局唯一实例访问（getInstance / static instance / sync.Once / lazy_static 等）；需确认是否严格控制构造入口",
+      "count": 0,
+      "files_hit": 0,
+      "samples": []
+    },
+    "builder": {
+      "label": "构建器",
+      "hint": "Builder 类或分步构建接口；需确认是否承载分步组装复杂对象的职责",
+      "count": 0,
+      "files_hit": 0,
+      "samples": []
+    },
+    "observer-events": {
+      "label": "观察者/事件",
+      "hint": "事件注册与派发、订阅/监听机制；需确认是否存在统一事件总线或领域事件解耦",
+      "count": 22,
+      "files_hit": 3,
       "samples": [
-        {
-          "file": "src/store/ConfigContext.jsx",
-          "line": 189,
-          "snippet": "Provider"
-        },
-        {
-          "file": "src/store/ConfigContext.jsx",
-          "line": 189,
-          "snippet": "Provider"
-        }
+        "src/components/FolderPanel.jsx:36",
+        "src/components/GroupBar.jsx:92",
+        "src/components/HotListModal.jsx:234"
       ]
     },
-    {
-      "signal": "Event Bus / Pub-Sub",
-      "hits": 2,
-      "file_count": 2,
-      "files": [
-        "src/components/widgets/DockWidget.jsx",
-        "src/utils/events.js"
-      ],
+    "strategy": {
+      "label": "策略",
+      "hint": "以 Strategy 命名的可替换算法族；需确认是否存在多实现与运行时选择",
+      "count": 0,
+      "files_hit": 0,
+      "samples": []
+    },
+    "repository": {
+      "label": "仓储/数据访问",
+      "hint": "Repository/Repo 命名的数据访问封装；需确认是否隔离了持久化细节",
+      "count": 0,
+      "files_hit": 0,
+      "samples": []
+    },
+    "adapter": {
+      "label": "适配器",
+      "hint": "Adapter 命名的接口转换层；需确认是否在适配第三方或遗留接口",
+      "count": 0,
+      "files_hit": 0,
+      "samples": []
+    },
+    "decorator-wrapper": {
+      "label": "装饰器/包装",
+      "hint": "装饰器或高阶包装函数；需确认是否用于缓存/日志/鉴权/重试等横切能力",
+      "count": 0,
+      "files_hit": 0,
+      "samples": []
+    },
+    "middleware": {
+      "label": "中间件",
+      "hint": "请求处理链上的中间件注册；需确认注册顺序与职责边界",
+      "count": 0,
+      "files_hit": 0,
+      "samples": []
+    },
+    "dependency-injection": {
+      "label": "依赖注入",
+      "hint": "注入注解/容器注册线索；需确认依赖装配方式（注解/构造器/容器模块）",
+      "count": 0,
+      "files_hit": 0,
+      "samples": []
+    },
+    "layered-naming": {
+      "label": "分层命名（Controller/Service/Model/View）",
+      "hint": "控制器/服务/模型分层命名线索；需核实目录与依赖方向是否真的分层",
+      "count": 11,
+      "files_hit": 3,
       "samples": [
-        {
-          "file": "src/utils/events.js",
-          "line": 7,
-          "snippet": "emit("
-        },
-        {
-          "file": "src/components/widgets/DockWidget.jsx",
-          "line": 60,
-          "snippet": "emit("
-        }
+        "src/components/widgets/CountdownSettingsModal.jsx:19",
+        "src/components/widgets/CountdownWidget.jsx:6",
+        "src/components/widgets/countdownShared.jsx:138"
       ]
     },
-    {
-      "signal": "Plugin / Extension",
-      "hits": 2,
-      "file_count": 1,
-      "files": [
-        "vite.config.js"
-      ],
+    "state-management": {
+      "label": "状态管理",
+      "hint": "集中式状态管理写法；需确认是否为项目统一的状态方案",
+      "count": 0,
+      "files_hit": 0,
+      "samples": []
+    },
+    "hooks-composables": {
+      "label": "Hooks/Composables",
+      "hint": "以 use* 命名的可复用逻辑单元；需确认命名与目录约定",
+      "count": 4,
+      "files_hit": 3,
       "samples": [
-        {
-          "file": "vite.config.js",
-          "line": 3,
-          "snippet": "plugin"
-        },
-        {
-          "file": "vite.config.js",
-          "line": 8,
-          "snippet": "plugin"
-        }
+        "src/store/ConfigContext.jsx:245",
+        "src/utils/lazy.js:4",
+        "src/utils/spotlight.js:11"
       ]
     },
-    {
-      "signal": "Command",
-      "hits": 1,
-      "file_count": 1,
-      "files": [
-        "src/utils/sync.js"
-      ],
+    "routing-declarations": {
+      "label": "路由声明",
+      "hint": "路由/端点声明方式；需确认路由是集中注册还是分散声明",
+      "count": 0,
+      "files_hit": 0,
+      "samples": []
+    },
+    "barrel-reexport": {
+      "label": "统一导出/桶文件",
+      "hint": "index 类文件统一再导出；需确认模块对外出口约定",
+      "count": 0,
+      "files_hit": 0,
+      "samples": []
+    },
+    "config-loader": {
+      "label": "配置加载",
+      "hint": "配置读取封装；需确认配置来源与默认值约定",
+      "count": 4,
+      "files_hit": 3,
       "samples": [
-        {
-          "file": "src/utils/sync.js",
-          "line": 103,
-          "snippet": "execCommand"
-        }
+        "src/components/SettingsDrawer.jsx:176",
+        "src/components/widgets/QuickActionsWidget.jsx:42",
+        "src/store/ConfigContext.jsx:191"
       ]
+    },
+    "logging-wrapper": {
+      "label": "日志封装",
+      "hint": "日志工具获取/封装；需确认是否统一日志入口与格式",
+      "count": 0,
+      "files_hit": 0,
+      "samples": []
+    },
+    "error-wrapper": {
+      "label": "错误/结果封装",
+      "hint": "自定义异常或 Result 封装；需确认错误处理约定",
+      "count": 0,
+      "files_hit": 0,
+      "samples": []
     }
+  },
+  "tests": {
+    "files": 0,
+    "dirs": [],
+    "frameworks": []
+  },
+  "notable": [
+    "未发现测试文件：改动缺少回归保护，应作为风险项写入记忆文档",
+    "未发现 Lint/格式化配置：风格约定需从现有代码抽样归纳，文档中应注明为观察约定",
+    "未发现 CI 配置",
+    "未发现容器/部署配置"
   ],
-  "framework_signals": [
-    {
-      "signal": "React",
-      "hits": 143,
-      "file_count": 24,
-      "files": [
-        "src/App.jsx",
-        "src/components/AddIconDialog.jsx",
-        "src/components/BookmarkIcon.jsx",
-        "src/components/DateDetailModal.jsx",
-        "src/components/GroupBar.jsx",
-        "src/components/Hero.jsx",
-        "src/components/IconFormDialog.jsx",
-        "src/components/SearchBar.jsx"
-      ],
-      "samples": [
-        {
-          "file": "src/App.jsx",
-          "line": 1,
-          "snippet": "from 'react'"
-        },
-        {
-          "file": "src/App.jsx",
-          "line": 19,
-          "snippet": "useState("
-        },
-        {
-          "file": "src/App.jsx",
-          "line": 20,
-          "snippet": "useState("
-        },
-        {
-          "file": "src/App.jsx",
-          "line": 33,
-          "snippet": "useEffect("
-        },
-        {
-          "file": "src/App.jsx",
-          "line": 38,
-          "snippet": "useEffect("
-        }
-      ]
-    },
-    {
-      "signal": "State Persistence (localStorage/etc.)",
-      "hits": 5,
-      "file_count": 4,
-      "files": [
-        "src/components/SettingsDrawer.jsx",
-        "src/store/ConfigContext.jsx",
-        "src/utils/image.js",
-        "src/utils/sync.js"
-      ],
-      "samples": [
-        {
-          "file": "src/utils/sync.js",
-          "line": 207,
-          "snippet": "localStorage"
-        },
-        {
-          "file": "src/utils/image.js",
-          "line": 38,
-          "snippet": "localStorage"
-        },
-        {
-          "file": "src/store/ConfigContext.jsx",
-          "line": 141,
-          "snippet": "localStorage"
-        },
-        {
-          "file": "src/store/ConfigContext.jsx",
-          "line": 159,
-          "snippet": "localStorage"
-        },
-        {
-          "file": "src/components/SettingsDrawer.jsx",
-          "line": 1022,
-          "snippet": "localStorage"
-        }
-      ]
-    }
-  ],
-  "notable_features": [
-    {
-      "tag": "monolith-single-file",
-      "detail": "存在超大单文件（>=1500 行），可能承载完整应用逻辑",
-      "evidence": [
-        {
-          "file": "src/styles/CountdownWidget.css",
-          "lines": 1580
-        }
-      ]
-    },
-    {
-      "tag": "no-tests-detected",
-      "detail": "未检测到单元测试文件与测试框架依赖，后续变更缺乏自动回归保护",
-      "evidence": []
-    },
-    {
-      "tag": "no-ci",
-      "detail": "未检测到 CI/CD 配置",
-      "evidence": []
-    },
-    {
-      "tag": "un-enforced-style",
-      "detail": "缺少 Lint/格式化配置，代码风格依赖人工约定（记忆文档需明确固化）",
-      "evidence": []
-    },
-    {
-      "tag": "polyglot",
-      "detail": "涉及 3 种编程语言：JavaScript、CSS、HTML",
-      "evidence": []
-    }
-  ]
+  "meta": {
+    "tool": "project_scan.py",
+    "schema_version": "1.0",
+    "generated_at": "2026-12-28T11:07:14+08:00",
+    "project_root": "D:/project/person/itab-link",
+    "scan_out": "D:/project/person/itab-link/memory/scan",
+    "depth": 3,
+    "max_files": 60000,
+    "files_seen": 118,
+    "files_scanned": 111,
+    "code_files": 74,
+    "unknown_files": 6,
+    "skipped_lock_or_minified": 1,
+    "binary_or_unreadable": 0,
+    "content_limited": 0,
+    "truncated_by_max_files": false,
+    "manifest_parse_limited": false,
+    "analysis_eligible_files": 74,
+    "analysis_sample_files": 74,
+    "notes": [
+      "已跳过常见依赖/构建/缓存目录（node_modules、.git、dist、build、target、vendor 等）及 lock/压缩产物文件",
+      "语言行数为按扩展名归类的物理行数；code_lines 为启发式估算（去空行与整行注释）",
+      "style 为启发式统计，必须结合精读确认；samples 仅为代表性证据文件",
+      "pattern_signals 是正则候选命中，不等于模式存在，必须打开 samples 指向的位置核实"
+    ]
+  }
 }
