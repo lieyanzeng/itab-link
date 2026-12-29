@@ -1,8 +1,9 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { CONFIG_VERSION, STORAGE_KEY, createDefaultConfig, resolveGroupSidebar } from '../config/defaults'
 import { HOT_DEFAULT_SUBSCRIPTIONS } from '../config/hotCatalog'
 import { LEGACY_TO_ICON_SIZE } from '../config/widgets'
-import { normalizeSubscriptions } from '../services/hotList'
+import { HOT_CACHE_KEY, normalizeSubscriptions } from '../services/hotList'
+import { WALLPAPER_CACHE_KEY } from '../services/wallpapers'
 import { migrateLegacyGroups, normalizeGroups } from '../utils/groups'
 
 const ConfigContext = createContext(null)
@@ -188,6 +189,65 @@ function prepareConfig(raw) {
   return applyRememberGroup(merged)
 }
 
+/** 配置写盘防抖：连续输入（备忘录 / 待办 / 设置项）时避免每个按键都整份序列化写入 */
+const WRITE_DELAY = 180
+
+/** 可再生的远程数据缓存：配额不足时优先清理它们，把空间让给用户配置 */
+const OPTIONAL_CACHE_KEYS = [WALLPAPER_CACHE_KEY, HOT_CACHE_KEY]
+
+const QUOTA_ERROR_MESSAGE = '本地存储空间不足，配置未能保存：请更换更小的壁纸图片或清理浏览器数据后重试（当前修改仅本次会话有效）'
+
+function isQuotaExceeded(error) {
+  if (!error) return false
+  return error.name === 'QuotaExceededError'
+    || error.name === 'NS_ERROR_DOM_QUOTA_REACHED'
+    || error.code === 22
+    || error.code === 1014
+}
+
+function clearOptionalCaches() {
+  let cleared = false
+  OPTIONAL_CACHE_KEYS.forEach((key) => {
+    try {
+      if (localStorage.getItem(key) !== null) {
+        localStorage.removeItem(key)
+        cleared = true
+      }
+    } catch {
+      /* 单个缓存清理失败不影响后续重试 */
+    }
+  })
+  return cleared
+}
+
+/** 把配置写入 localStorage，返回错误文案（空字符串表示成功） */
+function persistConfig(config) {
+  let raw
+  try {
+    raw = JSON.stringify(config)
+  } catch (error) {
+    console.warn('[iTab] 配置序列化失败', error)
+    return '配置保存失败：数据格式异常'
+  }
+  try {
+    localStorage.setItem(STORAGE_KEY, raw)
+    return ''
+  } catch (error) {
+    console.warn('[iTab] 配置写入本地存储失败', error)
+    if (isQuotaExceeded(error) && clearOptionalCaches()) {
+      try {
+        localStorage.setItem(STORAGE_KEY, raw)
+        return ''
+      } catch (retryError) {
+        console.warn('[iTab] 清理缓存后配置仍写入失败', retryError)
+        return QUOTA_ERROR_MESSAGE
+      }
+    }
+    if (isQuotaExceeded(error)) return QUOTA_ERROR_MESSAGE
+    return '浏览器本地存储不可用，配置无法保存：请检查隐私模式或站点存储权限'
+  }
+}
+
 function loadConfig() {
   const fallback = createDefaultConfig()
   try {
@@ -206,16 +266,43 @@ function loadConfig() {
 export function ConfigProvider({ children }) {
   const [config, setConfig] = useState(loadConfig)
   const [storageError, setStorageError] = useState('')
+  const pendingConfigRef = useRef(config)
+  const persistTimerRef = useRef(0)
+  const dirtyRef = useRef(false)
 
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(config))
-      setStorageError('')
-    } catch (error) {
-      console.warn('[iTab] 配置写入本地存储失败', error)
-      setStorageError('本地存储空间不足，壁纸图片可能过大')
-    }
+    pendingConfigRef.current = config
+    dirtyRef.current = true
+    window.clearTimeout(persistTimerRef.current)
+    persistTimerRef.current = window.setTimeout(() => {
+      persistTimerRef.current = 0
+      if (!dirtyRef.current) return
+      dirtyRef.current = false
+      setStorageError(persistConfig(pendingConfigRef.current))
+    }, WRITE_DELAY)
+    return () => window.clearTimeout(persistTimerRef.current)
   }, [config])
+
+  // 页面关闭 / 切到后台时立即落盘，避免防抖窗口内的最后一次修改丢失
+  useEffect(() => {
+    const flush = () => {
+      if (!dirtyRef.current) return
+      dirtyRef.current = false
+      window.clearTimeout(persistTimerRef.current)
+      persistTimerRef.current = 0
+      persistConfig(pendingConfigRef.current)
+    }
+    const handleVisibility = () => {
+      if (document.visibilityState === 'hidden') flush()
+    }
+    window.addEventListener('pagehide', flush)
+    document.addEventListener('visibilitychange', handleVisibility)
+    return () => {
+      window.removeEventListener('pagehide', flush)
+      document.removeEventListener('visibilitychange', handleVisibility)
+      flush()
+    }
+  }, [])
 
   const update = useCallback((patch) => {
     setConfig((current) => {

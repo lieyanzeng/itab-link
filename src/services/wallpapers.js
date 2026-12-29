@@ -5,7 +5,7 @@
  * 统一做 localStorage 缓存（6 小时）与过期缓存降级，接口不可用时不阻塞壁纸库其它分类。
  */
 
-const CACHE_KEY = 'itab.wallpaper.cache.v1'
+export const WALLPAPER_CACHE_KEY = 'itab.wallpaper.cache.v1'
 const TTL = 6 * 60 * 60 * 1000
 const BING_COUNT = 12
 const BING_API = 'https://bing.biturl.top/'
@@ -22,7 +22,7 @@ export function formatBingDate(date = new Date()) {
 
 function readCache() {
   try {
-    const raw = JSON.parse(localStorage.getItem(CACHE_KEY) || '{}')
+    const raw = JSON.parse(localStorage.getItem(WALLPAPER_CACHE_KEY) || '{}')
     return raw && typeof raw === 'object' ? raw : {}
   } catch {
     return {}
@@ -31,7 +31,7 @@ function readCache() {
 
 function writeCache(patch) {
   try {
-    localStorage.setItem(CACHE_KEY, JSON.stringify({ ...readCache(), ...patch }))
+    localStorage.setItem(WALLPAPER_CACHE_KEY, JSON.stringify({ ...readCache(), ...patch }))
   } catch {
     /* 缓存写入失败不影响主流程 */
   }

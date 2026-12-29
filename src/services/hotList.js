@@ -13,7 +13,7 @@ import {
  * 带内存 + localStorage 缓存（榜单 5 分钟、目录 12 小时）；接口失败时依次回退到过期缓存、内置离线示例数据。
  */
 
-const CACHE_KEY = 'itab.hot.cache.v1'
+export const HOT_CACHE_KEY = 'itab.hot.cache.v1'
 const LIST_TTL = 5 * 60 * 1000
 const CATALOG_TTL = 12 * 60 * 60 * 1000
 const MAX_CACHED_LISTS = 30
@@ -33,7 +33,7 @@ function readStore() {
   if (memory) return memory
   memory = { catalog: null, lists: {} }
   try {
-    const raw = window.localStorage.getItem(CACHE_KEY)
+    const raw = window.localStorage.getItem(HOT_CACHE_KEY)
     if (!raw) return memory
     const parsed = JSON.parse(raw)
     if (parsed && typeof parsed === 'object') {
@@ -55,7 +55,7 @@ function writeStore() {
       entries.sort((a, b) => (b[1]?.at || 0) - (a[1]?.at || 0))
       store.lists = Object.fromEntries(entries.slice(0, MAX_CACHED_LISTS))
     }
-    window.localStorage.setItem(CACHE_KEY, JSON.stringify(store))
+    window.localStorage.setItem(HOT_CACHE_KEY, JSON.stringify(store))
   } catch (error) {
     /* 本地存储满或被禁用时忽略 */
   }

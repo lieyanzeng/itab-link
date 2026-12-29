@@ -196,7 +196,6 @@ export default function DueDatePicker({
   }
 
   const handleReminderTimeChange = (date) => {
-    console.log('[tdp] remind change', date ? date.format('HH:mm') : null, 'enabled=', reminderEnabled)
     onReminderChange?.({
       enabled: reminderEnabled,
       time: date ? date.format('HH:mm') : reminderTime,

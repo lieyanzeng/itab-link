@@ -71,7 +71,13 @@ export default function IconFormDialog({
       return
     }
     try {
-      const dataUrl = await readImageAsDataUrl(file, { maxWidth: 128, quality: 0.92 })
+      const dataUrl = await readImageAsDataUrl(file, {
+        maxWidth: 128,
+        maxHeight: 128,
+        quality: 0.92,
+        maxBytes: 60 * 1024,
+        allowAlpha: true,
+      })
       setIcon({ type: 'image', value: dataUrl, color: '' })
       message.success('图标已上传')
     } catch (error) {

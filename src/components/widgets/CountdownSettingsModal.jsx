@@ -373,7 +373,12 @@ export default function CountdownSettingsModal({ open, onClose }) {
       return
     }
     try {
-      const dataUrl = await readImageAsDataUrl(file, { maxWidth: 1280, quality: 0.86 })
+      const dataUrl = await readImageAsDataUrl(file, {
+        maxWidth: 1280,
+        maxHeight: 800,
+        quality: 0.86,
+        maxBytes: 350 * 1024,
+      })
       applyBackground({ type: 'image', image: dataUrl, preset: '' })
       setImageDraft(dataUrl)
       message.success('背景图片已更新')

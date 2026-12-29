@@ -201,14 +201,27 @@ export async function probeWebdav(account) {
   }
 }
 
-export function storageUsage() {
-  let bytes = 0
-  try {
-    bytes = new Blob([localStorage.getItem('itab.newtab.config.v1') || '']).size
-  } catch (error) {
-    bytes = 0
-  }
+/** localStorage 常见单源配额（约 5MB），用于展示占用比例 */
+const STORAGE_LIMIT_BYTES = 5 * 1024 * 1024
+
+function formatBytes(bytes) {
   if (bytes < 1024) return `${bytes} B`
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
   return `${(bytes / 1024 / 1024).toFixed(2)} MB`
+}
+
+/** 估算本应用在 localStorage 中的总占用（配置 + 壁纸/热搜缓存），按 UTF-16 字符宽度保守计算 */
+export function storageUsage() {
+  let totalChars = 0
+  try {
+    for (let i = 0; i < localStorage.length; i += 1) {
+      const key = localStorage.key(i)
+      if (!key || !key.startsWith('itab.')) continue
+      totalChars += (localStorage.getItem(key) || '').length
+    }
+  } catch {
+    totalChars = 0
+  }
+  const bytes = totalChars * 2
+  return `${formatBytes(bytes)} / 约 ${formatBytes(STORAGE_LIMIT_BYTES)}`
 }
