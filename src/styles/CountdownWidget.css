@@ -47,21 +47,9 @@
   opacity: 1;
 }
 
-/* 秒数每秒换值时轻跳一下：span 以秒数为 key 重挂载，换值即重播这段动画 */
+/* 秒数只原地换字，不做位移 / 缩放动画，避免每秒「往下滑」的跳动感 */
 .cd-seconds {
   display: inline-block;
-  animation: cdTick 0.42s var(--ease-out) both;
-}
-
-@keyframes cdTick {
-  from {
-    opacity: 0.35;
-    transform: translateY(-0.12em) scale(0.94);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
 }
 
 .cd-unit {

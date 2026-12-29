@@ -442,7 +442,7 @@ body[data-theme='dark'] .dp-card {
   margin: 2px;
   padding: 2px 2px 0;
   border: 1.5px solid transparent;
-  border-radius: 12px;
+  border-radius: 14px;
   background: transparent;
   color: var(--dp-text);
   font-family: inherit;
@@ -456,7 +456,7 @@ body[data-theme='dark'] .dp-card {
 
 .dp-cell-num {
   color: var(--dp-text);
-  font-size: 19px;
+  font-size: 20px;
   font-weight: 600;
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
@@ -585,7 +585,7 @@ body[data-theme='dark'] .dp-card {
 .dp-detail-day {
   flex: none;
   color: var(--dp-text);
-  font-size: 40px;
+  font-size: 42px;
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.02em;
@@ -921,9 +921,10 @@ body[data-theme='dark'] .dp-card {
 
 .dp-field-label {
   flex: none;
-  width: 62px;
+  width: 68px;
   color: var(--dp-text-2);
   font-size: 12.5px;
+  white-space: nowrap;
 }
 
 .dp-date {
