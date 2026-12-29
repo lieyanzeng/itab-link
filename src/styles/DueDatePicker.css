@@ -654,7 +654,26 @@ body[data-theme='dark'] .tdp-popup {
   border-radius: 10px;
 }
 
-/* ---- 移动端：面板不超出视口 ---- */
+/* ---- 移动端：日期弹层改为视口居中浮层，避免靠近屏幕底部时被裁切 ---- */
+@media (max-width: 640px) {
+  .tdp-popup {
+    position: fixed !important;
+    top: 50% !important;
+    left: 50% !important;
+    right: auto !important;
+    bottom: auto !important;
+    transform: translate(-50%, -50%) !important;
+    animation: none !important;
+  }
+
+  .tdp-popup .ant-picker-panel-container {
+    max-height: calc(100vh - 24px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+/* ---- 小屏：面板收窄，避免超出视口 ---- */
 @media (max-width: 380px) {
   .tdp-popup .ant-picker-panel-container {
     width: 280px;
