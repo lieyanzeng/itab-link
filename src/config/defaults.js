@@ -297,12 +297,18 @@ export function createDefaultConfig() {
     work: { startTime: '09:00', offTime: '18:00', monthlySalary: 0, payday: 10 },
     countdown: {
       workdays: [1, 2, 3, 4, 5],
-      background: { type: 'color', color: '' },
+      background: { type: 'color', color: '', image: '', preset: '' },
       textColor: '',
       font: 'system',
       show: { payday: true, friday: true, solarTerm: true, income: true },
       incomeMode: 'daily',
       dailyIncome: 0,
+      /** 午休时段：开启后从今日进度与今日收入里扣除 */
+      lunch: { enabled: false, start: '12:00', end: '13:00' },
+      /** 外观 → 形象：元气猫 / 加油鸟 */
+      mascot: 'cat',
+      /** 外观 → 蒙版：图片背景的暗色遮罩百分比 0–100 */
+      mask: 0,
     },
     days: {
       events: [...DEFAULT_DAY_EVENTS],
