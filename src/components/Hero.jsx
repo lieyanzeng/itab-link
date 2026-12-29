@@ -13,6 +13,32 @@ function useNow() {
   return now
 }
 
+/**
+ * 时间数字滚动：值变化时旧值向上滑出、新值从下方滑入（odometer 效果）。
+ * 首帧静态渲染不播动画；外层不裁切以保留 flex 基线对齐，裁切交给内层 view。
+ */
+function RollValue({ value, className = '' }) {
+  const [roll, setRoll] = useState({ current: value, previous: null, tick: 0 })
+  if (roll.current !== value) {
+    setRoll({ current: value, previous: roll.current, tick: roll.tick + 1 })
+  }
+  const rolling = roll.previous !== null
+  return (
+    <span className={`clock-roll ${className}`.trim()}>
+      <span className="clock-roll-view">
+        {rolling && (
+          <span key={`out-${roll.tick}`} className="clock-roll-out" aria-hidden="true">
+            {roll.previous}
+          </span>
+        )}
+        <span key={`in-${roll.tick}`} className={rolling ? 'clock-roll-in' : undefined}>
+          {roll.current}
+        </span>
+      </span>
+    </span>
+  )
+}
+
 export default function Hero({ onOpenSettings }) {
   const now = useNow()
   const { config, update } = useConfig()
@@ -47,16 +73,11 @@ export default function Hero({ onOpenSettings }) {
       {show && (
         <>
           <div className="clock" aria-label="当前时间" onDoubleClick={() => update({ minimal: !config.minimal })}>
-            {!hour24 && <span className="clock-period">{now.getHours() < 12 ? '上午' : '下午'}</span>}
-            <span>{pad(hour)}</span>
+            {!hour24 && <RollValue value={now.getHours() < 12 ? '上午' : '下午'} className="clock-period" />}
+            <RollValue value={pad(hour)} />
             <span className="clock-colon">:</span>
-            <span>{pad(now.getMinutes())}</span>
-            {/* 以秒数为 key：每秒换值即重挂载，重播秒数轻跳动画（见 global.css 的 clockSecTick） */}
-            {showSeconds && (
-              <span className="clock-seconds" key={pad(now.getSeconds())}>
-                {pad(now.getSeconds())}
-              </span>
-            )}
+            <RollValue value={pad(now.getMinutes())} />
+            {showSeconds && <RollValue value={pad(now.getSeconds())} className="clock-seconds" />}
           </div>
 
           {dateParts.length > 0 && <div className="clock-sub">{dateParts.join(' · ')}</div>}

@@ -566,6 +566,19 @@ body[data-theme='dark'] .dp-card {
   background: var(--dp-blue);
 }
 
+/* 放大窗口：详情卡略加宽、日期字号放大，避免宽网格显得空 */
+.dp.is-wide .dp-detail {
+  flex-basis: 340px;
+}
+
+.dp.is-wide .dp-cell-num {
+  font-size: 22px;
+}
+
+.dp.is-wide .dp-cell-sub {
+  font-size: 11px;
+}
+
 /* ---- 右侧当日详情 ---- */
 .dp-detail {
   display: flex;

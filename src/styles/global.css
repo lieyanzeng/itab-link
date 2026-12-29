@@ -420,6 +420,55 @@ body[data-theme='light'] {
   font-weight: 200;
 }
 
+/* 数字滚动：外层保留自然基线，内层 view 用上下 padding + 负 margin 留出字形余量并裁切 */
+.clock-roll {
+  display: inline-block;
+}
+
+.clock-roll-view {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  padding: 0.1em 0;
+  margin: -0.1em 0;
+}
+
+.clock-roll-in,
+.clock-roll-out {
+  display: block;
+  white-space: nowrap;
+}
+
+.clock-roll-in {
+  animation: clockRollIn 0.46s var(--ease-out) both;
+}
+
+.clock-roll-out {
+  position: absolute;
+  top: 0.1em;
+  left: 0;
+  right: 0;
+  animation: clockRollOut 0.46s var(--ease-out) both;
+}
+
+@keyframes clockRollIn {
+  from {
+    transform: translateY(125%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes clockRollOut {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-125%);
+  }
+}
+
 .clock-seconds {
   margin-left: 10px;
   font-size: 0.24em;
@@ -427,18 +476,6 @@ body[data-theme='light'] {
   letter-spacing: 0.06em;
   color: var(--text-3);
   transform: translateY(-0.15em);
-  animation: clockSecTick 0.34s var(--ease-out) both;
-}
-
-@keyframes clockSecTick {
-  from {
-    opacity: 0.4;
-    transform: translateY(-0.19em) scale(0.94);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(-0.15em);
-  }
 }
 
 .clock-period {

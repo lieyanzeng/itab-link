@@ -23,6 +23,7 @@ import BookmarksWidget from './widgets/BookmarksWidget'
 import HotListWidget from './widgets/HotListWidget'
 import CalendarWidget from './widgets/CalendarWidget'
 import MemoWidget from './widgets/MemoWidget'
+import TodoWidget from './widgets/TodoWidget'
 import WeatherWidget from './widgets/WeatherWidget'
 import CountdownWidget from './widgets/CountdownWidget'
 import DaysWidget from './widgets/DaysWidget'
@@ -48,6 +49,7 @@ const NODES = {
   bookmarks: BookmarksWidget,
   calendar: CalendarWidget,
   memo: MemoWidget,
+  todo: TodoWidget,
   quick: QuickActionsWidget,
   world: WorldClockWidget,
   crypto: CryptoToolWidget,

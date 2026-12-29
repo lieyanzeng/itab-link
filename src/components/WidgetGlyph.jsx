@@ -10,6 +10,7 @@ import {
   LockKeyhole,
   MoonStar,
   NotebookPen,
+  SquareCheckBig,
   Zap,
 } from 'lucide-react'
 
@@ -24,6 +25,7 @@ const WIDGET_GLYPHS = {
   bookmarks: Bookmark,
   calendar: CalendarDays,
   memo: NotebookPen,
+  todo: SquareCheckBig,
   quick: Zap,
   world: Earth,
   crypto: LockKeyhole,

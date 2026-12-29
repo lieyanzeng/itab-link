@@ -800,11 +800,11 @@ export default function DateDetailModal({ open, value, onClose }) {
       footer={null}
       closable={false}
       centered
-      width={wide ? 1280 : 1000}
+      width={wide ? 1160 : 1000}
       rootClassName="date-detail-modal"
       styles={{ body: { padding: 0 } }}
     >
-      <div className="dp">
+      <div className={`dp${wide ? ' is-wide' : ''}`}>
         <header className="dp-head">
           <div className="dp-head-title">
             <span className="dp-logo">

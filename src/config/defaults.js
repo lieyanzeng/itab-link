@@ -1,6 +1,7 @@
 import { createGroup } from '../utils/groups'
 import { HOT_DEFAULT_SUBSCRIPTIONS } from './hotCatalog'
 import { DEFAULT_DAY_EVENTS } from './days'
+import { TODO_DEFAULT_LISTS } from './todos'
 
 export const STORAGE_KEY = 'itab.newtab.config.v1'
 export const CONFIG_VERSION = 3
@@ -312,6 +313,13 @@ export function createDefaultConfig() {
     },
     days: {
       events: [...DEFAULT_DAY_EVENTS],
+    },
+    /** 待办事项：条目、清单与列表偏好（排序 / 视图），默认空列表并保留一个「待办事项」清单 */
+    todos: {
+      items: [],
+      lists: TODO_DEFAULT_LISTS.map((item) => ({ ...item })),
+      sort: 'smart',
+      view: 'list',
     },
     /** 日历弹窗偏好：显示待办（联动倒数日事件）/ 节假日角标 / 农历小字 */
     calendar: { showTodo: false, showHoliday: true, showLunar: true },
