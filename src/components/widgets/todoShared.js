@@ -2,6 +2,9 @@ import dayjs from 'dayjs'
 import {
   TODO_DEFAULT_LIST_ID,
   TODO_DEFAULT_LIST_NAME,
+  TODO_DEFAULT_REMINDER_TIME,
+  TODO_REPEATS,
+  TODO_REPEAT_KEYS,
   TODO_SORT_KEYS,
 } from '../../config/todos'
 import { WEEK_SHORT } from '../../utils/format'
@@ -64,6 +67,9 @@ export function readTodoState(config) {
       if (seenItems.has(id)) id = `${id}-${index}`
       seenItems.add(id)
       const createdAt = normalizeStamp(entry.createdAt) || now
+      const dueDate = normalizeDate(entry.dueDate)
+      const repeat = TODO_REPEAT_KEYS.has(entry.repeat) ? entry.repeat : 'none'
+      const remindTime = normalizeTime(entry.remindTime) || TODO_DEFAULT_REMINDER_TIME
       items.push({
         id,
         title,
@@ -71,8 +77,12 @@ export function readTodoState(config) {
         completed: Boolean(entry.completed),
         completedAt: normalizeStamp(entry.completedAt),
         important: Boolean(entry.important),
-        dueDate: normalizeDate(entry.dueDate),
+        dueDate,
         dueTime: normalizeTime(entry.dueTime),
+        repeat: dueDate ? repeat : 'none',
+        remind: Boolean(entry.remind) && Boolean(dueDate),
+        remindTime,
+        remindedKey: typeof entry.remindedKey === 'string' ? entry.remindedKey : '',
         listId: seenLists.has(entry.listId) ? entry.listId : TODO_DEFAULT_LIST_ID,
         createdAt,
         updatedAt: normalizeStamp(entry.updatedAt) || createdAt,
@@ -223,4 +233,112 @@ export function resolveAddTarget(view, defaultListId, today, searching = false) 
     return { listId: defaultListId, dueDate: '', important: false, switchTo: `list:${defaultListId}` }
   }
   return { listId: defaultListId, dueDate: '', important: false, switchTo: '' }
+}
+
+/** 重复方式中文文案 */
+export function repeatLabel(value) {
+  return TODO_REPEATS.find((item) => item.value === value)?.label || '不重复'
+}
+
+/** 按年 / 月偏移并钳制到月末（处理 1 月 31 日 + 1 月、2 月 29 日 + 1 年等边界） */
+function clampMonthDate(anchor, totalMonths) {
+  const year = Math.floor(totalMonths / 12)
+  const month = ((totalMonths % 12) + 12) % 12
+  const lastDay = new Date(year, month + 1, 0).getDate()
+  return dayjs(new Date(year, month, Math.min(anchor.date(), lastDay)))
+}
+
+/**
+ * 计算重复待办下一次到期日（YYYY-MM-DD）：
+ * 从当前到期日向后推进一个周期，并跳过已经过去（含今天）的日期；
+ * 每天 / 周一至周五 / 每周 / 每月 / 每年，none 或非法日期返回空串。
+ */
+export function nextRepeatDate(dueDate, repeat, today) {
+  if (!repeat || repeat === 'none') return ''
+  const anchor = dayjs(dueDate).isValid() ? dayjs(dueDate).startOf('day') : dayjs(today).startOf('day')
+  const todayDate = dayjs(today).startOf('day')
+  const isPastOrToday = (cursor) => !cursor.isAfter(todayDate, 'day')
+
+  if (repeat === 'daily') {
+    let cursor = anchor.add(1, 'day')
+    while (isPastOrToday(cursor)) cursor = cursor.add(1, 'day')
+    return cursor.format('YYYY-MM-DD')
+  }
+  if (repeat === 'weekdays') {
+    let cursor = anchor.add(1, 'day')
+    while (isPastOrToday(cursor) || cursor.day() === 0 || cursor.day() === 6) cursor = cursor.add(1, 'day')
+    return cursor.format('YYYY-MM-DD')
+  }
+  if (repeat === 'weekly') {
+    let cursor = anchor.add(7, 'day')
+    while (isPastOrToday(cursor)) cursor = cursor.add(7, 'day')
+    return cursor.format('YYYY-MM-DD')
+  }
+  if (repeat === 'monthly' || repeat === 'yearly') {
+    const step = repeat === 'monthly' ? 1 : 12
+    const baseMonths = anchor.year() * 12 + anchor.month()
+    let count = 1
+    let cursor = clampMonthDate(anchor, baseMonths + step * count)
+    while (isPastOrToday(cursor)) {
+      count += 1
+      cursor = clampMonthDate(anchor, baseMonths + step * count)
+    }
+    return cursor.format('YYYY-MM-DD')
+  }
+  return ''
+}
+
+/** 生成待办 id */
+export function makeTodoId() {
+  return `todo-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`
+}
+
+/**
+ * 完成一组待办（批量 / 单条共用）：
+ * 普通待办直接标记完成；设置了重复的待办在标记完成的同时，按重复规则生成下一条未完成待办。
+ */
+export function completeTodos(rawItems, ids, today, stamp, createId = makeTodoId) {
+  const idSet = ids instanceof Set ? ids : new Set(ids)
+  const result = []
+  rawItems.forEach((item) => {
+    if (!idSet.has(item.id)) {
+      result.push(item)
+      return
+    }
+    if (item.completed) {
+      result.push(item)
+      return
+    }
+    result.push({ ...item, completed: true, completedAt: stamp, updatedAt: stamp })
+    const repeat = item.repeat || 'none'
+    if (repeat !== 'none' && !item.deletedAt) {
+      const nextDate = nextRepeatDate(item.dueDate, repeat, today)
+      if (nextDate) {
+        result.push({
+          ...item,
+          id: createId(),
+          completed: false,
+          completedAt: '',
+          dueDate: nextDate,
+          createdAt: stamp,
+          updatedAt: stamp,
+          deletedAt: '',
+          remindedKey: '',
+        })
+      }
+    }
+  })
+  return result
+}
+
+/** 请求浏览器通知权限（仅在首次开启到期提醒时调用；不支持或被拒时静默回退到应用内提醒） */
+export function requestNotificationPermission() {
+  if (typeof window === 'undefined' || !('Notification' in window)) return
+  if (Notification.permission !== 'default') return
+  try {
+    const result = Notification.requestPermission()
+    if (result && typeof result.catch === 'function') result.catch(() => {})
+  } catch (error) {
+    // 部分环境（如无头浏览器 / 非安全上下文）不支持权限请求，忽略即可
+  }
 }

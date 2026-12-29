@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { App, Modal } from 'antd'
 import {
   ArrowUpDown,
+  Bell,
   CalendarDays,
   CalendarRange,
   Check,
@@ -18,6 +19,7 @@ import {
   Minimize2,
   MoreHorizontal,
   Plus,
+  Repeat,
   RotateCcw,
   Search,
   Settings,
@@ -29,9 +31,13 @@ import { useConfig } from '../../store/ConfigContext'
 import { TODO_DEFAULT_LIST_ID, TODO_SORTS } from '../../config/todos'
 import DueDatePicker from '../DueDatePicker'
 import {
+  completeTodos,
   dueMeta,
   filterTodos,
+  makeTodoId,
   readTodoState,
+  repeatLabel,
+  requestNotificationPermission,
   resolveAddTarget,
   searchTodos,
   sortTodos,
@@ -152,10 +158,12 @@ function TodoRow({
 
       <button type="button" className="td-item-main" onClick={pick}>
         <span className="td-item-title">{todo.title}</span>
-        {(due || todo.important || todo.note || (showList && list)) && (
+        {(due || todo.important || todo.note || (showList && list) || todo.repeat !== 'none' || todo.remind) && (
           <span className="td-item-meta">
             {due && <span className={`td-meta-due is-${due.tone}`}><CalendarDays />{due.text}</span>}
             {showList && list && <span className="td-meta-list"><FolderOpen />{list.name}</span>}
+            {todo.repeat !== 'none' && <span className="td-meta-repeat"><Repeat />{repeatLabel(todo.repeat)}</span>}
+            {todo.remind && <span className="td-meta-remind"><Bell />{todo.remindTime || '09:00'} 提醒</span>}
             {todo.note && <span className="td-meta-note"><SquarePen />{todo.note}</span>}
             {todo.important && <span className="td-meta-flag"><Flag />重要</span>}
           </span>
@@ -273,10 +281,12 @@ function TodoCard({
         </button>
       </div>
 
-      {(due || (showList && list) || !editing) && (
+      {(due || (showList && list) || todo.repeat !== 'none' || todo.remind || !editing) && (
         <div className="td-card-foot">
           {due && <span className={`td-meta-due is-${due.tone}`}><CalendarDays />{due.text}</span>}
           {showList && list && <span className="td-meta-list"><FolderOpen />{list.name}</span>}
+          {todo.repeat !== 'none' && <span className="td-meta-repeat"><Repeat />{repeatLabel(todo.repeat)}</span>}
+          {todo.remind && <span className="td-meta-remind"><Bell />{todo.remindTime || '09:00'}</span>}
           {!editing && (
             <div className="td-card-actions">
               {trashed ? (
@@ -350,6 +360,8 @@ function TodoDetail({ todo, lists, onClose, onSave, onDelete, onRestore, onPurge
   const [note, setNote] = useState(todo.note)
   const [dueDate, setDueDate] = useState(todo.dueDate)
   const [dueTime, setDueTime] = useState(todo.dueTime || '')
+  const [repeat, setRepeat] = useState(todo.repeat || 'none')
+  const [reminder, setReminder] = useState({ enabled: Boolean(todo.remind), time: todo.remindTime || '09:00' })
   const [important, setImportant] = useState(todo.important)
   const [listId, setListId] = useState(todo.listId)
 
@@ -358,13 +370,19 @@ function TodoDetail({ todo, lists, onClose, onSave, onDelete, onRestore, onPurge
     setNote(todo.note)
     setDueDate(todo.dueDate)
     setDueTime(todo.dueTime || '')
+    setRepeat(todo.repeat || 'none')
+    setReminder({ enabled: Boolean(todo.remind), time: todo.remindTime || '09:00' })
     setImportant(todo.important)
     setListId(todo.listId)
-  }, [todo.id, todo.updatedAt, todo.title, todo.note, todo.dueDate, todo.dueTime, todo.important, todo.listId])
+  }, [todo.id, todo.updatedAt, todo.title, todo.note, todo.dueDate, todo.dueTime, todo.repeat, todo.remind, todo.remindTime, todo.important, todo.listId])
+
+  const changeReminder = (next) => {
+    setReminder(next)
+  }
 
   const submit = (event) => {
     event.preventDefault()
-    onSave({ title, note, dueDate, dueTime, important, listId })
+    onSave({ title, note, dueDate, dueTime, repeat, reminder, important, listId })
   }
 
   return (
@@ -410,12 +428,16 @@ function TodoDetail({ todo, lists, onClose, onSave, onDelete, onRestore, onPurge
               variant="field"
               value={dueDate}
               time={dueTime}
+              repeat={repeat}
+              reminder={reminder}
               disabled={trashed}
               placeholder="选择日期"
               onChange={({ date, time }) => {
                 setDueDate(date)
                 setDueTime(time)
               }}
+              onRepeatChange={setRepeat}
+              onReminderChange={changeReminder}
             />
             {dueDate && !trashed && (
               <button
@@ -426,12 +448,20 @@ function TodoDetail({ todo, lists, onClose, onSave, onDelete, onRestore, onPurge
                 onClick={() => {
                   setDueDate('')
                   setDueTime('')
+                  setRepeat('none')
+                  setReminder((prev) => ({ ...prev, enabled: false }))
                 }}
               >
                 <X />
               </button>
             )}
           </div>
+          {(repeat !== 'none' || reminder.enabled) && (
+            <div className="td-repeat-summary">
+              {repeat !== 'none' && <span><Repeat />{repeatLabel(repeat)}</span>}
+              {reminder.enabled && <span><Bell />当天 {reminder.time || '09:00'} 提醒</span>}
+            </div>
+          )}
         </div>
 
         <label className="td-field">
@@ -504,6 +534,8 @@ export default function TodoModal({ open, focusAdd = false, onClose }) {
   const [draft, setDraft] = useState('')
   const [draftDue, setDraftDue] = useState('')
   const [draftTime, setDraftTime] = useState('')
+  const [draftRepeat, setDraftRepeat] = useState('none')
+  const [draftReminder, setDraftReminder] = useState({ enabled: false, time: '09:00' })
   const [draftImportant, setDraftImportant] = useState(false)
   const [sortOpen, setSortOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
@@ -528,6 +560,8 @@ export default function TodoModal({ open, focusAdd = false, onClose }) {
     setDraft('')
     setDraftDue('')
     setDraftTime('')
+    setDraftRepeat('none')
+    setDraftReminder({ enabled: false, time: '09:00' })
     setDraftImportant(false)
     setDetailId('')
     setEditing(false)
@@ -658,7 +692,7 @@ export default function TodoModal({ open, focusAdd = false, onClose }) {
     const target = resolveAddTarget(searching ? 'all' : view, defaultList.id, today, searching)
     const dueDate = draftDue || target.dueDate || ''
     const todo = {
-      id: `todo-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+      id: makeTodoId(),
       title: value.slice(0, 200),
       note: '',
       completed: false,
@@ -666,15 +700,22 @@ export default function TodoModal({ open, focusAdd = false, onClose }) {
       important: draftImportant || target.important,
       dueDate,
       dueTime: dueDate ? draftTime || '' : '',
+      repeat: dueDate ? draftRepeat : 'none',
+      remind: Boolean(dueDate && draftReminder.enabled),
+      remindTime: draftReminder.time || '09:00',
+      remindedKey: '',
       listId: target.listId,
       createdAt: stamp,
       updatedAt: stamp,
       deletedAt: '',
     }
     commitItems((raw) => [todo, ...raw])
+    if (todo.remind) requestNotificationPermission()
     setDraft('')
     setDraftDue('')
     setDraftTime('')
+    setDraftRepeat('none')
+    setDraftReminder({ enabled: false, time: '09:00' })
     setDraftImportant(false)
     if (searching) setQuery('')
     if (target.switchTo) setView(target.switchTo)
@@ -688,13 +729,19 @@ export default function TodoModal({ open, focusAdd = false, onClose }) {
     }
   }
 
+  const changeDraftReminder = (next) => {
+    setDraftReminder(next)
+  }
+
+  /** 完成 / 取消完成：重复待办完成时自动生成下一次待办，取消完成只恢复当前条 */
   const toggleComplete = (todo) => {
     const stamp = new Date().toISOString()
-    const nextCompleted = !todo.completed
+    if (!todo.completed) {
+      commitItems((raw) => completeTodos(raw, [todo.id], today, stamp))
+      return
+    }
     commitItems((raw) => raw.map((item) => (
-      item.id === todo.id
-        ? { ...item, completed: nextCompleted, completedAt: nextCompleted ? stamp : '', updatedAt: stamp }
-        : item
+      item.id === todo.id ? { ...item, completed: false, completedAt: '', updatedAt: stamp } : item
     )))
   }
 
@@ -759,20 +806,33 @@ export default function TodoModal({ open, focusAdd = false, onClose }) {
     }
     const stamp = new Date().toISOString()
     const nextListId = lists.some((item) => item.id === draftValue.listId) ? draftValue.listId : defaultList.id
+    const nextDueDate = draftValue.dueDate || ''
+    const nextRepeat = nextDueDate ? draftValue.repeat || 'none' : 'none'
+    const nextRemind = Boolean(nextDueDate && draftValue.reminder?.enabled)
+    const nextRemindTime = draftValue.reminder?.time || '09:00'
+    const scheduleChanged = detailTodo.dueDate !== nextDueDate
+      || (detailTodo.remindTime || '09:00') !== nextRemindTime
+      || Boolean(detailTodo.remind) !== nextRemind
+      || (detailTodo.repeat || 'none') !== nextRepeat
     commitItems((raw) => raw.map((item) => (
       item.id === detailTodo.id
         ? {
             ...item,
             title: nextTitle.slice(0, 200),
             note: draftValue.note.trim().slice(0, 1000),
-            dueDate: draftValue.dueDate || '',
-            dueTime: draftValue.dueDate ? draftValue.dueTime || '' : '',
+            dueDate: nextDueDate,
+            dueTime: nextDueDate ? draftValue.dueTime || '' : '',
+            repeat: nextRepeat,
+            remind: nextRemind,
+            remindTime: nextRemindTime,
+            remindedKey: scheduleChanged ? '' : item.remindedKey || '',
             important: Boolean(draftValue.important),
             listId: nextListId,
             updatedAt: stamp,
           }
         : item
     )))
+    if (nextRemind && (scheduleChanged || !detailTodo.remind)) requestNotificationPermission()
     message.success('已保存修改')
     return true
   }
@@ -840,9 +900,7 @@ export default function TodoModal({ open, focusAdd = false, onClose }) {
     const ids = new Set(selected)
     if (!ids.size) return
     const stamp = new Date().toISOString()
-    commitItems((raw) => raw.map((item) => (
-      ids.has(item.id) ? { ...item, completed: true, completedAt: item.completedAt || stamp, updatedAt: stamp } : item
-    )))
+    commitItems((raw) => completeTodos(raw, ids, today, stamp))
     setSelected(new Set())
     message.success(`已完成 ${ids.size} 项待办`)
   }
@@ -1373,6 +1431,8 @@ export default function TodoModal({ open, focusAdd = false, onClose }) {
                     onClick={() => {
                       setDraftDue('')
                       setDraftTime('')
+                      setDraftRepeat('none')
+                      setDraftReminder((prev) => ({ ...prev, enabled: false }))
                     }}
                   >
                     <X />
@@ -1383,11 +1443,15 @@ export default function TodoModal({ open, focusAdd = false, onClose }) {
                 variant="icon"
                 value={draftDue}
                 time={draftTime}
+                repeat={draftRepeat}
+                reminder={draftReminder}
                 placeholder="设置截止日期"
                 onChange={({ date, time }) => {
                   setDraftDue(date)
                   setDraftTime(time)
                 }}
+                onRepeatChange={setDraftRepeat}
+                onReminderChange={changeDraftReminder}
               />
               <button
                 type="button"

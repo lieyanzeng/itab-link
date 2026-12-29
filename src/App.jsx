@@ -8,6 +8,7 @@ import TopBar from './components/TopBar'
 import Hero from './components/Hero'
 import GroupBar from './components/GroupBar'
 import WidgetBoard from './components/WidgetBoard'
+import TodoReminderWatcher from './components/TodoReminderWatcher'
 import { useConfig } from './store/ConfigContext'
 import { fetchBingToday, formatBingDate } from './services/wallpapers'
 import { on } from './utils/events'
@@ -108,6 +109,7 @@ export default function App() {
       }}
     >
       <AntApp>
+        <TodoReminderWatcher />
         <div className="app" data-theme={isDark ? 'dark' : 'light'} data-minimal={config.minimal ? 'true' : 'false'}>
           <Background />
           <div className="app-inner">

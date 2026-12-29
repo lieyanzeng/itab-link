@@ -1224,6 +1224,40 @@ body[data-theme='dark'] .td {
   fill: currentColor;
 }
 
+.td-meta-repeat {
+  color: var(--td-blue);
+}
+
+.td-meta-remind {
+  color: var(--td-text-2);
+}
+
+.td-repeat-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 12px;
+  margin-top: 2px;
+  color: var(--td-text-3);
+  font-size: 10.5px;
+  line-height: 1.4;
+}
+
+.td-repeat-summary span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.td-repeat-summary svg {
+  flex: none;
+  font-size: 11.5px;
+}
+
+.td-repeat-summary span:first-child svg {
+  color: var(--td-blue);
+}
+
 .td-meta-note {
   max-width: 200px;
   overflow: hidden;

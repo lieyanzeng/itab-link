@@ -4,6 +4,7 @@ import Widget from '../Widget'
 import { useConfig } from '../../store/ConfigContext'
 import { useLazyMounted } from '../../utils/lazy'
 import {
+  completeTodos,
   dueMeta,
   pendingTodos,
   readTodoState,
@@ -82,11 +83,7 @@ export default function TodoWidget({ delay, size }) {
         ...current,
         todos: {
           ...todos,
-          items: items.map((item) => (
-            item.id === id
-              ? { ...item, completed: !item.completed, completedAt: !item.completed ? stamp : '', updatedAt: stamp }
-              : item
-          )),
+          items: completeTodos(items, [id], today, stamp),
         },
       }
     })
