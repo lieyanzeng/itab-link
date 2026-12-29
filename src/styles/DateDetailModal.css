@@ -557,13 +557,17 @@ body[data-theme='dark'] .dp-card {
   stroke-width: 3;
 }
 
-.dp-todo-dot {
-  display: inline-block;
-  flex: none;
+/* 待办标记：有未完成待办的日期在格子底部居中显示蓝点 */
+.dp-cell-todo {
+  position: absolute;
+  bottom: 6px;
+  left: 50%;
   width: 6px;
   height: 6px;
+  margin-left: -3px;
   border-radius: 50%;
   background: var(--dp-blue);
+  pointer-events: none;
 }
 
 /* 放大窗口：详情卡略加宽、日期字号放大，避免宽网格显得空 */
@@ -656,13 +660,189 @@ body[data-theme='dark'] .dp-card {
   font-style: normal;
 }
 
-.dp-todo-row {
+/* ---- 当天待办 ---- */
+.dp-todo-head {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
+}
+
+.dp-todo-head h4 {
+  flex: none;
+}
+
+.dp-todo-count {
+  flex: none;
+  color: var(--dp-text-3);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.dp-todo-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+}
+
+.dp-icon-btn {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--dp-text-3);
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.dp-icon-btn svg {
+  width: 15px;
+  height: 15px;
+}
+
+.dp-icon-btn:hover {
+  background: var(--dp-soft);
+  color: var(--dp-text);
+}
+
+.dp-todo-body {
   margin-top: 10px;
-  color: var(--dp-text-2);
+}
+
+.dp-todo-input {
+  width: 100%;
+  height: 34px;
+  padding: 0 10px;
+  border: 1.5px solid transparent;
+  border-radius: 8px;
+  background: var(--dp-soft);
+  color: var(--dp-text);
+  font-family: inherit;
   font-size: 12.5px;
+  outline: none;
+  transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+}
+
+.dp-todo-input::placeholder {
+  color: var(--dp-text-3);
+}
+
+.dp-todo-input:focus {
+  border-color: var(--dp-blue);
+  background: var(--dp-pop-bg);
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.12);
+}
+
+.dp-todo-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dp-todo-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 5px 4px 5px 2px;
+  border-radius: 8px;
+  transition: background 0.16s ease;
+}
+
+.dp-todo-item:hover {
+  background: var(--dp-soft);
+}
+
+.dp-todo-check {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  padding: 0;
+  border: 1.5px solid var(--dp-red);
+  border-radius: 5px;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+
+.dp-todo-check svg {
+  width: 11px;
+  height: 11px;
+  stroke-width: 3.2;
+  opacity: 0;
+  transition: opacity 0.16s ease;
+}
+
+.dp-todo-check:hover {
+  background: var(--dp-red-soft);
+}
+
+.dp-todo-check:hover svg {
+  opacity: 0.55;
+}
+
+.dp-todo-item.is-done .dp-todo-check {
+  background: var(--dp-red);
+}
+
+.dp-todo-item.is-done .dp-todo-check svg {
+  opacity: 1;
+}
+
+.dp-todo-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--dp-text);
+  font-size: 12.5px;
+  line-height: 1.4;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.dp-todo-item.is-done .dp-todo-title {
+  color: var(--dp-text-3);
+  text-decoration: line-through;
+}
+
+.dp-todo-del {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--dp-text-3);
+  opacity: 0;
+  cursor: pointer;
+  transition: opacity 0.16s ease, color 0.16s ease, background 0.16s ease;
+}
+
+.dp-todo-del svg {
+  width: 12px;
+  height: 12px;
+}
+
+.dp-todo-item:hover .dp-todo-del,
+.dp-todo-del:focus-visible {
+  opacity: 1;
+}
+
+.dp-todo-del:hover {
+  background: var(--dp-red-soft);
+  color: var(--dp-red);
 }
 
 .dp-divider {

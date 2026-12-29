@@ -4,6 +4,7 @@ import {
   Calendar,
   CalendarCheck,
   CalendarDays,
+  Check,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -16,9 +17,11 @@ import {
 } from 'lucide-react'
 import dayjs from 'dayjs'
 import ThemeSwitch from './ThemeSwitch'
+import { readTodoState } from './widgets/todoShared'
 import { useConfig } from '../store/ConfigContext'
 import { dayAlmanac, dayLabel, festivalsInYear } from '../services/almanac'
 import { addWorkdays, countWorkdays, holidayOf, nextHoliday } from '../config/holidays'
+import { TODO_DEFAULT_LIST_ID } from '../config/todos'
 import { WEEK_SHORT } from '../utils/format'
 import '@/styles/DateDetailModal.css'
 
@@ -122,6 +125,9 @@ export default function DateDetailModal({ open, value, onClose }) {
   const [detailOpen, setDetailOpen] = useState(false)
   const [moreOpen, setMoreOpen] = useState(true)
   const [wide, setWide] = useState(false)
+  /** 当天待办区块：展开状态与输入框内容 */
+  const [todoOpen, setTodoOpen] = useState(true)
+  const [todoInput, setTodoInput] = useState('')
 
   /** 日期差 / 日期加减 */
   const [diffStart, setDiffStart] = useState(() => dayjs().format('YYYY-MM-DD'))
@@ -138,6 +144,7 @@ export default function DateDetailModal({ open, value, onClose }) {
   const [festKind, setFestKind] = useState('all')
 
   const pickerRef = useRef(null)
+  const todoInputRef = useRef(null)
 
   const today = useMemo(() => dayjs().startOf('day'), [open])
 
@@ -154,6 +161,8 @@ export default function DateDetailModal({ open, value, onClose }) {
     setDetailOpen(false)
     setMoreOpen(true)
     setWide(false)
+    setTodoOpen(true)
+    setTodoInput('')
     setDiffStart(todayStr)
     setDiffEnd(todayStr)
     setAddStart(todayStr)
@@ -187,49 +196,80 @@ export default function DateDetailModal({ open, value, onClose }) {
     return Array.from({ length: 42 }, (_, index) => start.add(index, 'day'))
   }, [viewMonth])
 
-  /** 倒数日事件索引：开启「显示待办」时在日历格与详情里标记当天事件 */
-  const eventIndex = useMemo(() => {
-    const events = Array.isArray(config.days?.events) ? config.days.events : []
-    if (!showTodo || !events.length) return null
-    const exact = new Set()
-    const yearly = new Set()
-    const monthly = new Set()
-    const weekly = new Set()
-    events.forEach((event) => {
-      if (!event?.date) return
-      const base = dayjs(event.date)
-      if (!base.isValid()) return
-      if (event.repeat === 'yearly') yearly.add(`${base.month() + 1}-${base.date()}`)
-      else if (event.repeat === 'monthly') monthly.add(base.date())
-      else if (event.repeat === 'weekly') weekly.add(base.day())
-      else exact.add(base.format('YYYY-MM-DD'))
-    })
-    return { exact, yearly, monthly, weekly }
-  }, [config.days, showTodo])
+  /** 待办数据：读取规整后的待办条目（与待办小组件共用 config.todos） */
+  const todoState = useMemo(() => readTodoState(config), [config])
+  const activeKey = active.format('YYYY-MM-DD')
 
-  const hasTodo = (day) => {
-    if (!eventIndex) return false
-    return (
-      eventIndex.exact.has(day.format('YYYY-MM-DD')) ||
-      eventIndex.yearly.has(`${day.month() + 1}-${day.date()}`) ||
-      eventIndex.monthly.has(day.date()) ||
-      eventIndex.weekly.has(day.day())
+  /** 日历格蓝点索引：开启「显示待办」时标记有未完成待办的日期 */
+  const pendingTodoDays = useMemo(() => {
+    if (!showTodo) return null
+    const days = new Set()
+    todoState.items.forEach((item) => {
+      if (item.deletedAt || item.completed || !item.dueDate) return
+      days.add(item.dueDate)
+    })
+    return days
+  }, [todoState.items, showTodo])
+
+  const hasTodo = (day) => Boolean(pendingTodoDays && pendingTodoDays.has(day.format('YYYY-MM-DD')))
+
+  /** 当天待办：到期日为选中日期，未完成在前、已完成在后 */
+  const dayTodos = useMemo(() => {
+    if (!showTodo) return []
+    return todoState.items
+      .filter((item) => !item.deletedAt && item.dueDate === activeKey)
+      .sort((a, b) => Number(a.completed) - Number(b.completed) || (a.createdAt || '').localeCompare(b.createdAt || ''))
+  }, [todoState.items, showTodo, activeKey])
+
+  const doneTodoCount = dayTodos.filter((item) => item.completed).length
+
+  /** 写回待办条目：保留 todos 其他字段，仅替换 items 数组（深合并时数组整体覆盖） */
+  const saveTodos = (updater) => {
+    patchConfig({ todos: { items: updater(todoState.items) } })
+  }
+
+  const addTodo = () => {
+    const title = todoInput.trim()
+    if (!title) return
+    const stamp = new Date().toISOString()
+    const todo = {
+      id: `todo-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
+      title: title.slice(0, 200),
+      note: '',
+      completed: false,
+      completedAt: '',
+      important: false,
+      dueDate: activeKey,
+      listId: todoState.lists[0]?.id || TODO_DEFAULT_LIST_ID,
+      createdAt: stamp,
+      updatedAt: stamp,
+      deletedAt: '',
+    }
+    saveTodos((items) => [...items, todo])
+    setTodoInput('')
+  }
+
+  const toggleTodo = (id) => {
+    const stamp = new Date().toISOString()
+    saveTodos((items) =>
+      items.map((item) =>
+        item.id === id
+          ? { ...item, completed: !item.completed, completedAt: !item.completed ? stamp : '', updatedAt: stamp }
+          : item,
+      ),
     )
   }
 
-  const dayEvents = useMemo(() => {
-    const events = Array.isArray(config.days?.events) ? config.days.events : []
-    if (!eventIndex || !events.length) return []
-    return events.filter((event) => {
-      if (!event?.date) return false
-      const base = dayjs(event.date)
-      if (!base.isValid()) return false
-      if (event.repeat === 'yearly') return base.month() + 1 === active.month() + 1 && base.date() === active.date()
-      if (event.repeat === 'monthly') return base.date() === active.date()
-      if (event.repeat === 'weekly') return base.day() === active.day()
-      return base.isSame(active, 'day')
-    })
-  }, [config.days, eventIndex, stamp])
+  /** 删除待办：标记 deletedAt 进入回收站（与待办弹窗同一套回收站数据） */
+  const removeTodo = (id) => {
+    const stamp = new Date().toISOString()
+    saveTodos((items) => items.map((item) => (item.id === id ? { ...item, deletedAt: stamp, updatedAt: stamp } : item)))
+  }
+
+  const focusTodoInput = () => {
+    setTodoOpen(true)
+    requestAnimationFrame(() => todoInputRef.current?.focus())
+  }
 
   const shiftMonth = (delta) => {
     setMonthDir(delta > 0 ? 'is-next' : 'is-prev')
@@ -457,7 +497,6 @@ export default function DateDetailModal({ open, value, onClose }) {
                 onClick={() => selectDay(day)}
               >
                 <span className="dp-cell-flags">
-                  {hasTodo(day) && <span className="dp-todo-dot" />}
                   {day.isSame(today, 'day') && (
                     <span className="dp-flag is-today" title="今天">
                       <CalendarCheck />
@@ -468,6 +507,7 @@ export default function DateDetailModal({ open, value, onClose }) {
                 </span>
                 <span className="dp-cell-num">{pad2(day.date())}</span>
                 {label && <span className={`dp-cell-sub is-${label.kind}`}>{label.text}</span>}
+                {hasTodo(day) && <span className="dp-cell-todo" title="有未完成待办" />}
               </button>
             )
           })}
@@ -505,11 +545,88 @@ export default function DateDetailModal({ open, value, onClose }) {
           </div>
         )}
 
-        {dayEvents.length > 0 && (
-          <div className="dp-todo-row">
-            <span className="dp-todo-dot" />
-            <span>待办 · {dayEvents.map((event) => event.title).join('、')}</span>
-          </div>
+        {showTodo && (
+          <>
+            <div className="dp-divider" />
+            <section className="dp-section dp-todo-section">
+              <div className="dp-todo-head">
+                <h4>当天待办</h4>
+                <span className="dp-todo-count">
+                  已完成 {doneTodoCount}/{dayTodos.length}
+                </span>
+                <span className="dp-todo-head-actions">
+                  <button
+                    type="button"
+                    className="dp-icon-btn"
+                    aria-label={todoOpen ? '收起待办' : '展开待办'}
+                    title={todoOpen ? '收起' : '展开'}
+                    onClick={() => setTodoOpen((current) => !current)}
+                  >
+                    {todoOpen ? <ChevronUp /> : <ChevronDown />}
+                  </button>
+                  <button
+                    type="button"
+                    className="dp-icon-btn"
+                    aria-label="添加待办"
+                    title="添加待办"
+                    onClick={focusTodoInput}
+                  >
+                    <Plus />
+                  </button>
+                </span>
+              </div>
+              {todoOpen && (
+                <div className="dp-todo-body">
+                  <input
+                    ref={todoInputRef}
+                    className="dp-todo-input"
+                    value={todoInput}
+                    maxLength={200}
+                    placeholder="添加待办，按回车保存"
+                    onChange={(event) => setTodoInput(event.target.value)}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter') {
+                        event.preventDefault()
+                        addTodo()
+                      } else if (event.key === 'Escape') {
+                        event.stopPropagation()
+                        setTodoInput('')
+                        event.currentTarget.blur()
+                      }
+                    }}
+                  />
+                  {dayTodos.length > 0 && (
+                    <ul className="dp-todo-list">
+                      {dayTodos.map((todo) => (
+                        <li key={todo.id} className={`dp-todo-item${todo.completed ? ' is-done' : ''}`}>
+                          <button
+                            type="button"
+                            className="dp-todo-check"
+                            aria-label={todo.completed ? `标记「${todo.title}」未完成` : `完成「${todo.title}」`}
+                            onClick={() => toggleTodo(todo.id)}
+                          >
+                            <Check />
+                          </button>
+                          <span className="dp-todo-title" title={todo.title}>
+                            {todo.title}
+                          </span>
+                          <button
+                            type="button"
+                            className="dp-todo-del"
+                            aria-label={`删除「${todo.title}」`}
+                            title="删除"
+                            onClick={() => removeTodo(todo.id)}
+                          >
+                            <X />
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              )}
+            </section>
+          </>
         )}
 
         <div className="dp-divider" />

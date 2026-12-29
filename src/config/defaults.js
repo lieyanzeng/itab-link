@@ -321,7 +321,7 @@ export function createDefaultConfig() {
       sort: 'smart',
       view: 'list',
     },
-    /** 日历弹窗偏好：显示待办（联动倒数日事件）/ 节假日角标 / 农历小字 */
+    /** 日历弹窗偏好：显示待办（联动待办事项）/ 节假日角标 / 农历小字 */
     calendar: { showTodo: false, showHoliday: true, showLunar: true },
     clock: {
       show: true,
