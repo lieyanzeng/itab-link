@@ -32,22 +32,22 @@
     }
   ],
   "languages": {
+    "JavaScript": {
+      "files": 85,
+      "lines": 21126,
+      "code_lines": 18696,
+      "kind": "code"
+    },
     "CSS": {
       "files": 34,
       "lines": 21035,
       "code_lines": 17783,
       "kind": "markup"
     },
-    "JavaScript": {
-      "files": 83,
-      "lines": 20621,
-      "code_lines": 18261,
-      "kind": "code"
-    },
     "Markdown": {
       "files": 6,
-      "lines": 1688,
-      "code_lines": 1328,
+      "lines": 766,
+      "code_lines": 589,
       "kind": "docs"
     },
     "HTML": {
@@ -98,9 +98,9 @@
   "structure": {
     "depth": 3,
     "root_name": "itab-link",
-    "total_files": 139,
+    "total_files": 141,
     "lines": [
-      "itab-link/  (139 个文件)",
+      "itab-link/  (141 个文件)",
       "  .workbuddy/  (1)",
       "    memory/  (1)",
       "  .workbuddy-ai/  (1)",
@@ -120,14 +120,14 @@
       "  scripts/  (2)",
       "    build-icons.mjs",
       "    pack-extension.mjs",
-      "  src/  (113)",
+      "  src/  (115)",
       "    components/  (50)",
       "      widgets/  (21)",
       "    config/  (10)",
       "    services/  (5)",
       "    store/  (1)",
       "    styles/  (34)",
-      "    utils/  (11)",
+      "    utils/  (13)",
       "    App.jsx",
       "    main.jsx",
       "  .gitignore",
@@ -147,7 +147,7 @@
     },
     {
       "path": "src/components/SettingsDrawer.jsx",
-      "lines": 1342,
+      "lines": 1375,
       "kind": "main-flow-candidate",
       "reason": "代码行数靠前的非测试源码文件（主流程候选）"
     },
@@ -165,19 +165,19 @@
     },
     {
       "path": "src/components/widgets/CountdownSettingsModal.jsx",
-      "lines": 892,
+      "lines": 901,
       "kind": "main-flow-candidate",
       "reason": "代码行数靠前的非测试源码文件（主流程候选）"
     },
     {
       "path": "src/components/AddIconDialog.jsx",
-      "lines": 804,
+      "lines": 806,
       "kind": "main-flow-candidate",
       "reason": "代码行数靠前的非测试源码文件（主流程候选）"
     },
     {
       "path": "src/components/WallpaperLibrary.jsx",
-      "lines": 705,
+      "lines": 712,
       "kind": "main-flow-candidate",
       "reason": "代码行数靠前的非测试源码文件（主流程候选）"
     },
@@ -243,10 +243,10 @@
   },
   "style": {
     "scope": {
-      "style_files": 83,
-      "code_files_total": 83,
-      "analysis_eligible_files": 83,
-      "analysis_sample_files": 83,
+      "style_files": 85,
+      "code_files_total": 85,
+      "analysis_eligible_files": 85,
+      "analysis_sample_files": 85,
       "quote_languages": [
         "JavaScript",
         "PHP",
@@ -277,30 +277,30 @@
       "dominant": "2 spaces",
       "spaces_pct": 100.0,
       "tabs_pct": 0.0,
-      "spaces_lines": 17184,
+      "spaces_lines": 17562,
       "tabs_lines": 0,
       "width_votes": {
-        "2": 83,
+        "2": 85,
         "4": 0,
         "tab_files": 0
       },
       "space_indent_hist": {
-        "1": 286,
-        "2": 4449,
+        "1": 300,
+        "2": 4587,
         "3": 7,
-        "4": 3192,
+        "4": 3296,
         "5": 1,
-        "6": 1919,
+        "6": 1995,
         "7": 1,
-        "8": 1341,
+        "8": 1365,
         "9": 1,
-        "10": 1365,
+        "10": 1373,
         "11": 1,
-        "12": 1195,
-        "14": 1032,
-        "16": 880,
-        "18": 529,
-        "20": 417,
+        "12": 1199,
+        "14": 1035,
+        "16": 884,
+        "18": 530,
+        "20": 419,
         "22": 267,
         "24": 168,
         "26": 82,
@@ -317,7 +317,7 @@
       "dominant": "CRLF",
       "lf_pct": 0.0,
       "crlf_pct": 100.0,
-      "crlf_files": 83,
+      "crlf_files": 85,
       "crlf_samples": [
         "vite.config.js",
         "public/background.js",
@@ -326,21 +326,21 @@
       "lf_samples": []
     },
     "line_width": {
-      "lines": 19233,
+      "lines": 19704,
       "avg": 37.2,
       "p95": 90,
       "max": 510,
-      "over_100": 572,
-      "over_120": 153,
-      "over_100_pct": 3.0,
+      "over_100": 579,
+      "over_120": 157,
+      "over_100_pct": 2.9,
       "over_120_pct": 0.8
     },
     "quotes": {
       "dominant": "single",
-      "single": 6123,
-      "double": 3393,
-      "single_pct": 64.3,
-      "double_pct": 35.7,
+      "single": 6208,
+      "double": 3392,
+      "single_pct": 64.7,
+      "double_pct": 35.3,
       "samples": [
         "vite.config.js",
         "public/background.js",
@@ -350,7 +350,7 @@
     "semicolons": {
       "dominant": "no-semicolon",
       "semi": 0,
-      "no_semi": 8368,
+      "no_semi": 8601,
       "semi_pct": 0.0,
       "samples": [
         "vite.config.js",
@@ -363,8 +363,8 @@
         "dominant": "PascalCase",
         "counts": {
           "PascalCase": 49,
-          "lowercase": 24,
-          "camelCase": 8,
+          "lowercase": 25,
+          "camelCase": 9,
           "kebab-case": 2
         },
         "samples": [
@@ -376,16 +376,22 @@
         ]
       },
       "classes": {
-        "dominant": null,
-        "counts": {},
-        "samples": []
+        "dominant": "CONSTANT_CASE",
+        "counts": {
+          "CONSTANT_CASE": 3
+        },
+        "samples": [
+          "src/utils/assets.js: URL",
+          "src/utils/assets.js: URL",
+          "src/utils/useAssetUrl.js: URL"
+        ]
       },
       "functions": {
         "dominant": "camelCase",
         "counts": {
-          "camelCase": 566,
+          "camelCase": 591,
           "PascalCase": 78,
-          "lowercase": 50,
+          "lowercase": 53,
           "CONSTANT_CASE": 2
         },
         "samples": [
@@ -403,12 +409,12 @@
     "factory": {
       "label": "工厂/创建封装",
       "hint": "类名/函数名含 Factory 或 create*；需确认是否真正封装了对象创建决策（而非命名巧合）",
-      "count": 8,
+      "count": 9,
       "files_hit": 3,
       "samples": [
         "src/components/widgets/MemoWidget.jsx:211",
         "src/config/defaults.js:279",
-        "src/utils/folders.js:13"
+        "src/utils/assets.js:54"
       ]
     },
     "singleton": {
@@ -485,8 +491,8 @@
       "files_hit": 3,
       "samples": [
         "src/components/DateDetailModal.jsx:366",
-        "src/components/widgets/CountdownSettingsModal.jsx:45",
-        "src/components/widgets/CountdownWidget.jsx:7"
+        "src/components/widgets/CountdownSettingsModal.jsx:46",
+        "src/components/widgets/CountdownWidget.jsx:8"
       ]
     },
     "state-management": {
@@ -499,10 +505,10 @@
     "hooks-composables": {
       "label": "Hooks/Composables",
       "hint": "以 use* 命名的可复用逻辑单元；需确认命名与目录约定",
-      "count": 4,
+      "count": 5,
       "files_hit": 3,
       "samples": [
-        "src/store/ConfigContext.jsx:332",
+        "src/store/ConfigContext.jsx:429",
         "src/utils/lazy.js:4",
         "src/utils/spotlight.js:11"
       ]
@@ -527,9 +533,9 @@
       "count": 4,
       "files_hit": 3,
       "samples": [
-        "src/components/SettingsDrawer.jsx:176",
-        "src/components/widgets/QuickActionsWidget.jsx:42",
-        "src/store/ConfigContext.jsx:251"
+        "src/components/SettingsDrawer.jsx:195",
+        "src/components/widgets/QuickActionsWidget.jsx:46",
+        "src/store/ConfigContext.jsx:326"
       ]
     },
     "logging-wrapper": {
@@ -561,22 +567,22 @@
   "meta": {
     "tool": "project_scan.py",
     "schema_version": "1.0",
-    "generated_at": "2026-12-29T12:01:53+08:00",
+    "generated_at": "2026-12-29T13:09:42+08:00",
     "project_root": "D:/project/person/itab-link",
     "scan_out": "D:/project/person/itab-link/memory/scan",
     "depth": 3,
     "max_files": 60000,
-    "files_seen": 139,
-    "files_scanned": 126,
-    "code_files": 83,
+    "files_seen": 141,
+    "files_scanned": 128,
+    "code_files": 85,
     "unknown_files": 12,
     "skipped_lock_or_minified": 1,
     "binary_or_unreadable": 0,
     "content_limited": 0,
     "truncated_by_max_files": false,
     "manifest_parse_limited": false,
-    "analysis_eligible_files": 83,
-    "analysis_sample_files": 83,
+    "analysis_eligible_files": 85,
+    "analysis_sample_files": 85,
     "notes": [
       "已跳过常见依赖/构建/缓存目录（node_modules、.git、dist、build、target、vendor 等）及 lock/压缩产物文件",
       "语言行数为按扩展名归类的物理行数；code_lines 为启发式估算（去空行与整行注释）",

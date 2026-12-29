@@ -18,6 +18,6 @@
 
 **捷径**：扩展打包 `npm run build:ext`（校验 + 输出 `release/itab-newtab-chrome-v1.0.0.zip`）；主题色/深浅色一律走 `src/utils/theme.js` + `var(--accent*)`；尺寸/旧尺寸换算一律走 `src/config/widgets.js` + `src/utils/widgetSize.js`；本地测试端口固定 `5179`（`vite.config.js` 的 `server.port: 5179` + `strictPort: true`，`npm run dev` 即启动 `http://localhost:5179`）；备用端口 `5178` 用 `npm run dev:5178`（`vite --port 5178`）。
 
-**生成时间**：2026-12-29（本次扫描 139 文件，文本 126 个；基线 main 分支）。上一轮校验 2026-12-28（基线 `d80eebe`）。覆盖提交至 `4d9f3eb`（feat: 新增公共到期日选择器组件及移动端适配）。复用模式仍 23 条（7.2–7.24）。架构文档已重新生成。上一轮 `npm run build` 2026-12-28 实测通过（主 chunk 594.94kB / gzip 204.45kB）。已知风险见文档 8.1：无测试、无 Lint/CI、大文件（TodoModal 1538 行 / SettingsDrawer 1342 行 / WidgetBoard 1286 行）；`DockWidget.jsx:122` 引用未声明的 `onOpenSettings`（死分支）。
+**生成时间**：2026-12-29（本次扫描 141 文件，文本 128 个；基线 main 分支）。覆盖提交至 `67a7be0`（fix: 修复分组图标多余字符显示问题）。增量更新：图片存储从 localStorage base64 迁移至 IndexedDB Blob（`src/utils/assets.js` + `useAssetUrl.js` + `sync.js`），ConfigContext 新增 migrateInlineImages 迁移链；localStorage 配额风险已缓解。复用模式新增 7.6（IndexedDB 资产存储）。已知风险见文档 8.1：无测试、无 Lint/CI、大文件（TodoModal 1538 行 / SettingsDrawer 1375 行 / WidgetBoard 1286 行）；`DockWidget.jsx:122` 引用未声明的 `onOpenSettings`（死分支）。
 
 > 历史版本：`memory/PROJECT_ARCHITECTURE_2026-12-22.md`（2026-12-22）仅作历史记录，以本路径为准。

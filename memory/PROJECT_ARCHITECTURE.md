@@ -5,7 +5,7 @@
 - 上次校验：2026-12-29
 - 扫描时间：2026-12-29（来自 memory/scan/scan_summary.md）
 - 证据约定：`path:line` 相对项目根目录；未直接验证的内容以 `⚠️ 推断` 开头
-- 扫描局限：扫描 139 个文件（文本 126 个），源码以 JavaScript/JSX 为主；CSS 34 个文件未逐行精读
+- 扫描局限：扫描 141 个文件（文本 128 个），源码以 JavaScript/JSX 为主；CSS 34 个文件未逐行精读
 
 ---
 
@@ -62,7 +62,7 @@ src/
   services/           # 远程数据服务（5 个文件）
   store/              # React Context 状态管理（1 个文件）
   styles/             # CSS 样式（34 个文件）
-  utils/              # 纯工具函数（11 个文件）
+  utils/              # 纯工具函数（13 个文件：事件总线、主题、懒挂载、文件夹操作、图片存储、同步导出）
   App.jsx             # 应用根组件
   main.jsx            # 入口文件
 public/               # Chrome 扩展清单与背景脚本
@@ -81,7 +81,9 @@ memory/               # 项目记忆
 | 配置层 | `src/config/` | 纯数据常量（注册表、默认值、目录） | 各文件具名导出 | `src/config/defaults.js`, `src/config/widgets.js` | 不引用任何组件或 store（避免循环依赖） |
 | 服务层 | `src/services/` | 远程数据获取与缓存 | 各文件具名导出（async 函数） | `src/services/wallpapers.js`, `src/services/hotList.js` | 依赖 config（目录常量）；不依赖组件或 store |
 | 状态层 | `src/store/` | React Context 全局配置状态 | `ConfigProvider`, `useConfig` | `src/store/ConfigContext.jsx` | 依赖 config / services / utils；不依赖组件 |
-| 工具层 | `src/utils/` | 纯函数工具（事件总线、主题、懒挂载、文件夹操作） | 各文件具名导出 | `src/utils/events.js`, `src/utils/theme.js` | 不依赖 store 或组件 |
+| 工具层 | `src/utils/` | 纯函数工具（事件总线、主题、懒挂载、文件夹操作、图片存储、同步导出） | 各文件具名导出 | `src/utils/events.js`, `src/utils/theme.js`, `src/utils/assets.js` | 不依赖 store 或组件 |
+| 图片存储层 | `src/utils/assets.js` | IndexedDB Blob 存储：配置只存 `idb://` 引用，图片二进制存 IndexedDB，避免撑爆 localStorage | `resolveAssetUrl`, `putAssetBlob`, `hydrateAssetRefs` | 依赖 `image.js`（压缩）；被 `useAssetUrl.js` 与 `sync.js` 引用 |
+| 同步导出层 | `src/utils/sync.js` | 配置导出/导入/同步码/WebDAV 备份，导出前将 IndexedDB 引用还原为 data URL | `buildExportPayload`, `downloadConfig`, `makeSyncCode` | 依赖 `assets.js`（hydrateAssetRefs）；不依赖组件 |
 | 样式层 | `src/styles/` | CSS 设计 token 与组件样式 | CSS 导入 | `src/styles/global.css` | 被组件 import；不依赖 JS |
 
 ### 3.3 边界验证记录
@@ -126,6 +128,7 @@ memory/               # 项目记忆
 | 配置迁移链 | `src/store/ConfigContext.jsx:179-190` prepareConfig | 旧配置版本升级：递归合并 + 多个迁移函数链式调用 | 新增配置字段时在 createDefaultConfig 加默认值，旧数据由 mergeConfig 自动补全 |
 | 懒挂载 | `src/utils/lazy.js:4-10` useLazyMounted | 首次激活后保持挂载，配合 React.lazy 实现"打开才加载，关闭不丢状态" | 弹窗类组件用 lazy() import + useLazyMounted(open) 控制挂载 |
 | 纯函数数据操作 | `src/utils/groups.js`, `src/utils/folders.js` | 分组与文件夹的增删改以纯函数实现，输入配置输出新配置，不修改原对象 | 新增数据操作时在 utils 下写纯函数，由组件调用后通过 update 写回 |
+| IndexedDB 资产存储 | `src/utils/assets.js:1-248` | 图片二进制存 IndexedDB，配置只存 `idb://img-xxx` 引用，避免 base64 撑爆 localStorage 5MB 配额 | 新增本地图片资源时用 putAssetBlob 存 Blob、resolveAssetUrl 读 URL；导出/同步前用 hydrateAssetRefs 还原为 data URL |
 
 ### 5.2 命名线索（未确认，不作为约束依据）
 
@@ -215,6 +218,19 @@ memory/               # 项目记忆
   4. 事件名统一用 kebab-case，以 `itab:` 为前缀（由 events.js 自动添加）
 - **不要照抄的变体**：不要用全局变量或 props 透传多层组件；不要用 React context 传递动作触发器（事件总线更轻量）
 
+### 7.6 存储本地图片资源（IndexedDB）
+
+- **适用场景**：需要上传本地图片（壁纸、自定义图标、倒计时背景）并持久化保存，避免 base64 撑爆 localStorage 5MB 配额
+- **标准实现位置**：`src/utils/assets.js:115-133`（putAssetBlob 写入）、`src/utils/assets.js:95-112`（resolveAssetUrl 读取）、`src/utils/useAssetUrl.js:9-46`（React hook 读取）
+- **依赖基础设施**：IndexedDB（DB_NAME='itab-assets'，STORE_NAME='assets'）、image.js（readImageAsDataUrl 压缩）、URL.createObjectURL（内存缓存）
+- **新增功能时的动作**：
+  1. 上传入口调用 `saveImageAssetFromFile(file, options)`（内部经 readImageAsDataUrl 压缩 → putAssetFromDataUrl → putAssetBlob），返回 `idb://img-xxx` 引用
+  2. 配置中只存 `idb://img-xxx` 引用字符串，不存 base64
+  3. 渲染时用 `useAssetUrl(value)` hook（自动解析引用为 object URL）或 `resolveAssetUrl(value)` 异步获取
+  4. 导出/同步前调用 `hydrateAssetRefs(config)` 将所有 `idb://` 引用还原为 data URL，保证跨设备可用
+  5. 定期调用 `pruneUnusedAssets(collectAssetRefs(config))` 清理孤儿图片
+- **不要照抄的变体**：不要在配置中直接存 base64 data URL（会撑爆 localStorage）；不要绕过 assets.js 直接操作 IndexedDB（统一入口保证缓存与清理一致）；不要在导出前忘记 hydrateAssetRefs（同步码会含无效引用）
+
 ## 8. 风险、债务与风格例外
 
 ### 8.1 风险与债务
@@ -225,7 +241,7 @@ memory/               # 项目记忆
 | 无 Lint / 格式化配置 | 扫描结果：未发现 eslint / prettier / editorconfig | 代码风格依赖人工维护，可能不一致 | 添加 .prettierrc（2 空格、单引号、无分号）与 eslint 基础配置 |
 | 无 CI | 扫描结果：未发现 CI 配置 | 无自动化构建 / 检查流水线 | 添加 GitHub Actions 或等效 CI：lint + build |
 | 大文件 | `src/components/widgets/TodoModal.jsx` 1538 行、`src/components/SettingsDrawer.jsx` 1342 行、`src/components/WidgetBoard.jsx` 1286 行 | 单文件过大，难以维护与审查 | 按功能拆分（如 TodoModal 拆出 TodoForm / TodoList / TodoItem） |
-| localStorage 配额风险 | `src/store/ConfigContext.jsx:195-249` | 配置 + 缓存共用 localStorage，配额不足时配置写入可能失败 | 已有降级策略（清理可选缓存），但大壁纸图片仍可能超限；建议限制用户上传图片大小 |
+| localStorage 配额风险 | `src/store/ConfigContext.jsx:195-249`；已迁移至 IndexedDB（`src/utils/assets.js`） | 配置 + 缓存共用 localStorage，配额不足时配置写入可能失败；图片已通过 IndexedDB 迁移缓解 | 已有降级策略（清理可选缓存）；大图片走 IndexedDB（putAssetBlob），不再撑爆 localStorage |
 | 无 TypeScript | 全项目 .jsx / .js | 无类型检查，重构时易引入隐蔽 bug | ⚠️ 推断：项目规模增长后可渐进迁移至 .tsx |
 
 ### 8.2 风格例外
@@ -240,3 +256,4 @@ memory/               # 项目记忆
 | 日期 | 触发原因 | 改动章节 | 说明 |
 | --- | --- | --- | --- |
 | 2026-12-29 | 初始生成 | 全文 | 基于 memory/scan 扫描与阶段 2 精读生成 |
+| 2026-12-29 | 增量更新：图片存储迁移至 IndexedDB | 第 2、3、5、7、8、9 章 | 新增 assets.js（IndexedDB Blob 存储）、useAssetUrl.js（资源解析 hook）、sync.js（导出/同步前 hydrateAssetRefs）；ConfigContext 新增 migrateInlineImages 迁移链；localStorage 配额风险已缓解；复用模式新增 7.6 |
