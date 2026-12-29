@@ -402,19 +402,53 @@ function constellationOf(date) {
   return name
 }
 
-/** 当日节日：公历节日 + 农历节日 + 清明 / 冬至 */
-export function festivalsOf(date = new Date()) {
+/**
+ * 当日节日明细（含来源）：solar 公历 / lunar 农历 / term 节气节令；
+ * 农历腊月最后一天（次日为正月初一）补「除夕」。
+ */
+export function festivalDetailsOf(date = new Date()) {
   const list = []
   const solarKey = `${date.getMonth() + 1}-${date.getDate()}`
-  if (SOLAR_FESTIVALS[solarKey]) list.push(SOLAR_FESTIVALS[solarKey])
+  if (SOLAR_FESTIVALS[solarKey]) list.push({ name: SOLAR_FESTIVALS[solarKey], kind: 'solar' })
   const lunar = lunarParts(date)
   if (lunar && lunar.month) {
     const lunarKey = `${lunar.month}-${lunar.day}`
-    if (LUNAR_FESTIVALS[lunarKey]) list.push(LUNAR_FESTIVALS[lunarKey])
+    if (LUNAR_FESTIVALS[lunarKey]) list.push({ name: LUNAR_FESTIVALS[lunarKey], kind: 'lunar' })
+    if (lunar.day >= 29) {
+      const next = lunarParts(new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1))
+      if (next && next.month === 1 && next.day === 1) list.push({ name: '除夕', kind: 'lunar' })
+    }
   }
   const term = solarTermOfDay(date)
-  if (TERM_FESTIVALS[term]) list.push(TERM_FESTIVALS[term])
+  if (TERM_FESTIVALS[term]) list.push({ name: TERM_FESTIVALS[term], kind: 'term' })
   return list
+}
+
+/** 当日节日名称：公历节日 + 农历节日 + 清明 / 冬至 */
+export function festivalsOf(date = new Date()) {
+  return festivalDetailsOf(date).map((item) => item.name)
+}
+
+const yearFestivalCache = new Map()
+
+/**
+ * 某公历年的全部节日与二十四节气（节日大全用），按日期升序。
+ * 清明 / 冬至 已作为节日出现，不再重复收录同名节气。
+ */
+export function festivalsInYear(year) {
+  if (!yearFestivalCache.has(year)) {
+    const list = []
+    const cursor = new Date(year, 0, 1)
+    while (cursor.getFullYear() === year) {
+      const date = new Date(cursor)
+      festivalDetailsOf(date).forEach((item) => list.push({ ...item, date }))
+      const term = solarTermOfDay(date)
+      if (term && !TERM_FESTIVALS[term]) list.push({ name: term, kind: 'solarterm', date })
+      cursor.setDate(cursor.getDate() + 1)
+    }
+    yearFestivalCache.set(year, list)
+  }
+  return yearFestivalCache.get(year)
 }
 
 /** 日历格子下方的小字：节日优先，其次节气，最后农历日 */

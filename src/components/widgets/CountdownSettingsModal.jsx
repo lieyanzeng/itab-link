@@ -266,8 +266,6 @@ export default function CountdownSettingsModal({ open, onClose }) {
       startLeft: el.scrollLeft,
       moved: false,
     }
-    el.classList.add('is-dragging')
-    el.setPointerCapture?.(event.pointerId)
   }
 
   const onThumbPointerMove = (event) => {
@@ -275,7 +273,17 @@ export default function CountdownSettingsModal({ open, onClose }) {
     const el = thumbsRef.current
     if (!drag.active || !el) return
     const dx = event.clientX - drag.startX
-    if (Math.abs(dx) > 4) drag.moved = true
+    if (!drag.moved) {
+      if (Math.abs(dx) <= 4) return
+      /** 超过阈值才算拖拽：避免普通点击被指针捕获吞掉，导致选不中预设 */
+      drag.moved = true
+      el.classList.add('is-dragging')
+      try {
+        el.setPointerCapture?.(drag.pointerId)
+      } catch {
+        /* 捕获失败时仍可在条内拖动 */
+      }
+    }
     el.scrollLeft = drag.startLeft - dx
   }
 

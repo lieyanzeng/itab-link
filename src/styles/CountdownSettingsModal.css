@@ -865,17 +865,21 @@
   font-weight: 600;
 }
 
-/* 背景场景缩略图：单行横向滚动（滚轮 / 拖拽 / 滚动条均可） */
+/* 背景场景缩略图：单行横向滚动（隐藏滚动条，滚轮 / 拖拽 / 触屏滑动均可） */
 .cd-thumbs {
   display: flex;
   gap: 8px;
-  padding: 5px 16px 8px;
+  padding: 5px 16px 10px;
   overflow-x: auto;
   overflow-y: hidden;
   cursor: grab;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(120, 128, 150, 0.35) transparent;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   -webkit-overflow-scrolling: touch;
+}
+
+.cd-thumbs::-webkit-scrollbar {
+  display: none;
 }
 
 .cd-thumbs.is-dragging {
@@ -885,23 +889,6 @@
 
 .cd-thumbs.is-dragging .cd-thumb {
   pointer-events: none;
-}
-
-.cd-thumbs::-webkit-scrollbar {
-  height: 6px;
-}
-
-.cd-thumbs::-webkit-scrollbar-thumb {
-  border-radius: 999px;
-  background: rgba(120, 128, 150, 0.32);
-}
-
-.cd-thumbs::-webkit-scrollbar-thumb:hover {
-  background: rgba(120, 128, 150, 0.5);
-}
-
-.cd-thumbs::-webkit-scrollbar-track {
-  background: transparent;
 }
 
 .cd-thumb {
