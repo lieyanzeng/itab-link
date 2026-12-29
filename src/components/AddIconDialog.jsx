@@ -28,7 +28,7 @@ import { SITE_CATEGORIES, SITE_DIRECTORY } from '../config/sites'
 import { faviconUrl, letterGradient, normalizeUrl, siteLetter } from '../utils/format'
 import { saveImageAssetFromFile } from '../utils/assets'
 import { useAssetUrl } from '../utils/useAssetUrl'
-import { getActiveGroup, patchGroup } from '../utils/groups'
+import { getActiveGroup, normalizeGroupIcon, patchGroup } from '../utils/groups'
 import { boardHasSiteUrl } from '../utils/folders'
 import '@/styles/AddIconDialog.css'
 
@@ -398,7 +398,7 @@ export default function AddIconDialog({ open, editing = null, resetToken = 0, in
                 menu={{
                   items: groups.map((group) => ({
                     key: group.id,
-                    label: `${group.icon || '📁'} ${group.name}`,
+                    label: `${normalizeGroupIcon(group.icon)} ${group.name}`,
                   })),
                   selectable: true,
                   selectedKeys: [targetGroupId],
@@ -412,7 +412,7 @@ export default function AddIconDialog({ open, editing = null, resetToken = 0, in
                   title={editing ? '编辑图标时不可切换分组' : '选择要添加到的分组'}
                 >
                   <span>
-                    {targetGroup?.icon || '📁'} {targetGroup?.name || '主页'}
+                    {normalizeGroupIcon(targetGroup?.icon)} {targetGroup?.name || '主页'}
                   </span>
                   <ChevronDown />
                 </button>

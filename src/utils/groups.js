@@ -15,6 +15,22 @@ function normalizeLayoutSizes(sizes, baseSizes) {
 /** 分组图标候选：新增 / 编辑分组弹窗里的快捷选择 */
 export const GROUP_ICON_PRESETS = ['🏠', '💼', '📚', '🎨', '🎮', '🛒', '✈️', '💡', '📁', '⭐', '🧩', '🚀']
 
+/** 分组默认图标：图标为空或不是 Emoji 时使用 */
+export const DEFAULT_GROUP_ICON = '📁'
+
+/** 单个 Emoji 匹配：支持旗帜、键帽、肤色修饰与 ZWJ 组合（如 👨‍💻） */
+const EMOJI_RE = /(?:\p{Regional_Indicator}{2}|[0-9#*]\uFE0F?\u20E3|\p{Extended_Pictographic}(?:[\uFE0F\u{1F3FB}-\u{1F3FF}]|\u200D\p{Extended_Pictographic}(?:[\uFE0F\u{1F3FB}-\u{1F3FF}])?)*)/u
+
+/**
+ * 规整分组图标：只保留首个 Emoji，误输入的文字（如「💼sd」）直接丢弃；
+ * 找不到 Emoji 时回退默认图标，避免侧边栏分组项显示多余字符。
+ */
+export function normalizeGroupIcon(icon) {
+  if (typeof icon !== 'string') return DEFAULT_GROUP_ICON
+  const match = icon.trim().match(EMOJI_RE)
+  return match ? match[0] : DEFAULT_GROUP_ICON
+}
+
 /** 小组件显隐表：enabled=true 全开（默认主页），false 全关（新建空白分组） */
 export function createWidgetsMap(enabled = true) {
   return Object.fromEntries(WIDGETS.map((item) => [item.key, enabled]))
@@ -38,12 +54,12 @@ export function createGroupId() {
 }
 
 /** 创建一个字段完整的分组对象 */
-export function createGroup({ id = createGroupId(), name = '新分组', icon = '📁', boardIcons, layout, widgets } = {}) {
+export function createGroup({ id = createGroupId(), name = '新分组', icon = DEFAULT_GROUP_ICON, boardIcons, layout, widgets } = {}) {
   const baseLayout = createLayout()
   return {
     id,
     name,
-    icon,
+    icon: normalizeGroupIcon(icon),
     boardIcons: normalizeBoardIcons(boardIcons),
     layout: {
       ...baseLayout,
@@ -86,12 +102,13 @@ export function normalizeGroups(config) {
         const fallback = createGroup({
           id: group?.id || `g-${index + 1}`,
           name: group?.name || `分组 ${index + 1}`,
-          icon: group?.icon || '📁',
+          icon: group?.icon,
         })
         if (!group || typeof group !== 'object') return fallback
         return {
           ...fallback,
           ...group,
+          icon: normalizeGroupIcon(group.icon),
           boardIcons: normalizeBoardIcons(Array.isArray(group.boardIcons) ? group.boardIcons : []),
           layout: {
             ...fallback.layout,
@@ -128,7 +145,7 @@ export function patchGroup(config, groupId, patch) {
     if (group.id !== groupId) return group
     const next = { ...group }
     if (patch.name !== undefined) next.name = patch.name
-    if (patch.icon !== undefined) next.icon = patch.icon
+    if (patch.icon !== undefined) next.icon = normalizeGroupIcon(patch.icon)
     if (patch.boardIcons !== undefined) next.boardIcons = patch.boardIcons
     if (patch.widgets !== undefined) next.widgets = { ...(group.widgets || {}), ...patch.widgets }
     if (patch.layout !== undefined) next.layout = { ...(group.layout || {}), ...patch.layout }

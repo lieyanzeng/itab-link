@@ -10,6 +10,7 @@ import {
   createGroupId,
   createWidgetsMap,
   getActiveGroup,
+  normalizeGroupIcon,
   patchGroup,
 } from '../utils/groups'
 import '@/styles/GroupBar.css'
@@ -111,7 +112,7 @@ export default function GroupBar() {
   }
 
   const openEdit = (group) => {
-    setDraft({ name: group.name, icon: group.icon || '📁', copy: false })
+    setDraft({ name: group.name, icon: normalizeGroupIcon(group.icon), copy: false })
     setDialog({ mode: 'edit', group })
   }
 
@@ -121,7 +122,7 @@ export default function GroupBar() {
     if (!dialog) return
     const fallbackName = dialog.mode === 'edit' ? dialog.group.name : `分组 ${groups.length + 1}`
     const name = draft.name.trim().slice(0, MAX_NAME) || fallbackName
-    const icon = draft.icon.trim() || '📁'
+    const icon = normalizeGroupIcon(draft.icon)
     if (dialog.mode === 'edit') {
       update((current) => patchGroup(current, dialog.group.id, { name, icon }))
       message.success(`已更新分组「${name}」`)
@@ -235,7 +236,7 @@ export default function GroupBar() {
                 onClick={() => switchGroup(group.id)}
               >
                 <span className="board-group-icon" aria-hidden="true">
-                  {group.icon || '📁'}
+                  {normalizeGroupIcon(group.icon)}
                 </span>
                 <span className="board-group-name">{group.name}</span>
               </button>
