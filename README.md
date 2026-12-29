@@ -27,14 +27,15 @@
 - 支持**自定义搜索引擎**：用 `%s` 作为关键词占位符（如 `https://www.bing.com/search?q=%s`），可增删改、校验、设为默认
 - 离线联想词 / 搜索历史
 
-### 小组件看板（11 个小组件）
-天气、热搜榜、倒计时（下班 / 节日 / 纪念日等）、旧历（农历 / 节气 / 宜忌）、图标 Dock、网页收藏、日历、备忘录、快捷操作、世界时钟、加密工具。
+### 小组件看板（13 个小组件）
+天气、热搜榜、倒计时（下班 / 节日 / 纪念日等）、倒数日、旧历（农历 / 节气 / 宜忌）、图标 Dock、网页收藏、日历、备忘录、待办事项、快捷操作、世界时钟、加密工具。
 
 - 拖拽排序、右键改尺寸（仅 1x1 / 2x1 / 1x2 / 2x2 / 4x2 五种，1x1 = 图标大小 56px）、显示 / 隐藏
 - 每个小组件包在统一卡片外壳中，按尺寸自动裁剪展示内容
 - 面板可放置自定义图标卡片（网址 / 文字 / Emoji / 上传图标）
 - **热搜榜弹窗**：点击热搜榜卡片打开，含 22 个标签（我的订阅 / 全部 / 综合 / 科技 / 人工智能 / 娱乐 / 社区 / 购物 / 财经 / 大学 / 日报 / 地方门户 / 影视 / 阅读 / 游戏 / 体育 / 产品 / 开发 / 设计 / 应用 / 汽车 / 安全）、榜单搜索、平台侧栏（「我的订阅」可拖拽排序）、管理订阅浮层（81 个平台）、列表 / 宫格视图切换、榜单收起、刷新与最大化，界面跟随页面深色 / 浅色主题；榜单通过公开接口实时拉取（本地缓存 5 分钟，刷新按钮强制更新），接口不可用时自动回退缓存与内置离线示例数据；卡片上的平台胶囊与标题链接仍可直接点击
 - **加密工具弹窗**：点击加密工具卡片打开，支持 Base64 / URL 编码与解码、MD2 / MD4 / MD5 摘要，以及结果下载、复制、清除与最大化，界面跟随页面深浅主题
+- **待办事项组件与弹窗**：小组件覆盖 1x1 蓝色图标磁贴、2x1 横条、1x2 竖条、2x2 方卡与 4x2 宽卡五种尺寸，4x2 左侧显示未完成计数与快捷新增按钮、右侧可直接勾选完成；点击卡片或加号打开待办弹窗，支持全部待办 / 今天 / 未来七天 / 重要 / 已完成 / 回收站分类、自定义清单（新建 / 重命名 / 删除并移回默认清单）、搜索、智能排序与按到期日 / 创建时间 / 标题排序、列表 / 网格视图、批量编辑、待办详情（标题 / 备注 / 截止日期 / 所属清单 / 重要标记）、回收站恢复与彻底删除，以及清除已完成、清空回收站等整理操作；数据保存在 `config.todos`，随配置导入导出与云备份迁移，界面跟随深浅主题并适配移动端
 
 ### 多分组看板
 - 屏幕右侧边缘悬浮**分组栏**：新增、重命名、换图标、删除分组（至少保留 1 个），新增时可复制当前分组布局
@@ -134,7 +135,7 @@ itab-link/
 ├─ release/                # 扩展打包产物（zip）
 ├─ src/
 │  ├─ components/          # 页面与共享组件（SettingsDrawer、WallpaperLibrary、WidgetBoard、GroupBar、AddIconDialog 等）
-│  │  └─ widgets/          # 10 个小组件（Weather / HotList / Countdown / Almanac / Dock / Bookmarks / Calendar / Memo / QuickActions / WorldClock）
+│  │  └─ widgets/          # 13 个小组件（Weather / HotList / Countdown / Days / Almanac / Dock / Bookmarks / Calendar / Memo / Todo / QuickActions / WorldClock / CryptoTools）
 │  ├─ config/              # defaults.js 默认配置、wallpapers.js 动态壁纸与 Deepin 壁纸清单、widgets.js 小组件注册表与尺寸预设、icons.js、sites.js 推荐站点目录
 │  ├─ services/            # weather.js（Open-Meteo 天气）、almanac.js（农历 / 节气 / 黄历纯计算）、hotList.js（热搜榜）、wallpapers.js（必应 / Wallhaven 壁纸）
 │  ├─ store/               # ConfigContext.jsx 全局配置 Context（加载 / 迁移 / 持久化）
@@ -149,7 +150,7 @@ itab-link/
 
 ## 数据存储与隐私
 
-- 所有配置（布局、小组件设置、书签、壁纸、备忘录、分组等）保存在当前浏览器的 localStorage，键名 `itab.newtab.config.v1`，不会上传到任何服务器。
+- 所有配置（布局、小组件设置、书签、壁纸、备忘录、待办事项、分组等）保存在当前浏览器的 localStorage，键名 `itab.newtab.config.v1`，不会上传到任何服务器。
 - 外部请求仅发生在：天气（Open-Meteo，公共免费接口，无密钥）、热搜榜（今日热榜公开接口 `api.codelife.cc` 与平台图标 CDN `files.itab.link`）、壁纸库（必应壁纸 `bing.biturl.top`（失败回退 `api.codelife.cc`）、Wallhaven `wallhaven.cc`、Deepin 壁纸 `cdn.jsdelivr.net` 与缩略图裁剪 `images.weserv.nl`）、站点图标（Google s2 favicon）、以及你主动配置的 WebDAV 服务。
 - 壁纸库的远程列表缓存在 localStorage 键 `itab.wallpaper.cache.v1`（有效期 6 小时）；收藏的壁纸（仅保存远程地址 / 内置预设 / 颜色，不保存本地图片数据）记录在配置 `wallpaper.favorites`；「必应每日壁纸」在配置中记录当天日期 `wallpaper.bingDate`，跨天后启动时自动拉取当天壁纸。
 - 热搜榜通过公开接口实时拉取 81 个平台的榜单（平台目录 `/api/top/category`、榜单 `/api/top/list`），本地缓存 5 分钟、点击刷新强制更新；接口不可用或离线时回退到过期缓存与内置离线示例数据。弹窗中的订阅平台与顺序保存在本地配置 `hotList.subscriptions`（旧版平台 key 自动迁移为接口平台 id）。

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { App, Modal } from 'antd'
 import {
+  ArrowUpDown,
   CalendarDays,
   CalendarRange,
   Check,
@@ -510,6 +511,7 @@ export default function TodoModal({ open, focusAdd = false, onClose }) {
   const [renamingListId, setRenamingListId] = useState('')
   const [renameDraft, setRenameDraft] = useState('')
   const addInputRef = useRef(null)
+  const composeInputRef = useRef(null)
   const renameInputRef = useRef(null)
 
   /** 每次打开回到「全部待办」，清空草稿与浮层；从小组件加号进入时自动聚焦新增输入框 */
@@ -535,6 +537,10 @@ export default function TodoModal({ open, focusAdd = false, onClose }) {
     const timer = window.setTimeout(() => addInputRef.current?.focus(), 120)
     return () => window.clearTimeout(timer)
   }, [open, focusAdd])
+
+  useEffect(() => {
+    if (composingList) composeInputRef.current?.focus()
+  }, [composingList])
 
   useEffect(() => {
     if (renamingListId) renameInputRef.current?.focus()
@@ -609,6 +615,10 @@ export default function TodoModal({ open, focusAdd = false, onClose }) {
     setSortOpen(false)
     setSettingsOpen(false)
     setListMenuId('')
+    setComposingList(false)
+    setListName('')
+    setRenamingListId('')
+    setRenameDraft('')
   }
 
   const handleQueryChange = (value) => {
@@ -616,6 +626,8 @@ export default function TodoModal({ open, focusAdd = false, onClose }) {
     setDetailId('')
     setEditing(false)
     setSelected(new Set())
+    setSortOpen(false)
+    setSettingsOpen(false)
     setListMenuId('')
   }
 
@@ -1035,7 +1047,7 @@ export default function TodoModal({ open, focusAdd = false, onClose }) {
             {composingList && (
               <form className="td-list-form" onSubmit={submitList}>
                 <input
-                  autoFocus
+                  ref={composeInputRef}
                   value={listName}
                   maxLength={20}
                   placeholder="清单名称"
@@ -1178,8 +1190,9 @@ export default function TodoModal({ open, focusAdd = false, onClose }) {
                     setListMenuId('')
                   }}
                 >
+                  <ArrowUpDown className="td-sort-mobile-icon" aria-hidden="true" />
                   <span>{sortLabel}</span>
-                  <ChevronDown />
+                  <ChevronDown className="td-sort-chevron" />
                 </button>
                 {sortOpen && (
                   <div className="td-sort-menu" role="menu">
