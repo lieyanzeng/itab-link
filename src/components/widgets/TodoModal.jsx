@@ -27,8 +27,8 @@ import {
 } from 'lucide-react'
 import { useConfig } from '../../store/ConfigContext'
 import { TODO_DEFAULT_LIST_ID, TODO_SORTS } from '../../config/todos'
+import DueDatePicker from '../DueDatePicker'
 import {
-  dueFullText,
   dueMeta,
   filterTodos,
   readTodoState,
@@ -126,7 +126,7 @@ function TodoRow({
   onPurge,
 }) {
   const trashed = Boolean(todo.deletedAt)
-  const due = dueMeta(todo.dueDate, today)
+  const due = dueMeta(todo.dueDate, today, todo.dueTime)
   const list = lists.find((item) => item.id === todo.listId)
   const pick = () => (editing ? onToggleSelect(todo.id) : onOpen(todo.id))
   return (
@@ -243,7 +243,7 @@ function TodoCard({
   onPurge,
 }) {
   const trashed = Boolean(todo.deletedAt)
-  const due = dueMeta(todo.dueDate, today)
+  const due = dueMeta(todo.dueDate, today, todo.dueTime)
   const list = lists.find((item) => item.id === todo.listId)
   const pick = () => (editing ? onToggleSelect(todo.id) : onOpen(todo.id))
   return (
@@ -349,6 +349,7 @@ function TodoDetail({ todo, lists, onClose, onSave, onDelete, onRestore, onPurge
   const [title, setTitle] = useState(todo.title)
   const [note, setNote] = useState(todo.note)
   const [dueDate, setDueDate] = useState(todo.dueDate)
+  const [dueTime, setDueTime] = useState(todo.dueTime || '')
   const [important, setImportant] = useState(todo.important)
   const [listId, setListId] = useState(todo.listId)
 
@@ -356,13 +357,14 @@ function TodoDetail({ todo, lists, onClose, onSave, onDelete, onRestore, onPurge
     setTitle(todo.title)
     setNote(todo.note)
     setDueDate(todo.dueDate)
+    setDueTime(todo.dueTime || '')
     setImportant(todo.important)
     setListId(todo.listId)
-  }, [todo.id, todo.updatedAt, todo.title, todo.note, todo.dueDate, todo.important, todo.listId])
+  }, [todo.id, todo.updatedAt, todo.title, todo.note, todo.dueDate, todo.dueTime, todo.important, todo.listId])
 
   const submit = (event) => {
     event.preventDefault()
-    onSave({ title, note, dueDate, important, listId })
+    onSave({ title, note, dueDate, dueTime, important, listId })
   }
 
   return (
@@ -404,26 +406,28 @@ function TodoDetail({ todo, lists, onClose, onSave, onDelete, onRestore, onPurge
         <div className="td-field">
           <span>截止日期</span>
           <div className="td-date-row">
-            <label className="td-date-field">
-              <CalendarDays />
-              <span className={dueDate ? '' : 'is-empty'}>{dueDate ? dueFullText(dueDate) : '选择日期'}</span>
-              <input
-                type="date"
-                value={dueDate}
-                disabled={trashed}
-                aria-label="截止日期"
-                onChange={(event) => setDueDate(event.target.value)}
-                onClick={(event) => {
-                  try {
-                    event.currentTarget.showPicker?.()
-                  } catch (error) {
-                    // 部分浏览器不支持或未授权时忽略，仍可聚焦后手动输入
-                  }
-                }}
-              />
-            </label>
+            <DueDatePicker
+              variant="field"
+              value={dueDate}
+              time={dueTime}
+              disabled={trashed}
+              placeholder="选择日期"
+              onChange={({ date, time }) => {
+                setDueDate(date)
+                setDueTime(time)
+              }}
+            />
             {dueDate && !trashed && (
-              <button type="button" className="td-clear-date" title="清除日期" aria-label="清除截止日期" onClick={() => setDueDate('')}>
+              <button
+                type="button"
+                className="td-clear-date"
+                title="清除日期"
+                aria-label="清除截止日期"
+                onClick={() => {
+                  setDueDate('')
+                  setDueTime('')
+                }}
+              >
                 <X />
               </button>
             )}
@@ -499,6 +503,7 @@ export default function TodoModal({ open, focusAdd = false, onClose }) {
   const [wide, setWide] = useState(false)
   const [draft, setDraft] = useState('')
   const [draftDue, setDraftDue] = useState('')
+  const [draftTime, setDraftTime] = useState('')
   const [draftImportant, setDraftImportant] = useState(false)
   const [sortOpen, setSortOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
@@ -522,6 +527,7 @@ export default function TodoModal({ open, focusAdd = false, onClose }) {
     setWide(false)
     setDraft('')
     setDraftDue('')
+    setDraftTime('')
     setDraftImportant(false)
     setDetailId('')
     setEditing(false)
@@ -650,6 +656,7 @@ export default function TodoModal({ open, focusAdd = false, onClose }) {
     }
     const stamp = new Date().toISOString()
     const target = resolveAddTarget(searching ? 'all' : view, defaultList.id, today, searching)
+    const dueDate = draftDue || target.dueDate || ''
     const todo = {
       id: `todo-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
       title: value.slice(0, 200),
@@ -657,7 +664,8 @@ export default function TodoModal({ open, focusAdd = false, onClose }) {
       completed: false,
       completedAt: '',
       important: draftImportant || target.important,
-      dueDate: draftDue || target.dueDate || '',
+      dueDate,
+      dueTime: dueDate ? draftTime || '' : '',
       listId: target.listId,
       createdAt: stamp,
       updatedAt: stamp,
@@ -666,6 +674,7 @@ export default function TodoModal({ open, focusAdd = false, onClose }) {
     commitItems((raw) => [todo, ...raw])
     setDraft('')
     setDraftDue('')
+    setDraftTime('')
     setDraftImportant(false)
     if (searching) setQuery('')
     if (target.switchTo) setView(target.switchTo)
@@ -757,6 +766,7 @@ export default function TodoModal({ open, focusAdd = false, onClose }) {
             title: nextTitle.slice(0, 200),
             note: draftValue.note.trim().slice(0, 1000),
             dueDate: draftValue.dueDate || '',
+            dueTime: draftValue.dueDate ? draftValue.dueTime || '' : '',
             important: Boolean(draftValue.important),
             listId: nextListId,
             updatedAt: stamp,
@@ -980,7 +990,7 @@ export default function TodoModal({ open, focusAdd = false, onClose }) {
     if (visible && focusAdd) addInputRef.current?.focus()
   }
 
-  const draftDueInfo = draftDue ? dueMeta(draftDue, today) : null
+  const draftDueInfo = draftDue ? dueMeta(draftDue, today, draftTime) : null
 
   return (
     <Modal
@@ -1356,27 +1366,29 @@ export default function TodoModal({ open, focusAdd = false, onClose }) {
               {draftDueInfo && (
                 <span className={`td-add-chip is-${draftDueInfo.tone}`}>
                   <span>{draftDueInfo.text}</span>
-                  <button type="button" title="清除日期" aria-label="清除截止日期" onClick={() => setDraftDue('')}>
+                  <button
+                    type="button"
+                    title="清除日期"
+                    aria-label="清除截止日期"
+                    onClick={() => {
+                      setDraftDue('')
+                      setDraftTime('')
+                    }}
+                  >
                     <X />
                   </button>
                 </span>
               )}
-              <label className={`td-add-tool td-add-date${draftDue ? ' is-active' : ''}`} title="设置截止日期">
-                <CalendarDays />
-                <input
-                  type="date"
-                  value={draftDue}
-                  aria-label="截止日期"
-                  onChange={(event) => setDraftDue(event.target.value)}
-                  onClick={(event) => {
-                    try {
-                      event.currentTarget.showPicker?.()
-                    } catch (error) {
-                      // 部分浏览器不支持或未授权时忽略，仍可聚焦后手动输入
-                    }
-                  }}
-                />
-              </label>
+              <DueDatePicker
+                variant="icon"
+                value={draftDue}
+                time={draftTime}
+                placeholder="设置截止日期"
+                onChange={({ date, time }) => {
+                  setDraftDue(date)
+                  setDraftTime(time)
+                }}
+              />
               <button
                 type="button"
                 className={`td-add-tool${draftImportant ? ' is-important' : ''}`}

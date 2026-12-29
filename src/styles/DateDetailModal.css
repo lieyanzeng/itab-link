@@ -589,7 +589,7 @@ body[data-theme='dark'] .dp-card {
   flex: 0 0 300px;
   min-width: 0;
   flex-direction: column;
-  padding: 20px 20px 18px;
+  padding: 18px 20px 16px;
   overflow-y: auto;
 }
 
@@ -710,7 +710,7 @@ body[data-theme='dark'] .dp-card {
 }
 
 .dp-todo-body {
-  margin-top: 10px;
+  margin-top: 8px;
 }
 
 .dp-todo-input {
@@ -741,7 +741,7 @@ body[data-theme='dark'] .dp-card {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  margin: 8px 0 0;
+  margin: 6px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -848,7 +848,7 @@ body[data-theme='dark'] .dp-card {
 .dp-divider {
   flex: none;
   height: 1px;
-  margin: 16px 0 14px;
+  margin: 14px 0 12px;
   background: var(--dp-line);
 }
 
@@ -979,8 +979,8 @@ body[data-theme='dark'] .dp-card {
 .dp-facts {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  margin: 14px 0 0;
+  gap: 9px;
+  margin: 12px 0 0;
 }
 
 .dp-facts div {

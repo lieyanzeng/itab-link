@@ -23,6 +23,13 @@ function normalizeDate(value) {
   return dayjs(value).isValid() ? value : ''
 }
 
+/** HH:mm 校验：非法 / 空值统一返回空串 */
+function normalizeTime(value) {
+  if (typeof value !== 'string' || !/^\d{2}:\d{2}$/.test(value)) return ''
+  const [hour, minute] = value.split(':').map(Number)
+  return hour <= 23 && minute <= 59 ? value : ''
+}
+
 function normalizeStamp(value) {
   if (typeof value !== 'string' || !value) return ''
   const time = dayjs(value)
@@ -65,6 +72,7 @@ export function readTodoState(config) {
         completedAt: normalizeStamp(entry.completedAt),
         important: Boolean(entry.important),
         dueDate: normalizeDate(entry.dueDate),
+        dueTime: normalizeTime(entry.dueTime),
         listId: seenLists.has(entry.listId) ? entry.listId : TODO_DEFAULT_LIST_ID,
         createdAt,
         updatedAt: normalizeStamp(entry.updatedAt) || createdAt,
@@ -132,7 +140,8 @@ export function searchTodos(items, keyword) {
 }
 
 function dueSortValue(todo) {
-  return todo.dueDate || '9999-12-31'
+  if (!todo.dueDate) return '9999-12-31 99:99'
+  return `${todo.dueDate} ${todo.dueTime || '99:99'}`
 }
 
 /** 排序：智能排序（未完成优先 → 重要优先 → 到期日升序 → 创建时间倒序）/ 到期日 / 创建时间 / 标题 */
@@ -166,25 +175,27 @@ export function pendingTodos(items, today) {
   return sortTodos(items.filter(isActiveTodo), 'smart', today)
 }
 
-/** 到期日短文案与语气：逾期 / 今天 / 明天 / 周X / 日期 */
-export function dueMeta(dueDate, today) {
+/** 到期日短文案与语气：逾期 / 今天 / 明天 / 周X / 日期；设置时间时追加 HH:mm */
+export function dueMeta(dueDate, today, dueTime = '') {
   if (!dueDate) return null
   const date = dayjs(dueDate)
   if (!date.isValid()) return null
   const diff = date.startOf('day').diff(dayjs(today).startOf('day'), 'day')
-  if (diff < 0) return { text: `逾期 ${-diff} 天`, tone: 'overdue' }
-  if (diff === 0) return { text: '今天', tone: 'today' }
-  if (diff === 1) return { text: '明天', tone: 'soon' }
-  if (diff <= 6) return { text: WEEK_SHORT[date.day()], tone: 'soon' }
-  if (date.year() === dayjs(today).year()) return { text: date.format('M月D日'), tone: 'normal' }
-  return { text: date.format('YYYY年M月D日'), tone: 'normal' }
+  const time = normalizeTime(dueTime) ? ` ${dueTime}` : ''
+  if (diff < 0) return { text: `逾期 ${-diff} 天${time}`, tone: 'overdue' }
+  if (diff === 0) return { text: `今天${time}`, tone: 'today' }
+  if (diff === 1) return { text: `明天${time}`, tone: 'soon' }
+  if (diff <= 6) return { text: `${WEEK_SHORT[date.day()]}${time}`, tone: 'soon' }
+  if (date.year() === dayjs(today).year()) return { text: `${date.format('M月D日')}${time}`, tone: 'normal' }
+  return { text: `${date.format('YYYY年M月D日')}${time}`, tone: 'normal' }
 }
 
-/** 详情面板完整到期日文案：YYYY年M月D日 周X */
-export function dueFullText(dueDate) {
+/** 详情面板完整到期日文案：YYYY年M月D日 周X（可选追加 HH:mm） */
+export function dueFullText(dueDate, dueTime = '') {
   const date = dayjs(dueDate)
   if (!date.isValid()) return ''
-  return `${date.format('YYYY年M月D日')} ${WEEK_SHORT[date.day()]}`
+  const time = normalizeTime(dueTime) ? ` ${dueTime}` : ''
+  return `${date.format('YYYY年M月D日')} ${WEEK_SHORT[date.day()]}${time}`
 }
 
 /** 时间戳短文案：YYYY-MM-DD HH:mm */

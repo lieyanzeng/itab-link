@@ -30,7 +30,7 @@ function todoPlan(size) {
 
 /** 小组件精简待办行：勾选完成（阻止冒泡，不打开弹窗），点击其余区域打开弹窗 */
 function TodoMiniRow({ todo, today, showDue, onToggle }) {
-  const due = showDue ? dueMeta(todo.dueDate, today) : null
+  const due = showDue ? dueMeta(todo.dueDate, today, todo.dueTime) : null
   return (
     <li className="todo-mini-row">
       <button

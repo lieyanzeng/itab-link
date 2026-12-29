@@ -1,0 +1,529 @@
+/* 公共到期日选择器：基于 antd DatePicker / TimePicker 封装，触发器 + 参考图风格日历面板 */
+
+/* ============ 触发器：表单输入框形态 ============ */
+.tdp-trigger {
+  display: inline-flex;
+  min-width: 0;
+}
+
+.tdp-trigger.is-field {
+  display: flex;
+  flex: 1;
+  width: 100%;
+}
+
+.tdp-trigger.is-field .ant-picker {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--td-line, #e8edf4);
+  border-radius: 8px;
+  background: var(--td-input, #ffffff);
+  box-shadow: none;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.tdp-trigger.is-field .ant-picker:hover {
+  border-color: rgba(22, 119, 255, 0.4);
+  background: var(--td-input, #ffffff);
+}
+
+.tdp-trigger.is-field .ant-picker-focused {
+  border-color: rgba(22, 119, 255, 0.55);
+  box-shadow: 0 0 0 3px rgba(22, 119, 255, 0.1);
+}
+
+.tdp-trigger.is-field .ant-picker-input {
+  min-width: 0;
+}
+
+.tdp-trigger.is-field .ant-picker-input > input {
+  color: var(--td-text, #1f2329);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.tdp-trigger.is-field .ant-picker-input > input::placeholder {
+  color: var(--td-text-3, #98a2b3);
+}
+
+.tdp-trigger.is-field .ant-picker-suffix {
+  margin-inline-start: 6px;
+  color: var(--td-text-3, #98a2b3);
+  font-size: 14px;
+  pointer-events: none;
+}
+
+.tdp-trigger.is-field.is-disabled .ant-picker {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+/* ============ 触发器：仅图标按钮形态 ============ */
+.tdp-trigger.is-icon {
+  flex: none;
+  width: 28px;
+  height: 28px;
+}
+
+.tdp-trigger.is-icon .ant-picker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+/* antd 5.29 的后缀图标在 .ant-picker-input 内部：只隐藏输入框本身，保留图标 */
+.tdp-trigger.is-icon .ant-picker-input {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+.tdp-trigger.is-icon .ant-picker-input > input {
+  display: none;
+}
+
+.tdp-trigger.is-icon .ant-picker-suffix {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  color: var(--td-text-2, #5f6a7a);
+  font-size: 15px;
+  pointer-events: none;
+  transition: color 0.16s ease;
+}
+
+.tdp-trigger.is-icon .ant-picker:hover,
+.tdp-trigger.is-icon .ant-picker-focused {
+  border: none;
+  background: rgba(22, 119, 255, 0.12);
+  box-shadow: none;
+}
+
+.tdp-trigger.is-icon .ant-picker:hover .ant-picker-suffix {
+  color: var(--td-blue, #1677ff);
+}
+
+.tdp-trigger.is-icon.has-value .ant-picker {
+  background: rgba(22, 119, 255, 0.12);
+}
+
+.tdp-trigger.is-icon.has-value .ant-picker-suffix {
+  color: var(--td-blue, #1677ff);
+}
+
+/* ============ 弹出面板 ============ */
+.tdp-popup {
+  --tdp-bg: #ffffff;
+  --tdp-text: #1f2329;
+  --tdp-text-2: #5f6a7a;
+  --tdp-muted: #98a2b3;
+  --tdp-muted-2: #c4cbd6;
+  --tdp-line: #eef1f5;
+  --tdp-line-strong: #e3e8f0;
+  --tdp-hover: #f2f6fb;
+  --tdp-blue: #1677ff;
+  --tdp-red: #f26a6a;
+  --tdp-shadow: 0 14px 36px -14px rgba(28, 40, 68, 0.32), 0 2px 6px rgba(28, 40, 68, 0.06);
+}
+
+body[data-theme='dark'] .tdp-popup {
+  --tdp-bg: #1e2532;
+  --tdp-text: #edf1f8;
+  --tdp-text-2: rgba(237, 241, 248, 0.72);
+  --tdp-muted: rgba(237, 241, 248, 0.44);
+  --tdp-muted-2: rgba(237, 241, 248, 0.24);
+  --tdp-line: rgba(255, 255, 255, 0.08);
+  --tdp-line-strong: rgba(255, 255, 255, 0.14);
+  --tdp-hover: rgba(255, 255, 255, 0.07);
+  --tdp-blue: #5aa4ff;
+  --tdp-red: #ff7a7a;
+  --tdp-shadow: 0 18px 44px -16px rgba(0, 0, 0, 0.72), 0 2px 6px rgba(0, 0, 0, 0.24);
+}
+
+.tdp-popup .ant-picker-panel-container {
+  width: 296px;
+  overflow: visible;
+  border: 1px solid var(--tdp-line-strong);
+  border-radius: 14px;
+  background: var(--tdp-bg);
+  box-shadow: var(--tdp-shadow);
+}
+
+.tdp-popup .ant-picker-panel-layout {
+  display: block;
+}
+
+.tdp-popup .ant-picker-panel {
+  border: none;
+  background: transparent;
+}
+
+.tdp-popup .ant-picker-header,
+.tdp-popup .ant-picker-footer {
+  display: none;
+}
+
+.tdp-panel {
+  position: relative;
+  padding-top: 8px;
+  color: var(--tdp-text);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.tdp-panel button {
+  font-family: inherit;
+}
+
+/* ---- 自定义头部：« ‹ 2026 年 12 月 › » ---- */
+.tdp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 2px 12px 8px;
+}
+
+.tdp-nav-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.tdp-nav {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--tdp-text-2);
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.tdp-nav:hover {
+  background: var(--tdp-hover);
+  color: var(--tdp-text);
+}
+
+.tdp-title {
+  flex: 1;
+  color: var(--tdp-text);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.3;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* ---- antd 日期网格改造 ---- */
+.tdp-popup .ant-picker-date-panel .ant-picker-body {
+  padding: 0 10px 8px !important;
+}
+
+.tdp-popup .ant-picker-content {
+  width: 100% !important;
+  border-collapse: separate;
+  border-spacing: 0 2px;
+  table-layout: fixed;
+}
+
+.tdp-popup .ant-picker-content th {
+  height: 24px;
+  padding: 0;
+  color: var(--tdp-muted);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.tdp-popup .ant-picker-cell {
+  height: 36px;
+  padding: 0;
+}
+
+/* antd 5.29 的 cellRender 直接渲染在 td 内（无 .ant-picker-cell-inner），旧版本则多一层 inner，这里两者都兼容 */
+.tdp-popup .ant-picker-cell > .tdp-cell,
+.tdp-popup .ant-picker-cell .ant-picker-cell-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 36px;
+  margin: 0 auto;
+  padding: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--tdp-text);
+  line-height: 1;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.tdp-popup .ant-picker-cell .ant-picker-cell-inner::before {
+  display: none !important;
+}
+
+.tdp-popup .ant-picker-cell:hover:not(.ant-picker-cell-selected) > .tdp-cell,
+.tdp-popup .ant-picker-cell:hover:not(.ant-picker-cell-selected) .ant-picker-cell-inner {
+  background: var(--tdp-hover);
+}
+
+.tdp-cell {
+  position: relative;
+  flex-direction: column;
+  gap: 0;
+}
+
+.tdp-day {
+  color: var(--tdp-text);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.tdp-cell.has-badge .tdp-day {
+  padding-top: 7px;
+}
+
+.tdp-badge {
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  color: var(--tdp-red);
+  font-size: 8px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1;
+  transform: translateX(-50%) scale(0.92);
+}
+
+.tdp-badge.is-work {
+  color: var(--tdp-blue);
+}
+
+.tdp-popup .ant-picker-cell:not(.ant-picker-cell-in-view) .tdp-day {
+  color: var(--tdp-muted-2);
+}
+
+.tdp-popup .ant-picker-cell:not(.ant-picker-cell-in-view) .tdp-badge {
+  opacity: 0.55;
+}
+
+.tdp-popup .ant-picker-cell.ant-picker-cell-today .tdp-day {
+  color: var(--tdp-blue);
+  font-weight: 700;
+}
+
+.tdp-popup .ant-picker-cell.ant-picker-cell-selected > .tdp-cell,
+.tdp-popup .ant-picker-cell.ant-picker-cell-selected .ant-picker-cell-inner {
+  background: var(--tdp-blue);
+  box-shadow: 0 6px 14px -7px rgba(22, 119, 255, 0.65);
+}
+
+.tdp-popup .ant-picker-cell.ant-picker-cell-selected .tdp-day {
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.tdp-popup .ant-picker-cell.ant-picker-cell-selected .tdp-badge {
+  color: #ffffff;
+  opacity: 0.9;
+}
+
+/* ---- 时间 / 重复 / 到期提醒 ---- */
+.tdp-extra {
+  padding: 2px 14px 4px;
+  border-top: 1px solid var(--tdp-line);
+}
+
+.tdp-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 36px;
+  color: var(--tdp-text);
+  font-size: 12px;
+}
+
+.tdp-row + .tdp-row {
+  border-top: 1px solid var(--tdp-line);
+}
+
+.tdp-row.is-disabled {
+  opacity: 0.55;
+}
+
+.tdp-row-label {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  color: var(--tdp-text-2);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.tdp-row-label svg {
+  color: var(--tdp-muted);
+  font-size: 14px;
+}
+
+.tdp-row-value {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.tdp-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 26px;
+  padding: 0 2px 0 6px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--tdp-text-2);
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.tdp-link:hover {
+  background: var(--tdp-hover);
+  color: var(--tdp-blue);
+}
+
+.tdp-link span.is-empty {
+  color: var(--tdp-muted);
+}
+
+.tdp-link svg {
+  color: var(--tdp-muted);
+  font-size: 13px;
+}
+
+.tdp-select {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 96px;
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid var(--tdp-line-strong);
+  border-radius: 7px;
+  color: var(--tdp-text-2);
+  font-size: 11.5px;
+}
+
+.tdp-select svg {
+  color: var(--tdp-muted);
+  font-size: 12px;
+}
+
+.tdp-reminder {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--tdp-text-2);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+.tdp-switch {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 28px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--tdp-muted-2);
+}
+
+.tdp-switch::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+}
+
+/* ---- 底部快捷操作 ---- */
+.tdp-foot {
+  display: flex;
+  align-items: center;
+  margin-top: 2px;
+  border-top: 1px solid var(--tdp-line);
+}
+
+.tdp-foot button {
+  flex: 1;
+  height: 38px;
+  border: none;
+  background: transparent;
+  color: var(--tdp-text-2);
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.tdp-foot button + button {
+  border-left: 1px solid var(--tdp-line);
+}
+
+.tdp-foot button:hover {
+  background: var(--tdp-hover);
+  color: var(--tdp-blue);
+}
+
+.tdp-foot button.is-clear:hover {
+  color: var(--tdp-red);
+}
+
+/* ---- 时间选择浮层（挂在面板内部，避免触发日期弹层关闭） ---- */
+.tdp-time-popup .ant-picker-panel-container {
+  border-radius: 10px;
+}
+
+/* ---- 移动端：面板不超出视口 ---- */
+@media (max-width: 380px) {
+  .tdp-popup .ant-picker-panel-container {
+    width: 280px;
+  }
+
+  .tdp-popup .ant-picker-date-panel .ant-picker-body {
+    padding: 0 8px 8px !important;
+  }
+
+  .tdp-popup .ant-picker-cell > .tdp-cell,
+  .tdp-popup .ant-picker-cell .ant-picker-cell-inner {
+    width: 32px;
+  }
+}

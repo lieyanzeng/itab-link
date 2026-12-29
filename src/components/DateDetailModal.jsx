@@ -648,6 +648,10 @@ export default function DateDetailModal({ open, value, onClose }) {
             <div className="dp-extra">
               <dl className="dp-dirs">
                 <div>
+                  <dt>值神</dt>
+                  <dd>{detail.duty.name}</dd>
+                </div>
+                <div>
                   <dt>喜神方位</dt>
                   <dd>{detail.directions.joy}</dd>
                 </div>
@@ -698,14 +702,6 @@ export default function DateDetailModal({ open, value, onClose }) {
               <div>
                 <dt>物候</dt>
                 <dd>{detail.pentad.name}</dd>
-              </div>
-              <div>
-                <dt>生肖</dt>
-                <dd>{detail.zodiac}</dd>
-              </div>
-              <div>
-                <dt>值神</dt>
-                <dd>{detail.duty.name}</dd>
               </div>
               {detail.solarTerm && (
                 <div>
