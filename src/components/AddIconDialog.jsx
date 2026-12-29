@@ -26,7 +26,8 @@ import { WIDGETS, WIDGET_CATEGORIES } from '../config/widgets'
 import { EMOJI_PRESETS } from '../config/icons'
 import { SITE_CATEGORIES, SITE_DIRECTORY } from '../config/sites'
 import { faviconUrl, letterGradient, normalizeUrl, siteLetter } from '../utils/format'
-import { readImageAsDataUrl } from '../utils/image'
+import { saveImageAssetFromFile } from '../utils/assets'
+import { useAssetUrl } from '../utils/useAssetUrl'
 import { getActiveGroup, patchGroup } from '../utils/groups'
 import { boardHasSiteUrl } from '../utils/folders'
 import '@/styles/AddIconDialog.css'
@@ -64,6 +65,7 @@ export default function AddIconDialog({ open, editing = null, resetToken = 0, in
   const [url, setUrl] = useState('')
   const [name, setName] = useState('')
   const [icon, setIcon] = useState(EMPTY_DRAFT)
+  const iconPreviewUrl = useAssetUrl(icon.type === 'image' ? icon.value : '')
   const [fetching, setFetching] = useState(false)
   const [saving, setSaving] = useState(false)
   const [focusTick, setFocusTick] = useState(0)
@@ -192,14 +194,14 @@ export default function AddIconDialog({ open, editing = null, resetToken = 0, in
       return
     }
     try {
-      const dataUrl = await readImageAsDataUrl(file, {
+      const ref = await saveImageAssetFromFile(file, {
         maxWidth: 128,
         maxHeight: 128,
         quality: 0.92,
         maxBytes: 60 * 1024,
         allowAlpha: true,
       })
-      setIcon({ type: 'image', value: dataUrl, color: '' })
+      setIcon({ type: 'image', value: ref, color: '' })
       message.success('图标已上传')
     } catch (error) {
       message.error(error.message || '图片处理失败')
@@ -673,7 +675,7 @@ export default function AddIconDialog({ open, editing = null, resetToken = 0, in
                   >
                     <span className="ad-tile-preview">
                       <span className="ad-tile-box ad-tile-upload">
-                        {icon.type === 'image' && icon.value ? <img src={icon.value} alt="" /> : <Plus />}
+                        {icon.type === 'image' && iconPreviewUrl ? <img src={iconPreviewUrl} alt="" /> : <Plus />}
                       </span>
                       {icon.type === 'image' && icon.value && (
                         <span className="ad-tile-check">
@@ -767,7 +769,7 @@ export default function AddIconDialog({ open, editing = null, resetToken = 0, in
                         清除图片
                       </button>
                     )}
-                    <small className="ad-upload-tip">建议使用正方形图片，会自动压缩后保存在本机。</small>
+                    <small className="ad-upload-tip">建议使用正方形图片，会自动压缩后保存在本机 IndexedDB。</small>
                   </div>
                 )}
 

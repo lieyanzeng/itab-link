@@ -48,6 +48,7 @@ import {
   backupToWebdav,
   copyText,
   downloadConfig,
+  estimateStorageUsage,
   makeSyncCode,
   parseSyncCode,
   probeWebdav,
@@ -55,7 +56,9 @@ import {
   restoreFromWebdav,
   storageUsage,
 } from '../utils/sync'
-import { readImageAsDataUrl, resolveWallpaperImageUrl } from '../utils/image'
+import { isAssetRef, saveImageAssetFromFile } from '../utils/assets'
+import { resolveWallpaperImageUrl } from '../utils/image'
+import { useAssetUrl } from '../utils/useAssetUrl'
 import AboutSection from './AboutSection'
 import GroupSidebarSettings from './GroupSidebarSettings'
 import { normalizeThemeColor, resolveIsDark, useSystemDark } from '../utils/theme'
@@ -103,10 +106,24 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose, onOpen
   const [engineDraft, setEngineDraft] = useState(null)
 
   useEffect(() => {
-    if (open) setUsage(storageUsage())
+    if (!open) return undefined
+    let alive = true
+    setUsage(storageUsage())
+    const timer = window.setTimeout(() => {
+      estimateStorageUsage().then((text) => {
+        if (alive) setUsage(text)
+      })
+    }, 300)
+    return () => {
+      alive = false
+      window.clearTimeout(timer)
+    }
   }, [open, config])
 
   const wallpaper = config.wallpaper || {}
+  const wallpaperImageUrl = useAssetUrl(
+    wallpaper.type === 'image' || wallpaper.type === 'bing' ? wallpaper.image : '',
+  )
   const bookmarkStyle = config.bookmarkStyle || {}
   const clock = config.clock || {}
   const iconStyle = resolveIconStyle(config.iconStyle)
@@ -116,8 +133,8 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose, onOpen
   const engines = useMemo(() => [...SEARCH_ENGINES, ...customEngines], [customEngines])
   const activeEngine = resolveEngine(engines, config.search.engine)
   const previewStyle = useMemo(() => {
-    if ((wallpaper.type === 'image' || wallpaper.type === 'bing') && wallpaper.image) {
-      return { backgroundImage: `url("${resolveWallpaperImageUrl(wallpaper.image)}")` }
+    if ((wallpaper.type === 'image' || wallpaper.type === 'bing') && wallpaperImageUrl) {
+      return { backgroundImage: `url("${resolveWallpaperImageUrl(wallpaperImageUrl)}")` }
     }
     if (wallpaper.type === 'color') return { backgroundColor: wallpaper.color || '#0b0d12' }
     if (wallpaper.type === 'dynamic') {
@@ -126,10 +143,12 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose, onOpen
     }
     const preset = WALLPAPERS.find((item) => item.key === wallpaper.presetKey) || WALLPAPERS[0]
     return { backgroundImage: preset.css }
-  }, [wallpaper])
+  }, [wallpaper, wallpaperImageUrl])
 
   const wallpaperSummary = useMemo(() => {
-    if (wallpaper.type === 'image') return wallpaper.image?.startsWith('data:') ? '本地上传图片' : '在线图片'
+    if (wallpaper.type === 'image') {
+      return wallpaper.image?.startsWith('data:') || isAssetRef(wallpaper.image) ? '本地上传图片' : '在线图片'
+    }
     if (wallpaper.type === 'bing') return '必应每日壁纸'
     if (wallpaper.type === 'dynamic') {
       const preset = DYNAMIC_WALLPAPERS.find((item) => item.key === wallpaper.presetKey) || DYNAMIC_WALLPAPERS[0]
@@ -148,8 +167,8 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose, onOpen
       return
     }
     try {
-      const dataUrl = await readImageAsDataUrl(file)
-      patchConfig({ wallpaper: { type: 'image', image: dataUrl } })
+      const ref = await saveImageAssetFromFile(file)
+      patchConfig({ wallpaper: { type: 'image', image: ref } })
       message.success('壁纸已更新')
     } catch (error) {
       message.error(error.message || '图片处理失败')
@@ -174,7 +193,7 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose, onOpen
     if (!file) return
     try {
       const data = await readConfigFile(file)
-      replaceConfig(data)
+      await replaceConfig(data)
       message.success('配置已导入')
     } catch (error) {
       message.error(error.message || '导入失败')
@@ -182,24 +201,28 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose, onOpen
   }
 
   const handleGenerateCode = async () => {
-    const code = makeSyncCode(config)
-    setSyncCode(code)
     try {
-      await copyText(code)
-      message.success('同步码已生成并复制')
+      const code = await makeSyncCode(config)
+      setSyncCode(code)
+      try {
+        await copyText(code)
+        message.success('同步码已生成并复制')
+      } catch {
+        message.info('同步码已生成，请手动复制')
+      }
     } catch (error) {
-      message.info('同步码已生成，请手动复制')
+      message.error(error.message || '同步码生成失败')
     }
   }
 
-  const handleApplyCode = () => {
+  const handleApplyCode = async () => {
     if (!importCode.trim()) {
       message.warning('请先粘贴同步码')
       return
     }
     try {
       const data = parseSyncCode(importCode)
-      replaceConfig(data)
+      await replaceConfig(data)
       setImportCode('')
       message.success('同步完成，配置已应用')
     } catch (error) {
@@ -251,7 +274,7 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose, onOpen
     try {
       const data = await restoreFromWebdav(webdav)
       const cloudHasCredentials = Boolean(data.webdav?.password)
-      replaceConfig(data)
+      await replaceConfig(data)
       // 云端备份早于 WebDAV 功能时不带授权码，保留本机已填写的账号信息
       if (!cloudHasCredentials && webdavReady) patchConfig({ webdav })
       message.success('已从 WebDAV 恢复配置')
@@ -465,7 +488,7 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose, onOpen
               />
               <Button onClick={handleImageUrl}>应用</Button>
             </div>
-            <small className="setting-tip">图片会压缩后保存在本地，建议尺寸 1920×1080；粘贴 Bing 壁纸链接会自动切换为高清图。</small>
+            <small className="setting-tip">图片会压缩后保存在本机 IndexedDB，配置本身仍写入 localStorage；建议尺寸 1920×1080，粘贴 Bing 壁纸链接会自动切换为高清图。</small>
             <input ref={imageRef} type="file" accept="image/*" hidden onChange={handleUpload} />
           </div>
         )}
@@ -1124,7 +1147,17 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose, onOpen
           所有配置默认保存在本机浏览器。通过「导出文件」或「同步码」即可在另一台设备 / 浏览器中恢复同一套布局、壁纸与收藏。
         </p>
         <div className="sync-actions">
-          <Button icon={<Download />} onClick={() => { downloadConfig(config); message.success('配置文件已导出') }}>
+          <Button
+            icon={<Download />}
+            onClick={async () => {
+              try {
+                await downloadConfig(config)
+                message.success('配置文件已导出')
+              } catch (error) {
+                message.error(error.message || '导出失败')
+              }
+            }}
+          >
             导出配置文件
           </Button>
           <Button icon={<Upload />} onClick={() => fileRef.current?.click()}>
@@ -1248,7 +1281,7 @@ export default function SettingsDrawer({ open, tab, onTabChange, onClose, onOpen
           <small>{usage}</small>
         </div>
         <p className="setting-tip">
-          配置写入浏览器 localStorage，清除浏览器数据会同时清除这些设置，建议定期导出备份。
+          配置写入浏览器 localStorage；上传的壁纸、倒计时背景和自定义图标保存在 IndexedDB。清除浏览器数据会同时清除这些设置，建议定期导出备份。
         </p>
         {storageError && <p className="setting-error">{storageError}</p>}
         <Popconfirm

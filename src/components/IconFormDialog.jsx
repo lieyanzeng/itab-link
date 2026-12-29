@@ -5,7 +5,7 @@ import BookmarkIcon, { EMPTY_ICON, iconSignature } from './BookmarkIcon'
 import IconColorsRow from './IconColorsRow'
 import { EMOJI_PRESETS, ICON_MODES } from '../config/icons'
 import { letterGradient, normalizeUrl, siteLetter } from '../utils/format'
-import { readImageAsDataUrl } from '../utils/image'
+import { saveImageAssetFromFile } from '../utils/assets'
 import '@/styles/IconFormDialog.css'
 
 /**
@@ -71,14 +71,14 @@ export default function IconFormDialog({
       return
     }
     try {
-      const dataUrl = await readImageAsDataUrl(file, {
+      const ref = await saveImageAssetFromFile(file, {
         maxWidth: 128,
         maxHeight: 128,
         quality: 0.92,
         maxBytes: 60 * 1024,
         allowAlpha: true,
       })
-      setIcon({ type: 'image', value: dataUrl, color: '' })
+      setIcon({ type: 'image', value: ref, color: '' })
       message.success('图标已上传')
     } catch (error) {
       message.error(error.message || '图片处理失败')
@@ -170,7 +170,7 @@ export default function IconFormDialog({
                   清除自定义图片
                 </button>
               )}
-              <small className="setting-tip">建议使用正方形图片，会自动压缩后保存在本机。</small>
+              <small className="setting-tip">建议使用正方形图片，会自动压缩后保存在本机 IndexedDB。</small>
               <input ref={iconFileRef} type="file" accept="image/*" hidden onChange={handleIconUpload} />
             </div>
           )}

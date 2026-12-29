@@ -1,8 +1,9 @@
 import { CONFIG_VERSION } from '../config/defaults'
+import { hydrateAssetRefs } from './assets'
 
-/** 同步时剥离体积较大的本地上传壁纸，避免同步码过长 */
-export function buildExportPayload(config) {
-  const payload = JSON.parse(JSON.stringify(config))
+/** 导出 / 同步：先把 IndexedDB 资源引用还原为 data URL，再剥离体积较大的本地上传壁纸，避免同步码过长 */
+export async function buildExportPayload(config) {
+  const payload = await hydrateAssetRefs(config)
   payload.version = CONFIG_VERSION
   if (payload.wallpaper) {
     payload.wallpaper.image = payload.wallpaper.type === 'image' ? '' : payload.wallpaper.image
@@ -17,8 +18,8 @@ export function buildExportPayload(config) {
   return payload
 }
 
-export function downloadConfig(config) {
-  const payload = buildExportPayload(config)
+export async function downloadConfig(config) {
+  const payload = await buildExportPayload(config)
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' })
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
@@ -74,9 +75,10 @@ function decodeBase64(base64) {
   return new TextDecoder().decode(bytes)
 }
 
-/** 生成跨设备同步码 */
-export function makeSyncCode(config) {
-  return SYNC_PREFIX + encodeBase64(JSON.stringify(buildExportPayload(config)))
+/** 生成跨设备同步码（会先把 IndexedDB 图片还原为 data URL） */
+export async function makeSyncCode(config) {
+  const payload = await buildExportPayload(config)
+  return SYNC_PREFIX + encodeBase64(JSON.stringify(payload))
 }
 
 /** 解析同步码 */
@@ -152,7 +154,8 @@ export async function backupToWebdav(config) {
   } catch (error) {
     console.warn('[iTab] WebDAV 目录创建被跳过，将继续尝试上传', error.message)
   }
-  const payload = JSON.parse(JSON.stringify(config))
+  // WebDAV 备份保留壁纸：先把 IndexedDB 资源引用还原为 data URL，保证换设备可恢复
+  const payload = await hydrateAssetRefs(config)
   payload.version = CONFIG_VERSION
   payload.meta = { ...payload.meta, syncedAt: new Date().toISOString() }
   payload.webdav = { ...payload.webdav, lastBackupAt: payload.meta.syncedAt }
@@ -224,4 +227,20 @@ export function storageUsage() {
   }
   const bytes = totalChars * 2
   return `${formatBytes(bytes)} / 约 ${formatBytes(STORAGE_LIMIT_BYTES)}`
+}
+
+/** 浏览器估算的总占用（包含 IndexedDB 图片），不支持时回退到 localStorage 统计 */
+export async function estimateStorageUsage() {
+  try {
+    if (typeof navigator !== 'undefined' && navigator.storage?.estimate) {
+      const { usage, quota } = await navigator.storage.estimate()
+      if (Number.isFinite(usage)) {
+        const quotaText = Number.isFinite(quota) && quota > 0 ? ` / 浏览器配额 ${formatBytes(quota)}` : ''
+        return `${formatBytes(usage)}${quotaText}`
+      }
+    }
+  } catch {
+    /* 忽略估算失败 */
+  }
+  return storageUsage()
 }

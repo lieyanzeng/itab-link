@@ -29,9 +29,13 @@ export default function QuickActionsWidget({ delay, size }) {
   const fileRef = useRef(null)
   const plan = useMemo(() => quickPlan(size), [size])
 
-  const handleExport = () => {
-    downloadConfig(config)
-    message.success('配置文件已导出')
+  const handleExport = async () => {
+    try {
+      await downloadConfig(config)
+      message.success('配置文件已导出')
+    } catch (error) {
+      message.error(error.message || '导出失败')
+    }
   }
 
   const handleImport = async (event) => {
@@ -40,7 +44,7 @@ export default function QuickActionsWidget({ delay, size }) {
     if (!file) return
     try {
       const data = await readConfigFile(file)
-      replaceConfig(data)
+      await replaceConfig(data)
       message.success('配置已导入')
     } catch (error) {
       message.error(error.message || '导入失败')

@@ -17,7 +17,9 @@ import {
 import { SOLID_COLORS, WALLPAPERS } from '../config/defaults'
 import { DEEPIN_WALLPAPERS, DYNAMIC_WALLPAPERS } from '../config/wallpapers'
 import { useConfig } from '../store/ConfigContext'
-import { readImageAsDataUrl, resolveWallpaperImageUrl } from '../utils/image'
+import { isAssetRef, saveImageAssetFromFile } from '../utils/assets'
+import { resolveWallpaperImageUrl } from '../utils/image'
+import { useAssetUrl } from '../utils/useAssetUrl'
 import { fetchBingWallpapers, fetchWallhavenWallpapers } from '../services/wallpapers'
 import '@/styles/WallpaperLibrary.css'
 
@@ -109,6 +111,9 @@ export default function WallpaperLibrary({ open, onClose }) {
   const { message } = App.useApp()
   const wallpaper = config.wallpaper || {}
   const favorites = useMemo(() => (Array.isArray(wallpaper.favorites) ? wallpaper.favorites : []), [wallpaper.favorites])
+  const wallpaperImageUrl = useAssetUrl(
+    wallpaper.type === 'image' || wallpaper.type === 'bing' ? wallpaper.image : '',
+  )
 
   const [category, setCategory] = useState('bing')
   const [maximized, setMaximized] = useState(false)
@@ -206,8 +211,8 @@ export default function WallpaperLibrary({ open, onClose }) {
     }
     setUploading(true)
     try {
-      const dataUrl = await readImageAsDataUrl(file)
-      applyImage(dataUrl)
+      const ref = await saveImageAssetFromFile(file)
+      applyImage(ref)
     } catch (error) {
       message.error(error.message || '图片处理失败')
     } finally {
@@ -243,7 +248,9 @@ export default function WallpaperLibrary({ open, onClose }) {
   const currentWallpaperLabel = useMemo(() => {
     if (wallpaper.type === 'color') return `纯色 ${(wallpaper.color || '#0b0d12').toUpperCase()}`
     if (wallpaper.type === 'bing') return '必应每日壁纸（每天自动更新）'
-    if (wallpaper.type === 'image') return wallpaper.image?.startsWith('data:') ? '本地上传图片' : '在线图片'
+    if (wallpaper.type === 'image') {
+      return wallpaper.image?.startsWith('data:') || isAssetRef(wallpaper.image) ? '本地上传图片' : '在线图片'
+    }
     if (wallpaper.type === 'dynamic') {
       const preset = DYNAMIC_WALLPAPERS.find((item) => item.key === wallpaper.presetKey)
       return `动态壁纸 · ${preset?.name || '极光流动'}`
@@ -478,7 +485,7 @@ export default function WallpaperLibrary({ open, onClose }) {
       <div className="wl-custom-card">
         <div
           className={`wl-custom-preview${customImage ? '' : ' is-empty'}`}
-          style={customImage ? { backgroundImage: `url("${resolveWallpaperImageUrl(customImage)}")` } : undefined}
+          style={customImage && wallpaperImageUrl ? { backgroundImage: `url("${resolveWallpaperImageUrl(wallpaperImageUrl)}")` } : undefined}
         >
           {!customImage && (
             <>
@@ -510,7 +517,7 @@ export default function WallpaperLibrary({ open, onClose }) {
               应用
             </button>
           </div>
-          <p className="wl-desc">图片会压缩后保存在本机浏览器，建议尺寸 1920×1080；粘贴必应壁纸链接会自动切换为高清图。</p>
+          <p className="wl-desc">图片会压缩后保存在本机浏览器（IndexedDB），建议尺寸 1920×1080；粘贴必应壁纸链接会自动切换为高清图。</p>
         </div>
       </div>
       <input ref={fileRef} type="file" accept="image/*" hidden onChange={handleUpload} />

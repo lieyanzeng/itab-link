@@ -4,6 +4,7 @@ import { HOT_DEFAULT_SUBSCRIPTIONS } from '../config/hotCatalog'
 import { LEGACY_TO_ICON_SIZE } from '../config/widgets'
 import { HOT_CACHE_KEY, normalizeSubscriptions } from '../services/hotList'
 import { WALLPAPER_CACHE_KEY } from '../services/wallpapers'
+import { collectAssetRefs, pruneUnusedAssets, putAssetFromDataUrl } from '../utils/assets'
 import { migrateLegacyGroups, normalizeGroups } from '../utils/groups'
 
 const ConfigContext = createContext(null)
@@ -248,6 +249,80 @@ function persistConfig(config) {
   }
 }
 
+const DATA_IMAGE_RE = /^data:image\//i
+/** 同一条 data URL 只迁移一次，避免 StrictMode 重复挂载或导入时重复写入 IndexedDB */
+const inlineAssetCache = new Map()
+
+function convertInlineImage(dataUrl) {
+  if (inlineAssetCache.has(dataUrl)) return inlineAssetCache.get(dataUrl)
+  const task = putAssetFromDataUrl(dataUrl).catch((error) => {
+    console.warn('[iTab] 内联图片迁移到 IndexedDB 失败，保留原 data URL', error)
+    return dataUrl
+  })
+  inlineAssetCache.set(dataUrl, task)
+  return task
+}
+
+async function migrateIconList(list, convert) {
+  if (!Array.isArray(list)) return list
+  return Promise.all(
+    list.map(async (item) => {
+      if (!item || typeof item !== 'object') return item
+      if (item.type === 'folder') {
+        return { ...item, children: await migrateIconList(item.children, convert) }
+      }
+      const icon = item.icon
+      if (!icon || icon.type !== 'image' || typeof icon.value !== 'string' || !DATA_IMAGE_RE.test(icon.value)) {
+        return item
+      }
+      const nextValue = await convert(icon.value)
+      return nextValue === icon.value ? item : { ...item, icon: { ...icon, value: nextValue } }
+    }),
+  )
+}
+
+/**
+ * 把旧配置里内联的 data URL 图片（上传壁纸、倒计时背景、自定义图标）迁移到 IndexedDB，
+ * 配置中只保留 `idb://...` 资源引用；IndexedDB 不可用时保留原值作为降级。
+ */
+async function migrateInlineImages(config) {
+  if (!config || typeof config !== 'object') return config
+  let changed = false
+  const convert = async (dataUrl) => {
+    const next = await convertInlineImage(dataUrl)
+    if (next !== dataUrl) changed = true
+    return next
+  }
+  const next = { ...config }
+  const wallpaperImage = next.wallpaper?.image
+  if (typeof wallpaperImage === 'string' && DATA_IMAGE_RE.test(wallpaperImage)) {
+    next.wallpaper = { ...next.wallpaper, image: await convert(wallpaperImage) }
+  }
+  const backgroundImage = next.countdown?.background?.image
+  if (typeof backgroundImage === 'string' && DATA_IMAGE_RE.test(backgroundImage)) {
+    next.countdown = {
+      ...next.countdown,
+      background: { ...next.countdown.background, image: await convert(backgroundImage) },
+    }
+  }
+  if (Array.isArray(next.bookmarks)) {
+    next.bookmarks = await migrateIconList(next.bookmarks, convert)
+  }
+  if (Array.isArray(next.groups)) {
+    next.groups = await Promise.all(
+      next.groups.map(async (group) => {
+        if (!group || !Array.isArray(group.boardIcons)) return group
+        return { ...group, boardIcons: await migrateIconList(group.boardIcons, convert) }
+      }),
+    )
+  }
+  return changed ? next : config
+}
+
+function pruneAssetsForConfig(config) {
+  pruneUnusedAssets(collectAssetRefs(config)).catch(() => {})
+}
+
 function loadConfig() {
   const fallback = createDefaultConfig()
   try {
@@ -266,9 +341,28 @@ function loadConfig() {
 export function ConfigProvider({ children }) {
   const [config, setConfig] = useState(loadConfig)
   const [storageError, setStorageError] = useState('')
+  const initialConfigRef = useRef(config)
   const pendingConfigRef = useRef(config)
   const persistTimerRef = useRef(0)
   const dirtyRef = useRef(false)
+
+  // 首次挂载：把旧配置里的 base64 图片迁移到 IndexedDB，配置只留资源引用
+  useEffect(() => {
+    let alive = true
+    const initial = initialConfigRef.current
+    migrateInlineImages(initial)
+      .then((migrated) => {
+        if (!alive) return
+        if (migrated !== initial) {
+          setConfig((current) => (current === initial ? migrated : current))
+        }
+        pruneAssetsForConfig(migrated)
+      })
+      .catch(() => {})
+    return () => {
+      alive = false
+    }
+  }, [])
 
   useEffect(() => {
     pendingConfigRef.current = config
@@ -313,10 +407,13 @@ export function ConfigProvider({ children }) {
 
   const patchConfig = useCallback((mergePatch) => setConfig((current) => mergeConfig(current, mergePatch)), [])
 
-  const replaceConfig = useCallback((incoming) => {
+  const replaceConfig = useCallback(async (incoming) => {
     const merged = prepareConfig(incoming)
     merged.version = CONFIG_VERSION
-    setConfig(merged)
+    const migrated = await migrateInlineImages(merged)
+    setConfig(migrated)
+    pruneAssetsForConfig(migrated)
+    return migrated
   }, [])
 
   const resetConfig = useCallback(() => setConfig(createDefaultConfig()), [])

@@ -3,9 +3,10 @@ import { useConfig } from '../store/ConfigContext'
 import { WALLPAPERS } from '../config/defaults'
 import { DYNAMIC_WALLPAPERS } from '../config/wallpapers'
 import { resolveWallpaperImageUrl } from '../utils/image'
+import { useAssetUrl } from '../utils/useAssetUrl'
 
 /** 壁纸配置 → 单层背景的内联样式、是否动态壁纸与用于比较的指纹 */
-function resolveLayer(wallpaper) {
+function resolveLayer(wallpaper, imageUrl) {
   const style = {}
   let animated = false
   let key = ''
@@ -14,10 +15,15 @@ function resolveLayer(wallpaper) {
     style.backgroundColor = wallpaper.color || '#0b0d12'
     key = `color|${wallpaper.color || ''}`
   } else if ((wallpaper.type === 'image' || wallpaper.type === 'bing') && wallpaper.image) {
-    style.backgroundImage = `url("${resolveWallpaperImageUrl(wallpaper.image)}")`
-    style.backgroundSize = 'cover'
-    style.backgroundPosition = 'center'
-    key = `${wallpaper.type}|${wallpaper.image}`
+    if (imageUrl) {
+      style.backgroundImage = `url("${resolveWallpaperImageUrl(imageUrl)}")`
+      style.backgroundSize = 'cover'
+      style.backgroundPosition = 'center'
+      key = `${wallpaper.type}|${wallpaper.image}|${imageUrl}`
+    } else {
+      // IndexedDB 资源尚未解析完成：先保持空白背景，加载后再淡入，避免闪回内置渐变
+      key = `${wallpaper.type}|${wallpaper.image}|pending`
+    }
   } else if (wallpaper.type === 'dynamic') {
     // 动态壁纸：CSS 渐变动画，由 .bg-layer.is-animated 驱动背景位移
     const preset = DYNAMIC_WALLPAPERS.find((item) => item.key === wallpaper.presetKey) || DYNAMIC_WALLPAPERS[0]
@@ -40,7 +46,10 @@ function resolveLayer(wallpaper) {
 export default function Background() {
   const { config } = useConfig()
   const wallpaper = config.wallpaper || {}
-  const current = resolveLayer(wallpaper)
+  const wallpaperImageUrl = useAssetUrl(
+    wallpaper.type === 'image' || wallpaper.type === 'bing' ? wallpaper.image : '',
+  )
+  const current = resolveLayer(wallpaper, wallpaperImageUrl)
   const [layers, setLayers] = useState(() => [{ ...current, id: 0 }])
   const nextIdRef = useRef(1)
   const topId = layers[layers.length - 1].id

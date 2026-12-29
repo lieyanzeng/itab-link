@@ -1,6 +1,7 @@
 import dayjs from 'dayjs'
 import { festivalsOf, nextSolarTerm } from '../../services/almanac'
 import { pad } from '../../utils/format'
+import { isAssetRef } from '../../utils/assets'
 import { COUNTDOWN_BACKGROUND_MAP } from '../../config/countdownBackgrounds'
 
 export const MONEY = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 })
@@ -305,10 +306,12 @@ export function formatClock(model, withDays = false) {
   return withDays && model.days > 0 ? `${model.days}天 ${clock}` : clock
 }
 
-/** 图片背景的最终地址：上传/链接优先，其次是内置场景 */
-function resolveBackgroundImage(background) {
+/** 图片背景的最终地址：已解析的上传/链接优先，其次是配置原值，最后是内置场景 */
+function resolveBackgroundImage(background, resolvedImage) {
   if (!background || background.type !== 'image') return ''
-  if (background.image) return background.image
+  if (resolvedImage) return resolvedImage
+  // 资源引用尚未从 IndexedDB 解析完成时不要直接拼进 CSS，避免发出无效请求
+  if (background.image && !isAssetRef(background.image)) return background.image
   return COUNTDOWN_BACKGROUND_MAP[background.preset]?.image || ''
 }
 
@@ -320,11 +323,11 @@ function hexLuminance(hex) {
   return 0.299 * r + 0.587 * g + 0.114 * b
 }
 
-export function buildCardStyle(settings) {
+export function buildCardStyle(settings, resolvedImage = '') {
   const { background, textColor, font, mask } = settings
   const fontStack = FONT_OPTIONS.find((item) => item.value === font)?.stack || FONT_OPTIONS[0].stack
   const style = { fontFamily: fontStack }
-  const image = resolveBackgroundImage(background)
+  const image = resolveBackgroundImage(background, resolvedImage)
 
   if (background.type === 'image' && image) {
     const url = String(image).replace(/"/g, '%22')

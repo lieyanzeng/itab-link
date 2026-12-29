@@ -29,7 +29,8 @@ import {
   X,
 } from 'lucide-react'
 import { useConfig } from '../../store/ConfigContext'
-import { readImageAsDataUrl } from '../../utils/image'
+import { isAssetRef, saveImageAssetFromFile } from '../../utils/assets'
+import { useAssetUrl } from '../../utils/useAssetUrl'
 import { COUNTDOWN_BACKGROUNDS } from '../../config/countdownBackgrounds'
 import { MascotBird, MascotCat } from './CountdownMascot'
 import {
@@ -216,12 +217,16 @@ export default function CountdownSettingsModal({ open, onClose }) {
 
   useEffect(() => {
     if (!open) return
-    setImageDraft(config.countdown?.background?.image || '')
+    const image = config.countdown?.background?.image || ''
+    setImageDraft(isAssetRef(image) ? '' : image)
   }, [open, config.countdown?.background?.image])
 
   const settings = useMemo(() => readSettings(config), [config])
+  const backgroundImageUrl = useAssetUrl(
+    settings.background.type === 'image' ? settings.background.image : '',
+  )
   const model = useMemo(() => computeModel(now, settings), [now, settings])
-  const cardStyle = useMemo(() => buildCardStyle(settings), [settings])
+  const cardStyle = useMemo(() => buildCardStyle(settings, backgroundImageUrl), [settings, backgroundImageUrl])
   /** 必须保持引用稳定：now 每秒刷新会重渲染弹窗，新数组会让 RangePicker 重置内部选中值 */
   const timeRange = useMemo(
     () => [timeToDayjs(settings.startTime), timeToDayjs(settings.offTime)],
@@ -373,14 +378,14 @@ export default function CountdownSettingsModal({ open, onClose }) {
       return
     }
     try {
-      const dataUrl = await readImageAsDataUrl(file, {
+      const ref = await saveImageAssetFromFile(file, {
         maxWidth: 1280,
         maxHeight: 800,
         quality: 0.86,
         maxBytes: 350 * 1024,
       })
-      applyBackground({ type: 'image', image: dataUrl, preset: '' })
-      setImageDraft(dataUrl)
+      applyBackground({ type: 'image', image: ref, preset: '' })
+      setImageDraft('')
       message.success('背景图片已更新')
     } catch (error) {
       message.error(error.message || '图片处理失败')
@@ -689,7 +694,11 @@ export default function CountdownSettingsModal({ open, onClose }) {
                 value={imageDraft}
                 onChange={(event) => setImageDraft(event.target.value)}
                 onPressEnter={handleImageUrl}
-                placeholder="粘贴图片链接（https://...）"
+                placeholder={
+                  isAssetRef(settings.background.image)
+                    ? '已使用本地上传图片（可粘贴链接替换）'
+                    : '粘贴图片链接（https://...）'
+                }
               />
               <Button className="cd-mini-btn" onClick={handleImageUrl}>
                 应用

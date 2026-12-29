@@ -1,10 +1,10 @@
 # 项目扫描摘要 — itab-newtab
 
-- 扫描时间：2026-12-28T11:07:14+08:00
+- 扫描时间：2026-12-29T12:01:53+08:00
 - 项目根目录：`D:/project/person/itab-link`
 - 项目类型：Node/Web
 - Monorepo：否
-- 文件统计：共扫描 118 个文件，其中文本/源码 111 个；达到 --max-files 上限：否
+- 文件统计：共扫描 139 个文件，其中文本/源码 126 个；达到 --max-files 上限：否
 - 包管理器线索：npm
 - 锁文件：package-lock.json
 
@@ -14,9 +14,9 @@
 
 | 语言 | 文件数 | 总行数 | 估算代码行 |
 | --- | ---: | ---: | ---: |
-| JavaScript | 74 | 15,911 | 14,036 |
+| JavaScript | 83 | 20,621 | 18,261 |
 
-其他文本（标记/配置/文档）：CSS 30 个、Markdown 4 个、JSON 2 个、HTML 1 个
+其他文本（标记/配置/文档）：CSS 34 个、Markdown 6 个、JSON 2 个、HTML 1 个
 
 **框架/库信号（来自依赖清单与文件特征）**
 
@@ -38,7 +38,13 @@
 ## 2. 目录结构（深度 3）
 
 ```
-itab-link/  (118 个文件)
+itab-link/  (139 个文件)
+  .workbuddy/  (1)
+    memory/  (1)
+  .workbuddy-ai/  (1)
+    memory/  (1)
+  docs/  (6)
+    screenshots/  (6)
   memory/  (3)
     MEMORY.md
     PROJECT_ARCHITECTURE.md
@@ -52,13 +58,13 @@ itab-link/  (118 个文件)
   scripts/  (2)
     build-icons.mjs
     pack-extension.mjs
-  src/  (100)
-    components/  (44)
-      widgets/  (17)
-    config/  (7)
+  src/  (113)
+    components/  (50)
+      widgets/  (21)
+    config/  (10)
     services/  (5)
     store/  (1)
-    styles/  (30)
+    styles/  (34)
     utils/  (11)
     App.jsx
     main.jsx
@@ -74,43 +80,43 @@ itab-link/  (118 个文件)
 
 | 文件 | 行数 | 类型 | 依据 |
 | --- | ---: | --- | --- |
+| `src/components/widgets/TodoModal.jsx` | 1538 | main-flow-candidate | 代码行数靠前的非测试源码文件（主流程候选） |
 | `src/components/SettingsDrawer.jsx` | 1342 | main-flow-candidate | 代码行数靠前的非测试源码文件（主流程候选） |
-| `src/components/WidgetBoard.jsx` | 1284 | main-flow-candidate | 代码行数靠前的非测试源码文件（主流程候选） |
-| `src/components/AddIconDialog.jsx` | 798 | main-flow-candidate | 代码行数靠前的非测试源码文件（主流程候选） |
+| `src/components/WidgetBoard.jsx` | 1286 | main-flow-candidate | 代码行数靠前的非测试源码文件（主流程候选） |
+| `src/components/DateDetailModal.jsx` | 978 | main-flow-candidate | 代码行数靠前的非测试源码文件（主流程候选） |
+| `src/components/widgets/CountdownSettingsModal.jsx` | 892 | main-flow-candidate | 代码行数靠前的非测试源码文件（主流程候选） |
+| `src/components/AddIconDialog.jsx` | 804 | main-flow-candidate | 代码行数靠前的非测试源码文件（主流程候选） |
 | `src/components/WallpaperLibrary.jsx` | 705 | main-flow-candidate | 代码行数靠前的非测试源码文件（主流程候选） |
 | `src/components/HotListModal.jsx` | 660 | main-flow-candidate | 代码行数靠前的非测试源码文件（主流程候选） |
 | `src/components/WeatherDetailModal.jsx` | 660 | main-flow-candidate | 代码行数靠前的非测试源码文件（主流程候选） |
 | `src/components/widgets/DaysModal.jsx` | 513 | main-flow-candidate | 代码行数靠前的非测试源码文件（主流程候选） |
 | `src/components/widgets/WeatherWidget.jsx` | 512 | main-flow-candidate | 代码行数靠前的非测试源码文件（主流程候选） |
-| `src/components/widgets/MemoWidget.jsx` | 493 | main-flow-candidate | 代码行数靠前的非测试源码文件（主流程候选） |
-| `src/components/widgets/CountdownSettingsModal.jsx` | 471 | main-flow-candidate | 代码行数靠前的非测试源码文件（主流程候选） |
-| `src/services/almanac.js` | 462 | main-flow-candidate | 代码行数靠前的非测试源码文件（主流程候选） |
-| `src/services/weather.js` | 446 | main-flow-candidate | 代码行数靠前的非测试源码文件（主流程候选） |
-| `src/App.jsx` | 156 | entry | 常见入口文件名模式 |
+| `src/services/almanac.js` | 496 | main-flow-candidate | 代码行数靠前的非测试源码文件（主流程候选） |
+| `src/App.jsx` | 158 | entry | 常见入口文件名模式 |
 | `src/main.jsx` | 15 | entry | 常见入口文件名模式 |
 
 > 精读时按 `lines` 从大到小选择入口与主流程文件。
 
 ## 4. 代码风格指纹（脚本启发式，需精读确认）
 
-- 统计范围：缩进/换行/行宽基于 74 个源码文件；引号/分号/命名/模式基于 74 个等距抽样非测试文件
-- 缩进：**2 spaces**（空格行 100.0% / Tab 行 0.0%；宽度投票 {'2': 74, '4': 0, 'tab_files': 0}；样本：vite.config.js, public/background.js, scripts/build-icons.mjs）
-- 引号：**single**（单引号 72.2% / 双引号 27.8%；样本：vite.config.js, public/background.js, scripts/build-icons.mjs）
+- 统计范围：缩进/换行/行宽基于 83 个源码文件；引号/分号/命名/模式基于 83 个等距抽样非测试文件
+- 缩进：**2 spaces**（空格行 100.0% / Tab 行 0.0%；宽度投票 {'2': 83, '4': 0, 'tab_files': 0}；样本：vite.config.js, public/background.js, scripts/build-icons.mjs）
+- 引号：**single**（单引号 64.3% / 双引号 35.7%；样本：vite.config.js, public/background.js, scripts/build-icons.mjs）
 - 分号：**no-semicolon**（带分号行占比 0.0%；样本：vite.config.js, public/background.js, scripts/build-icons.mjs）
 - 换行：**CRLF**（LF 0.0% / CRLF 100.0%；CRLF 样本：vite.config.js, public/background.js, scripts/build-icons.mjs）
-- 行宽：平均 37.2 / P95 90 / 最大 246；超过 100 字符行占 2.9%，超过 120 字符行占 0.6%
-- 文件名：**PascalCase**（PascalCase 44, lowercase 22, camelCase 6, kebab-case 2；样本：src/App.jsx, src/components/AboutSection.jsx, src/components/AddIconDialog.jsx, src/components/Background.jsx, src/components/BookmarkFormDialog.jsx）
-- 函数名：**camelCase**（camelCase 429, PascalCase 61, lowercase 42, CONSTANT_CASE 2；样本：scripts/build-icons.mjs: insideRoundRect, scripts/build-icons.mjs: encodePng, scripts/pack-extension.mjs: buildZip, src/components/AboutSection.jsx: showInfo, src/components/AboutSection.jsx: showCommunity）
+- 行宽：平均 37.2 / P95 90 / 最大 510；超过 100 字符行占 3.0%，超过 120 字符行占 0.8%
+- 文件名：**PascalCase**（PascalCase 49, lowercase 24, camelCase 8, kebab-case 2；样本：src/App.jsx, src/components/AboutSection.jsx, src/components/AddIconDialog.jsx, src/components/Background.jsx, src/components/BookmarkFormDialog.jsx）
+- 函数名：**camelCase**（camelCase 566, PascalCase 78, lowercase 50, CONSTANT_CASE 2；样本：scripts/build-icons.mjs: insideRoundRect, scripts/build-icons.mjs: encodePng, scripts/pack-extension.mjs: buildZip, src/components/AboutSection.jsx: showInfo, src/components/AboutSection.jsx: showCommunity）
 
 ## 5. 模式信号候选（pattern_signals，命中数仅为线索）
 
 | 模式 | 命中数 | 样例位置（file:line） | 说明 |
 | --- | ---: | --- | --- |
-| observer-events（观察者/事件） | 22 | src/components/FolderPanel.jsx:36, src/components/GroupBar.jsx:92, src/components/HotListModal.jsx:234 | 事件注册与派发、订阅/监听机制；需确认是否存在统一事件总线或领域事件解耦 |
-| layered-naming（分层命名（Controller/Service/Model/View）） | 11 | src/components/widgets/CountdownSettingsModal.jsx:19, src/components/widgets/CountdownWidget.jsx:6, src/components/widgets/countdownShared.jsx:138 | 控制器/服务/模型分层命名线索；需核实目录与依赖方向是否真的分层 |
-| factory（工厂/创建封装） | 8 | src/components/widgets/MemoWidget.jsx:211, src/config/defaults.js:278, src/utils/folders.js:13 | 类名/函数名含 Factory 或 create*；需确认是否真正封装了对象创建决策（而非命名巧合） |
-| config-loader（配置加载） | 4 | src/components/SettingsDrawer.jsx:176, src/components/widgets/QuickActionsWidget.jsx:42, src/store/ConfigContext.jsx:191 | 配置读取封装；需确认配置来源与默认值约定 |
-| hooks-composables（Hooks/Composables） | 4 | src/store/ConfigContext.jsx:245, src/utils/lazy.js:4, src/utils/spotlight.js:11 | 以 use* 命名的可复用逻辑单元；需确认命名与目录约定 |
+| observer-events（观察者/事件） | 29 | src/components/DateDetailModal.jsx:183, src/components/DueDatePicker.jsx:124, src/components/FolderPanel.jsx:36 | 事件注册与派发、订阅/监听机制；需确认是否存在统一事件总线或领域事件解耦 |
+| layered-naming（分层命名（Controller/Service/Model/View）） | 26 | src/components/DateDetailModal.jsx:366, src/components/widgets/CountdownSettingsModal.jsx:45, src/components/widgets/CountdownWidget.jsx:7 | 控制器/服务/模型分层命名线索；需核实目录与依赖方向是否真的分层 |
+| factory（工厂/创建封装） | 8 | src/components/widgets/MemoWidget.jsx:211, src/config/defaults.js:279, src/utils/folders.js:13 | 类名/函数名含 Factory 或 create*；需确认是否真正封装了对象创建决策（而非命名巧合） |
+| config-loader（配置加载） | 4 | src/components/SettingsDrawer.jsx:176, src/components/widgets/QuickActionsWidget.jsx:42, src/store/ConfigContext.jsx:251 | 配置读取封装；需确认配置来源与默认值约定 |
+| hooks-composables（Hooks/Composables） | 4 | src/store/ConfigContext.jsx:332, src/utils/lazy.js:4, src/utils/spotlight.js:11 | 以 use* 命名的可复用逻辑单元；需确认命名与目录约定 |
 
 > 注意：正则命中不等于模式存在。必须打开样例位置确认“定义完整、多处一致使用、职责真实”，误报应剔除；详见 `references/analysis-checklist.md` 的误报排除表。
 

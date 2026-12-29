@@ -3,6 +3,7 @@ import dayjs from 'dayjs'
 import Widget from '../Widget'
 import { useConfig } from '../../store/ConfigContext'
 import { useLazyMounted } from '../../utils/lazy'
+import { useAssetUrl } from '../../utils/useAssetUrl'
 import { MascotBird, MascotCat } from './CountdownMascot'
 import { CountdownContent, buildCardStyle, computeModel, readSettings } from './countdownShared'
 import '@/styles/CountdownWidget.css'
@@ -49,8 +50,11 @@ export default function CountdownWidget({ delay, size }) {
 
   const plan = useMemo(() => countdownPlan(size), [size])
   const settings = useMemo(() => readSettings(config), [config])
+  const backgroundImageUrl = useAssetUrl(
+    settings.background.type === 'image' ? settings.background.image : '',
+  )
   const model = useMemo(() => computeModel(now, settings), [now, settings])
-  const cardStyle = useMemo(() => buildCardStyle(settings), [settings])
+  const cardStyle = useMemo(() => buildCardStyle(settings, backgroundImageUrl), [settings, backgroundImageUrl])
   const isImageBg = settings.background.type === 'image' && Boolean(settings.background.image || settings.background.preset)
   const Mascot = settings.mascot === 'bird' ? MascotBird : MascotCat
 
