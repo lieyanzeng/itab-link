@@ -4,6 +4,8 @@
 
 A pure front-end **widget-style new tab / start page**. It runs as a regular web page or can be packaged as a **Chrome MV3 extension** that takes over the browser's new tab. No backend, no account, no router: settings live in browser localStorage and uploaded images are stored in IndexedDB. It supports JSON export/import, `ITAB1-` sync codes, and WebDAV cloud backups.
 
+> **Chrome extension download**: the package is available at [`release/itab-newtab-chrome-v1.0.0.zip`](./release/itab-newtab-chrome-v1.0.0.zip) — click to download, unzip it, and load it via `chrome://extensions` (see "Install as a Chrome extension" below).
+
 Built with React 18 + Vite 5 + antd 5 + lucide-react.
 
 ![iTab new tab home](./docs/screenshots/home-dark.png)
@@ -204,7 +206,7 @@ node scripts/build-icons.mjs                   # regenerate public/icons/icon{16
 
 ## Install as a Chrome extension
 
-1. Run `npm run build` or `npm run build:ext` to get the `dist/` folder (or unzip the zip under `release/`).
+1. Download [`release/itab-newtab-chrome-v1.0.0.zip`](./release/itab-newtab-chrome-v1.0.0.zip) and unzip it; or run `npm run build` / `npm run build:ext` to build the `dist/` folder yourself.
 2. Open `chrome://extensions` (`edge://extensions` for Edge) and enable "Developer mode" in the top-right corner.
 3. Click "Load unpacked" and select the `dist/` folder (or the unzipped folder).
 4. Open a new tab to enter iTab; you can also click the extension icon in the toolbar.

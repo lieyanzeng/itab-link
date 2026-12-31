@@ -4,6 +4,8 @@
 
 纯前端的**小组件式新标签页 / 起始页**，可作普通网页运行，也可打包为 **Chrome MV3 扩展**接管浏览器新标签页。无后端、无账号、无路由：配置保存在浏览器 localStorage，上传的图片存放在 IndexedDB；支持 JSON 导出导入、`ITAB1-` 同步码与 WebDAV 云备份。
 
+> **Chrome 扩展下载**：安装包位于 [`release/itab-newtab-chrome-v1.0.0.zip`](./release/itab-newtab-chrome-v1.0.0.zip)，点击即可下载；解压后在 `chrome://extensions` 加载，详见下方「安装为 Chrome 扩展」。
+
 基于 React 18 + Vite 5 + antd 5 + lucide-react 构建。
 
 ![iTab 新标签页主界面](./docs/screenshots/home-dark.png)
@@ -204,7 +206,7 @@ node scripts/build-icons.mjs                   # 重新生成 public/icons/icon{
 
 ## 安装为 Chrome 扩展
 
-1. 执行 `npm run build` 或 `npm run build:ext`，得到 `dist/` 目录（或解压 `release/` 下的 zip）。
+1. 直接下载 [`release/itab-newtab-chrome-v1.0.0.zip`](./release/itab-newtab-chrome-v1.0.0.zip) 并解压；或执行 `npm run build` / `npm run build:ext` 自行构建，得到 `dist/` 目录。
 2. 打开 `chrome://extensions`（Edge 为 `edge://extensions`），开启右上角「开发者模式」。
 3. 点击「加载已解压的扩展程序」，选择 `dist/` 目录（或解压后的目录）。
 4. 新建标签页即进入 iTab；也可点击工具栏中的扩展图标打开。
